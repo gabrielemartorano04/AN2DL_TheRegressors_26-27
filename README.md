@@ -134,9 +134,10 @@ import sys; sys.path.insert(0, '/content/repo')
 | `06_submissions/` | Ready-to-upload Kaggle submission CSVs (e.g. `E01_convnext_small_baseline_cv0.8377.csv`). |
 | `07_report_and_final_zip/` | Publication-ready figures for Overleaf, report PDF drafts, and fully executed final notebooks (with all outputs visible) for the `.zip` email submission. |
 | `experiment_log` (Google Sheet) | Central experiment tracker aligned with the Overleaf `Variant \| Offline \| Public LB` table and Appendix A. Edit directly in Google Sheets! |
-| `PROJECT_CONTEXT.md` | Full technical handoff & living state document (rules, Drive IDs, GitHub workflow, EDA findings, `folds.csv`, experiment metrics, and roadmap) for teammates or any LLM. |
-| `APPENDIX_B_AI_USAGE.md` | Mandatory Overleaf **Appendix B** living ledger tracking exact AI assistants, pretrained weights, library versions, and infrastructure tools used per experiment. |
-| `ORAL_STUDY_GUIDE.md` | Internal Italian team study guide explaining every `src/` module, experiment rationale, and oral-exam Q&A (updated per experiment; **exclude from final `.zip`**). |
+| `PROJECT_CONTEXT` *(Google Doc)* | Native Google Doc on Drive (synced from `PROJECT_CONTEXT.md` on GitHub via `pandoc`) with full technical context, rules, Drive IDs, splits, metrics, and roadmap for teammates or any LLM. |
+| `APPENDIX_B_AI_USAGE` *(Google Doc)* | Native Google Doc on Drive (synced from `APPENDIX_B_AI_USAGE.md` on GitHub via `pandoc`) tracking exact AI assistants, pretrained weights, library versions, and external tools for Overleaf **Appendix B**. |
+| `ORAL_STUDY_GUIDE` *(Google Doc)* | Native Google Doc on Drive (synced from `ORAL_STUDY_GUIDE.md` on GitHub via `pandoc`) explaining every `src/` module, experiment rationale, and oral-exam Q&A (**exclude from final `.zip`**). |
+| `README.md` *(Markdown)* | Kept as `.md` on both GitHub and Google Drive for quick project overview, setup guide, and repository rules. |
 
 ---
 
@@ -163,4 +164,4 @@ import sys; sys.path.insert(0, '/content/repo')
 2. **Every experiment** gets a sequential ID (`E01`, `E02`, `E03`, ...), saves `oof_probs.npy` `(4328, 10)` and `test_probs.npy` `(14736, 10)` inside `05_experiments/<EXP_ID>/`, and is logged in the `experiment_log` Google Sheet (notebooks also append automatically to `05_experiments/auto_runs_log.csv`).
 3. **All code, comments (`#`), plots, and markdown** must be written in **English** so notebooks are immediately ready for the final `.zip` submission.
 4. **Update all 6 Living Files after every experiment or structural change** *(for teammates & any AI/LLM)*:
-   - `PROJECT_CONTEXT.md`, `APPENDIX_B_AI_USAGE.md`, `ORAL_STUDY_GUIDE.md` *(internal study guide — exclude from final `.zip`)*, `README.md`, `results/auto_runs_log.csv` (+ `results/<EXP>/`), and the `experiment_log` Google Sheet — then sync to Google Drive and push to `origin/main`.
+   - `PROJECT_CONTEXT.md`, `APPENDIX_B_AI_USAGE.md`, `ORAL_STUDY_GUIDE.md` *(internal study guide — exclude from final `.zip`)*, `README.md`, `results/auto_runs_log.csv` (+ `results/<EXP>/`), and the `experiment_log` Google Sheet. Sync the 3 `.md` living docs to their native Google Docs via `pandoc` + `gdrive mutate update`, update `README.md` as `.md` on Drive, and push to `origin/main`.

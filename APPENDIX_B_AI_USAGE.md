@@ -33,15 +33,15 @@
 ## 3. Open-Source Software Libraries, Infrastructure & External Tools
 
 ### Core Python & Deep Learning Stack
-> *Minimum constraints pinned in [`requirements.txt`](requirements.txt). `src.config.log_runtime_versions()` is now implemented and automatically prints/saves exact `pip`/runtime `X.Y.Z` versions in `E04+` (as well as capturing the current Colab Pro `NVIDIA L4` runtime stack for Appendix B).*
+> *Exact runtime versions verified on Google Colab via `src.config.log_runtime_versions()` on `2026-11-25` and archived in Drive `05_experiments/colab_runtime_versions.json` (`1bhrEfxrrHX_2mh3qK8Aep4ghXbNaoRzT`). Note: the CPU probe printed `2.14.1+cpu` / `0.29.1+cpu`; the exact `+cuXXX` CUDA build suffix will be confirmed automatically in `E04` Cell 1 on GPU.*
 
-- **`Python 3`** (Google Colab Python 3 runtime)
-- **`PyTorch`** (`torch>=2.2.0`) & **`torchvision`** (`torchvision>=0.17.0`): Model training, mixed-precision `bfloat16` (`torch.amp.autocast`), AdamW, cosine LR scheduling, transforms (`ColorJitter`, `GaussianBlur`, `RandomErasing`, functional transforms).
-- **`timm`** (`timm>=1.0.0`): Pretrained vision model loading (`vit_base_patch14_dinov2.lvd142m`, `convnext_small.fb_in22k_ft_in1k`) with `drop_path_rate`.
-- **`OpenCV`** (`opencv-python-headless>=4.9.0`, `cv2`): Reflect-padded affine transformations (`cv2.warpAffine` with `cv2.BORDER_REFLECT_101` in `RandomReflectAffine` to eliminate black corner artifacts) and Laplacian sharpness / color-spread regime diagnostics.
-- **`scikit-learn`** (`>=1.4.0`): Weighted F1 metric (`f1_score(..., average='weighted')`), `StratifiedGroupKFold`, confusion matrices, accuracy checks.
-- **`NumPy`** (`>=1.26.0`), **`pandas`** (`>=2.1.0`), **`SciPy`** (`>=1.11.0`), **`Pillow`** (`>=10.0.0`): Numerical computation, tabular splits/submissions, PNG I/O.
-- **`Matplotlib`** (`>=3.8.0`), **`Seaborn`** (`>=0.13.0`), **`tqdm`** (`>=4.66.0`): Diagnostic visualization, confusion matrices, training progress bars.
+- **`Python`**: `3.13.18` (Google Colab runtime)
+- **`PyTorch`**: `2.14.1` (`2.14.1+cpu` on CPU runtime; GPU `NVIDIA L4` `bfloat16` CUDA build via `torch.amp.autocast`) & **`torchvision`**: `0.29.1` (`0.29.1+cpu`) — model training, AdamW, cosine LR scheduling, `ColorJitter`, `GaussianBlur`, `RandomErasing`, and functional transforms.
+- **`timm`**: `1.0.31` — pretrained vision model loading (`vit_base_patch14_dinov2.lvd142m`, `convnext_small.fb_in22k_ft_in1k`) with `drop_path_rate`.
+- **`OpenCV` (`cv2`)**: `5.0.0` (`opencv-python-headless`) — reflect-padded affine transformations (`cv2.warpAffine` with `cv2.BORDER_REFLECT_101` in `RandomReflectAffine` to eliminate black corner artifacts) and Laplacian sharpness / color-spread regime diagnostics.
+- **`scikit-learn`**: `1.6.1` — Weighted F1 metric (`f1_score(..., average='weighted')`), `StratifiedGroupKFold`, confusion matrices, accuracy checks.
+- **`NumPy`**: `2.4.6` | **`pandas`**: `2.2.3` | **`SciPy`**: `1.16.3` | **`Pillow` (`PIL`)**: `11.3.0` — numerical computation, tabular splits/submissions, PNG I/O.
+- **`Matplotlib`**: `3.10.0` | **`Seaborn`**: `0.13.2` | **`tqdm`** (`>=4.66.0`) — diagnostic visualization, confusion matrices, learning curves, training progress bars.
 
 ### Compute, Collaboration & Authoring Platforms
 - **`Google Colab Pro`** (`NVIDIA L4` GPU with `torch.bfloat16` AMP): Cloud GPU execution environment for EDA and 5-fold training/inference.
@@ -75,3 +75,6 @@
 - **`2026-11-25` — Shared Logging Utilities (`log_runtime_versions`, `plot_training_curves`), `ORAL_STUDY_GUIDE.md` & Living-Files Sync Protocol**:
   - *Maintained by*: `Gabriele Martorano` | *AI Assistant*: `Google Antigravity`
   - *Tools Used*: Added `log_runtime_versions()` (`src/config.py`) and `plot_training_curves()` (`src/metrics.py`), created `ORAL_STUDY_GUIDE.md` for team exam readiness, and enforced the 6-item Mandatory Living Files Sync Checklist across `PROJECT_CONTEXT.md` & `README.md`.
+- **`2026-11-25` — Colab Runtime Version Snapshot, Retroactive `learning_curves.png` & Native Google Docs Conversion**:
+  - *Executed by*: `Gabriele Martorano` | *AI Assistant*: `Google Antigravity`
+  - *Tools Used*: Ran temporary Colab probe to capture exact versions (`colab_runtime_versions.json`, Drive ID `1bhrEfxrrHX_2mh3qK8Aep4ghXbNaoRzT`) and render `learning_curves.png` for `E01`/`E02a`/`E03`; converted `APPENDIX_B_AI_USAGE`, `ORAL_STUDY_GUIDE`, and `PROJECT_CONTEXT` from `.md` to native Google Docs on Drive via `pandoc` (`GFM -> DOCX -> Google Doc`) for fast team reading while keeping `.md` on GitHub.
