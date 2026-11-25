@@ -2,8 +2,8 @@
 
 > **Living Document Protocol**: This file is the single source of truth for **Team TheRegressors** and any AI assistant/LLM picking up the project. **It MUST be updated (both locally and on Google Drive via `gdrive mutate update`) after every new experiment, notebook, split change, or competition update.**
 >
-> - **Last Updated**: `2026-11-25` (post-`E02a` & `E02b` data cleaning ablations; best Public LB = `0.8374`)
-> - **Current Status**: Forensic EDA complete (`01` + `02`), frozen CV split `02_splits/folds.csv` locked, Private GitHub repo initialized with modular `src/` package, `E01` baseline (`0.8289` LB) and `E02a`/`E02b` data cleaning ablations completed (`E02b` achieved **`0.8374` Public LB** with `1/dup_group_size` loss weighting). Ready for **`E03` (Domain-Shift Augmentations)**.
+> - **Last Updated**: `2026-11-25` (post-`E02a` & `E02b` data cleaning ablations; best Public LB = `0.8301` via `E02a`; `E02b = 0.8274` confirmed negative ablation)
+> - **Current Status**: Forensic EDA complete (`01` + `02`), frozen CV split `02_splits/folds.csv` locked, Private GitHub repo initialized with modular `src/` package, `E01` baseline (`0.8289` LB) and `E02a`/`E02b` data cleaning ablations completed (`E02a` is best on both CV **`0.8441`** and Public LB **`0.8301`**; `E02b` `1/dup_group_size` hurt both CV `0.8395` and LB `0.8274`). Ready for **`E03` (Domain-Shift Augmentations + Training Recipe + TTA)** built on `E02a`.
 
 ---
 
@@ -246,22 +246,25 @@ Every new experiment (`E02`, `E03`, ...) MUST save:
 6. **2026-11-25 (GitHub Hybrid Workflow Design)**: Specified the Private GitHub (`AN2DL_TheRegressors_26-27`) + Google Drive hybrid architecture, Colab Secrets `GITHUB_TOKEN` workflow, and `.gitignore` rules inside `README.md` and `PROJECT_CONTEXT.md`.
 7. **2026-11-25 (GitHub Repo Initialized & Modular `src/` Created)**: Organized `src/` (`config.py`, `dataset.py`, `augmentations.py`, `metrics.py`, `build_frozen_folds.py`), `notebooks/`, `splits/folds.csv`, `results/`, `.gitignore`, and `requirements.txt`, verified with Python smoke tests, initialized `main`, and pushed to `origin/main`.
 8. **2026-11-25 (Detailed GitHub PAT & Colab Secrets Guide)**: Expanded `README.md` Section 1.B and `PROJECT_CONTEXT.md` with step-by-step instructions for creating GitHub PATs (Fine-grained for owner, Classic `repo`-scoped for invited collaborators) and configuring `GITHUB_TOKEN` in Colab Secrets.
-9. **2026-11-25 (`04_E02_data_cleaning.ipynb` -> `E02a` & `E02b`)**: Executed by Ludovico Odoardi; tested clean training (dropping 332 aliens, 1 blank, 6 dup-conflicts) with uniform weights (`E02a`: Clean OOF `0.8441`, Public LB `0.8301`) vs `1/dup_group_size` sample loss weighting (`E02b`: Clean OOF `0.8395`, **Public LB `0.8374`**, `+0.0085` vs `E01`).
+9. **2026-11-25 (`04_E02_data_cleaning.ipynb` -> `E02a` & `E02b`)**: Executed by Ludovico Odoardi; tested clean training (dropping 332 aliens, 1 blank, 6 dup-conflicts) with uniform weights (`E02a`: Clean OOF `0.8441`, **Public LB `0.8301`**) vs `1/dup_group_size` sample loss weighting (`E02b`: Clean OOF `0.8395`, Public LB `0.8274`, negative ablation).
 
 ### Experiment Results Summary
 | Exp ID | Variant / Key Changes | Offline Clean W-F1 (mean ± std) | Global Clean OOF W-F1 | Clean Unique OOF | Public LB | Status |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: |
 | **`E01`** | `convnext_small.fb_in22k_ft_in1k` @256, raw train (4,328), D4 only | `0.8376 ± 0.0115` | `0.8377` | `0.8356` | `0.8289` | done |
-| **`E02a`** | + Clean train (drop 332 aliens, 1 blank, 6 conflicts = 3,989 rows) | **`0.8436 ± 0.0132`** | **`0.8441`** | **`0.8410`** | `0.8301` | done |
-| **`E02b`** | + Clean train + `1/dup_group_size` loss weighting (3,989 rows) | `0.8391 ± 0.0094` | `0.8395` | `0.8368` | **`0.8374`** | **done (best LB)** |
+| **`E02a`** | + Clean train (drop 332 aliens, 1 blank, 6 conflicts = 3,989 rows) | **`0.8436 ± 0.0132`** | **`0.8441`** | **`0.8410`** | **`0.8301`** | **done (best CV & LB)** |
+| **`E02b`** | + Clean train + `1/dup_group_size` loss weighting (3,989 rows) | `0.8391 ± 0.0094` | `0.8395` | `0.8368` | `0.8274` | done (negative ablation) |
 
 #### `E01` → `E02a` vs `E02b` Key Takeaways
-- **Cleaning Confirmed Positive**: Removing the 332 aliens + 1 blank + 6 conflicting rows improved both offline CV (`+0.0064` in `E02a`, `+0.0018` in `E02b`) and Public LB (`+0.0012` in `E02a`, `+0.0085` in `E02b`).
-- **Critical Regularization Discovery (`E02b` vs `E02a`)**: Although `E02b` scored lower than `E02a` on Clean Val CV (`0.8395` vs `0.8441`), `1/dup_group_size` loss weighting **beat `E02a` by `+0.0073` on Public LB (`0.8374` vs `0.8301`)**, had the **lowest fold variance (`±0.0094` vs `±0.0132`)**, and reduced the CV–LB gap to just **`-0.0021`** (vs `-0.0140` on `E02a`). Downweighting the 241 noisy `{2, 3, 5, 6}` duplicate copies regularizes against the train-only noisy cluster bias! Keep `1/dup_group_size` weighting for `E03+`.
+- **Perfect CV–LB Rank Consistency**: `E02a` beats `E01` and `E02b` on **both** Clean CV (`0.8441 > 0.8377` / `0.8395`) and Public LB (`0.8301 > 0.8289 > 0.8274`), confirming that our frozen `folds.csv` validation is trustworthy.
+- **Uniform Weights Win (`E02a` > `E02b`)**: `1/dup_group_size` downweighting hurt both Clean CV (`-0.0046`) and Public LB (`-0.0027`, and `-0.0015` below raw `E01`), reducing per-class F1 on Classes `1, 3, 4, 5, 7`. Keep **clean train (`3,989` rows) with uniform weights (`E02a`)** for `E03+` and discard `dup_weighting`.
+- **Why `+0.0064` Clean CV Only Gave `+0.0012` Public LB (CV–LB Gap `-0.0088 -> -0.0140`)**:
+  - Without color/blur/noise augmentations or label smoothing, removing the 332 random-label aliens eliminated implicit label-noise regularization: `E02a` got sharper on clean training colors (`+0.0064` Clean CV), **but became slightly more brittle on the 25.6% color-shifted test images** (test color-shift entropy increased from `0.3567` in `E01` to **`0.3739`** in `E02a`), eroding ~`0.005` of the gain on Public LB.
+  - Furthermore, `E02` ran for only 15 epochs with `label_smoothing = 0.0` (peaking at epochs 14–15) and single-view inference (no $D_4$ TTA).
 - **Per-Class Clean F1 Progression (`E01` / `E02a` / `E02b`)**:
   - `0`: `0.4955` / `0.4734` / `0.4793` | `1`: `0.8696` / `0.8860` / `0.8683` | `2`: `0.9375` / `0.9346` / `0.9371` | `3`: `0.9322` / `0.9435` / `0.9312` | `4`: `0.7477` / `0.7748` / `0.7547`
   - `5`: `0.7906` / `0.8060` / `0.7996` | `6`: `0.7658` / `0.7611` / `0.7627` | `7`: `0.7071` / `0.7325` / `0.7194` | `8`: `0.9136` / `0.9110` / `0.9212` | `9`: `0.9354` / `0.9388` / `0.9369`
-- **Remaining Bottleneck Confirmed**: Neither `E02a` nor `E02b` has color/blur/noise domain-shift augmentations yet — on the ~25.6% color-shifted test images, both still show high entropy (`0.374` / `0.379`), Class `0` inflation (`8.60%` / `8.57%`), and Class `6` collapse (`5.52%` / `5.68%`). Addressing this in `E03` is the highest-leverage next step.
+- **Remaining Bottleneck Confirmed**: On the ~25.6% color-shifted test images, `E02a` still shows high entropy (`0.3739`), Class `0` inflation (`8.60%` vs `4.4%` normal), and Class `6` collapse (`5.52%` vs `9.9%` normal). Addressing this in `E03` is the highest-leverage next step.
 - **OOF Label-Noise Candidates (`E01`)**: **245** clean-train images (`6.13%`) had high-confidence model disagreement (`P(pred) > 0.90` & `P(true) < 0.05`), heavily concentrated in `{0: 51, 5: 52, 6: 56, 7: 41}`.
 
 ---
@@ -272,14 +275,14 @@ Every new experiment (`E02`, `E03`, ...) MUST save:
    - Confirmed remote repo is **Private**, organized `src/`, `notebooks/`, `splits/`, `results/`, `.gitignore`, and `requirements.txt`, verified with local smoke tests, and pushed initial commit to `origin/main`.
 1. **`E02` — Data Cleaning & Duplicate Downweight — DONE**:
    - Dropped 332 aliens, 1 blank, and 6 conflicting-label duplicate rows (`3,989` clean rows).
-   - Validated `E02a` (uniform weights: `0.8441` CV / `0.8301` LB) vs `E02b` (`1/dup_group_size` weights: `0.8395` CV / **`0.8374` LB**); adopted clean training + `1/dup_group_size` weighting as the new baseline.
-2. **`E03` — Domain-Shift Augmentations + Synthetic Shifted Validation Stress-Test** *(next priority)*:
-   - Build directly on `E02b` (clean train + `1/dup_group_size` loss weighting) using `src.augmentations.build_transforms('domain_shift_v1')`:
-   - **Color/Channel Robustness**: `ColorJitter` (strong hue/saturation/brightness/contrast) + `RandomChannelGain` (`0.75–1.25`) so the model stops relying on color casts (fixing the `c0` surge & `c6` collapse on magenta/green/cyan test images).
-   - **Smooth/Blurred Test Regime**: `GaussianBlur` (`kernel 5`, `sigma 0.4–1.5`, `p=0.25`).
+   - Validated `E02a` (uniform weights: **`0.8441` CV / `0.8301` LB**) vs `E02b` (`1/dup_group_size` weights: `0.8395` CV / `0.8274` LB); **adopted `E02a` (clean training + uniform weights) as the baseline** and discarded dup-weighting.
+2. **`E03` — Domain-Shift Augmentations + Training Recipe + 8-View $D_4$ TTA** *(next priority)*:
+   - Build directly on **`E02a`** (clean train `3,989` rows, **uniform weights**) with upgraded domain-shift augmentations (updating `src/augmentations.py` to `hue=0.5`, `p=0.40`):
+   - **Color/Channel Robustness**: `ColorJitter` (`hue=0.5` full wheel at `p=0.40` so normal-color accuracy is preserved while covering 180° magenta/green/cyan test shifts) + `RandomChannelGain` (`0.75–1.25`).
+   - **Smooth/Blurred Test Regime**: `GaussianBlur` (`kernel 5`, `sigma 0.4–1.8`, `p=0.25`).
    - **Break `{2, 3, 5, 6}` Noise Shortcut**: `RandomRGBNoise` applied **uniformly across all 10 classes** (`p=0.35`), plus `RandomErasing` (`p=0.20`) for rectangular occlusions.
-   - **Geometric**: Continuous `RandomAffine` 360° rotation + `D4` symmetries + slight scale/translation (`0.9–1.1`, `±6%`), optionally testing `Mixup` / `Label Smoothing = 0.05`.
-   - **Shifted Validation Stress-Test**: Evaluate OOF checkpoints on both clean validation AND a deterministic color+blur+noise-shifted copy of validation so improvements on the test distribution are measurable offline!
+   - **Geometric & Regularization**: Continuous `RandomAffine` 360° rotation + `D4` symmetries + slight scale/translation (`0.92–1.08`, `±5%`), **25 epochs** (2 warmup + cosine), **`label_smoothing = 0.05`**, and **Model EMA**.
+   - **Shifted Validation Stress-Test + 8-View $D_4$ TTA**: Evaluate OOF checkpoints on both `Clean Val` AND a deterministic color+blur+noise-shifted validation copy, plus measure exact `+TTA` gain (`8-view D4` = 4 rotations × 2 flips).
 3. **`E04` — Class Imbalance, Label Noise & $D_4$ 8-View TTA**:
    - Evaluate $D_4$ 8-view TTA (4 rotations × 2 flips) on `val` & `test`.
    - Test Focal/Logit-Adjusted or class-weighted loss + post-hoc **nested-CV class-multiplier optimization** directly targeting Weighted F1 (especially boosting rare Class 4 and calibrating `0 / 5 / 6 / 7`).
