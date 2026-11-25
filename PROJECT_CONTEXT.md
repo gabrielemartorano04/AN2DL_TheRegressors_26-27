@@ -1,0 +1,281 @@
+# AN2DL [2026-2027]: Image Classification — Complete Project Context & LLM Handoff
+
+> **Living Document Protocol**: This file is the single source of truth for **Team TheRegressors** and any AI assistant/LLM picking up the project. **It MUST be updated (both locally and on Google Drive via `gdrive mutate update`) after every new experiment, notebook, split change, or competition update.**
+>
+> - **Last Updated**: `2026-11-25` (Private GitHub repo `AN2DL_TheRegressors_26-27` initialized with `src/`, `splits/folds.csv`, `notebooks/`, `results/`, `.gitignore`; ready for `E02`)
+> - **Current Status**: Forensic EDA complete (`01` + `02`), frozen CV split `02_splits/folds.csv` locked, Baseline `E01` (`ConvNeXt-Small`) trained (`Clean OOF W-F1 = 0.8377`) and submitted (`Public LB = 0.8289`), and Private GitHub repo initialized with modular `src/` package. Ready for `E02` (Data Cleaning) & `E03` (Domain-Shift Augmentations).
+
+---
+
+## 1. Competition Overview, Rules & Grading
+
+- **Competition**: `AN2DL [2026-2027]: Image Classification` (`an2dl2627`, Private Community Competition)
+- **URL**: `https://www.kaggle.com/competitions/an2dl2627`
+- **Host**: AIRLab Official (Politecnico di Milano) — official contact: `airlab.official.polimi@gmail.com`
+- **Timeline**: **November 25, 2026 (00:00 CET) – December 8, 2026 (23:59 CET)**
+- **Task**: Multi-class classification of `256 x 256 x 3` RGB PNG astronomical images (`SPAGHETTI-1` telescope theme) into **10 galaxy morphology classes** (`0`–`9`).
+- **Evaluation Metric**: **Weighted F1-Score**:
+  $$\text{F1}_{\text{weighted}} = \sum_{c=0}^{9} \frac{n_c}{N} \cdot \text{F1}_c$$
+- **Leaderboard Split**:
+  - **Public LB**: ~40% of the 14,736 test images.
+  - **Private LB**: ~60% of the 14,736 test images (used for final grading).
+  - **Final Selections**: Select up to **2 final submissions** before the deadline.
+- **Submission Limits & Format**:
+  - **Daily limit**: **20 submissions/day** per team.
+  - **Mandatory Individual Rule**: **Every single team member must submit at least 1 prediction on Kaggle** during the competition window (students with 0 entries receive **0 points**).
+  - **CSV Format**: 14,736 rows (`test_00000`–`test_14735`) + header `id,label`, integer labels `0`–`9`.
+- **Strict Policy Rules**:
+  - **External data**: **STRICTLY PROHIBITED** (no external datasets, no hand-labeling of validation/test data).
+  - **Pretrained models**: **PERMITTED** (e.g., `timm` ImageNet-1k/22k, DINOv2, EVA-02, Swin, ConvNeXt).
+  - **Anti-plagiarism**: Zero sharing of code/weights/data outside the team. Keep all Kaggle notebooks and any GitHub repositories strictly **Private**.
+- **Grading & Final Delivery (Due Dec 8, 23:59 CET)**:
+  - **Challenge Grade**: 0–6 points (shared by the team, combining Private LB + Report quality; up to +0.5 bonus for exceptional work) + individual oral exam.
+  - **Report (PDF)**: **Maximum 3 pages** main body (excluding References & Appendix) using the mandatory Overleaf LaTeX template:
+    `https://www.overleaf.com/project/6b04bff3f198011de6fb3958/share#13c2310504d6bfed83ddb0a7b03666d1d0ef3d2e20ea59b6`
+    - Do **not** modify `an2dl.sty` or layout; remove `\showrules` and `\guide{...}` blocks; keep `\mainbodyend`.
+    - `1 Dataset Description`: **max 5 lines** of text in the compiled PDF.
+    - `2 Pre-processing` *(optional)*: shared cleaning/pre-processing.
+    - `3 Experiments Log`: shared protocol table + chronological subsections (`3.1 E01: Baseline`, `3.2 E02: ...`) + fixed `results` table (`Variant | Offline | Public LB` with `mean ± std` offline).
+    - **Appendix A — `Team Contributions` (mandatory)**: 1 line per member listing activities & experiments.
+    - **Appendix B — `Use of AI and External Tools` (mandatory)**: exact model/tool names, versions, and purposes.
+    - **Appendix C — `Additional Material` (optional)**: curves, confusion matrices, per-class F1, hyperparameter tables.
+  - **Code Archive (`.zip`)**: One or more **fully executed notebooks with ALL outputs visible** (including local CV metrics), reproducible and thoroughly commented.
+  - **Email Submission**: One team member emails **both PDF + `.zip`** to `airlab.official.polimi@gmail.com` with subject `AN2DL2627 - Challenge` and exact required body format (`GROUP_NAME`, `STUDENT_1..4_NAME/ID/EMAIL`, `REPORT_FILENAME`, `ZIP_FILENAME`, no extra text).
+  - **Course Logbook** *(check periodically for host hints)*: `https://docs.google.com/document/d/1cT5GYReh-sJcn__1TwDsN3SzjSfok1MXo9M94wS7K70/edit?usp=sharing`.
+
+---
+
+## 2. Team Workflow, Compute & Mandatory Coding Standards
+
+- **Team**: `TheRegressors` (Leader: Gabriele Martorano).
+- **Collaboration Architecture (GitHub + Google Drive Hybrid)**:
+  - **Private GitHub Repository**: `https://github.com/gabrielemartorano04/AN2DL_TheRegressors_26-27` (**MUST remain strictly PRIVATE** per competition anti-plagiarism rules). Holds lightweight versioned code & metadata:
+    - `.gitignore` (blocks `*.zip`, dataset `*.png`, `*.pt`/`*.pth`, `*.npy`, `kaggle.json`)
+    - `README.md`, `PROJECT_CONTEXT.md`
+    - `src/` reusable modules (`config.py`, `dataset.py`, `augmentations.py`, `metrics.py`, `build_frozen_folds.py`)
+    - `notebooks/` (clean numbered `.ipynb` files)
+    - `splits/folds.csv` + lightweight `results/` (`metrics.json`, `config.json`, `eda_summary.json`, `auto_runs_log.csv`)
+  - **Google Drive** (`AN2DL - TheRegressors`): Holds heavy binary data and runtime artifacts (`01_data/an2dl2627.zip`, `04_eda_outputs/`, `05_experiments/` checkpoints & `.npy` probs, `06_submissions/`, `07_report_and_final_zip/`, `experiment_log` Google Sheet).
+  - **Colab + GitHub Usage (Automatic vs. Manual)**:
+    - *One-time setup*: Every teammate accepts the GitHub collaborator invite, creates a Fine-grained PAT scoped ONLY to `AN2DL_TheRegressors_26-27` (`Contents: Read & write`), and stores it in **Colab Secrets (🔑)** as `GITHUB_TOKEN` (never hardcoded!).
+    - *Automatic*: Cell 1 of each Colab notebook pulls the latest repo into `/content/repo` using `GITHUB_TOKEN` so shared `src/` modules are always synchronized; training outputs/weights/CSVs save automatically to Google Drive.
+    - *Manual commits*: Edits in Colab do **not** auto-commit — save via `File → Save a copy in GitHub` (2 clicks) or let the maintainer/AI commit & push from `/Users/gabriele/.gemini/antigravity/scratch/an2dl2627/` + sync to Drive.
+    - *Conflict prevention*: Use one numbered notebook per experiment (`04_E02_...ipynb`, `05_E03_...ipynb`) or dedicated branches (`exp/E02-cleaning`, `exp/E04-dinov2`) before merging to `main`.
+- **Compute Environment**:
+  - Primary: **Google Colab Pro** (L4 / A100 GPUs).
+  - Secondary (if teammates lack Colab Pro): **Kaggle Notebooks** (strictly **Private**, 30h/week free P100/2×T4), writing artifacts back to Drive or syncing OOF/test predictions.
+- **Colab I/O Golden Rule**:
+  - **Never** store or read the 19,066 unpacked PNGs directly on Google Drive FUSE.
+  - Keep **only `an2dl2627.zip`** inside `01_data/` on Drive; every notebook copies and extracts it onto Colab's local SSD (`/content/an2dl_data/`) in ~15–20 seconds at session start.
+- **Teammate Drive Shortcut Setup**:
+  - Every teammate must go to Google Drive → *Shared with me* → right-click `AN2DL - TheRegressors` → *Organize → Add shortcut → My Drive*, so `/content/drive/MyDrive/AN2DL - TheRegressors` resolves identically for everyone.
+- **Mandatory Coding & Documentation Standards**:
+  - **100% English**: All code, `#` comments, markdown cells, print logs, plot titles/labels, and project docs MUST be written in English.
+  - **Thorough `#` Comments**: Every function, processing block, augmentation, loss, and key variable MUST be clearly commented using `#` so the final `.zip` notebooks are immediately clear and grading-ready.
+
+---
+
+## 3. Google Drive Directory Structure & Exact Resource Registry
+
+- **Google Drive Root**: `AN2DL - TheRegressors` — ID: `17XQhOakoV8YDeira6fenDRN3BEEODyL_`
+  - URL: `https://drive.google.com/drive/folders/17XQhOakoV8YDeira6fenDRN3BEEODyL_`
+- **Local Mirror Workspace**: `/Users/gabriele/.gemini/antigravity/scratch/an2dl2627/`
+
+```text
+AN2DL - TheRegressors/                          [ID: 17XQhOakoV8YDeira6fenDRN3BEEODyL_]
+├── 01_data/                                    [ID: 102knb_yoUGgByfrAgAzhDD2sf9y51_BB]
+│   └── an2dl2627.zip                           [ID: 1Onlq0ikg2yCsLYf9jNI8N4F4OaaCqmi6] (2.5 GB)
+├── 02_splits/                                  [ID: 1UA9DBGNkUs-KS21yttNBKR-9jNWv8yKb]
+│   └── folds.csv                               [ID: 1sgHdGrcQ7c7L8NIQC-ucRqzZz3ejEa9j] (FROZEN 5-fold CV)
+├── 03_notebooks/                               [ID: 1KiTRWIhjMNuATNFq2F-k8_JKigWZEoWN]
+│   ├── 01_eda_forensic.ipynb                   [ID: 1UE2oS0LWqE4K85MZnLk6XwfnbnBg9-Gy]
+│   ├── 02_eda_deep_dive.ipynb                  [ID: 1gMPn3bHqngA7U56nY9pXAr4Qp_ZGA2wp]
+│   └── 03_E01_splits_and_baseline.ipynb        [ID: 1wgn_hrHUHkK5224Y4xLn1wiKIFaNi-_c]
+├── 04_eda_outputs/                             [ID: 1Y4TJkL2tmtCxlQncJam4n9xYexyvGDqj]
+│   ├── 01_class_distribution.png … 09_deep_dive_test_regimes.png
+│   ├── domain_shift_ks_table.csv, eda_summary.json, deep_dive_summary.json
+│   ├── train_forensic_stats.csv, test_forensic_stats.csv, train_near_duplicates.csv
+│   ├── train_deep_dive_flags.csv               [ID: 1-1erEpKsD4mr7HaQ0rCgFF8GHQw2b9oA]
+│   └── train_dinov2_emb.npy, test_dinov2_emb.npy (float16 DINOv2 ViT-B/14 embeddings)
+├── 05_experiments/                             [ID: 1nouml2pw3FWBoelSlcAnd2ErfKvQ2y4k]
+│   ├── auto_runs_log.csv                       [ID: 1rZHZybhNAF89aSgYKowPzaQCne_eHFjW]
+│   └── E01_convnext_small_baseline/            [ID: 1676jW6dfRXt1gd8OMQzeJKlCgrJUkXcz]
+│       ├── checkpoints/fold{0..4}_best.pt
+│       ├── config.json, metrics.json, history.json, confusion_matrix_E01.png
+│       ├── oof_probs.npy                       [shape: (4328, 10), float32]
+│       └── test_probs.npy                      [shape: (14736, 10), float32]
+├── 06_submissions/                             [ID: 1Rxa5RhSBcG5Ltt3813MFPkX-HycoWMhE]
+│   └── E01_convnext_small_baseline_cv0.8377.csv [ID: 15A4Qeg-syP5XzDeiBo_7u3x4klMF5CZQ]
+├── 07_report_and_final_zip/                    [ID: 1eFfVi5IfYhkxX4LSWyYIVYXyDTkNFXp3]
+├── experiment_log (Google Sheet, tab: experiment_log) [ID: 1iuo420qgLkB0gFsDOYSCPjFGKosZVzJiOGjtTQg1jpU]
+├── PROJECT_CONTEXT.md                          [ID: 11P7hfCaZ25TpFK2_-qITQDWRHan2hoTP] (This handoff doc)
+└── README.md                                   [ID: 1BvbWVeG3TqViAU1eRUHw1xDSfi_w4JCw]
+```
+
+### Direct Links & GitHub Repository Tree
+- **Private GitHub Repo**: `https://github.com/gabrielemartorano04/AN2DL_TheRegressors_26-27`
+- **Google Sheet `experiment_log`**: `https://docs.google.com/spreadsheets/d/1iuo420qgLkB0gFsDOYSCPjFGKosZVzJiOGjtTQg1jpU`
+- **Colab Notebook 01 (`01_eda_forensic.ipynb`)**: `https://colab.research.google.com/drive/1UE2oS0LWqE4K85MZnLk6XwfnbnBg9-Gy`
+- **Colab Notebook 02 (`02_eda_deep_dive.ipynb`)**: `https://colab.research.google.com/drive/1gMPn3bHqngA7U56nY9pXAr4Qp_ZGA2wp`
+- **Colab Notebook 03 (`03_E01_splits_and_baseline.ipynb`)**: `https://colab.research.google.com/drive/1wgn_hrHUHkK5224Y4xLn1wiKIFaNi-_c`
+
+```text
+AN2DL_TheRegressors_26-27/ (GitHub Private Repo)
+├── .gitignore                          # Blocks *.zip, dataset *.png, *.pt, *.npy, kaggle.json
+├── requirements.txt
+├── README.md
+├── PROJECT_CONTEXT.md
+├── src/
+│   ├── __init__.py
+│   ├── config.py                       # Paths, seeding, AMP/GPU helper, SSD unpack, Colab GitHub sync
+│   ├── dataset.py                      # GalaxyDataset + frozen folds.csv & test loader
+│   ├── augmentations.py                # d4_baseline & domain_shift_v1 presets + 8-view D4 TTA
+│   ├── metrics.py                      # Weighted F1, full OOF report, confusion matrix, submission check
+│   └── build_frozen_folds.py           # Reproducible StratifiedGroupKFold (cos>=0.990) generator
+├── splits/
+│   └── folds.csv                       # Frozen 5-fold CV split (zero duplicate leakage)
+├── notebooks/
+│   ├── 01_eda_forensic.ipynb
+│   ├── 02_eda_deep_dive.ipynb
+│   └── 03_E01_splits_and_baseline.ipynb
+└── results/
+    ├── auto_runs_log.csv
+    ├── eda/                            # Lightweight JSON/CSV EDA summaries
+    └── E01_convnext_small_baseline/    # config.json & metrics.json
+```
+
+### Experiment Artifact Standard (`05_experiments/<EXP_NAME>/`)
+Every new experiment (`E02`, `E03`, ...) MUST save:
+- `oof_probs.npy` — shape `(4328, 10)` `float32` softmax probabilities indexed identically to `02_splits/folds.csv`.
+- `test_probs.npy` — shape `(14736, 10)` `float32` fold-averaged softmax probabilities indexed identically to `sample_submission.csv`.
+- `metrics.json`, `config.json`, `history.json`, `confusion_matrix_<EXP_ID>.png`, `checkpoints/fold{0..4}_best.pt`.
+- Append a summary row to `05_experiments/auto_runs_log.csv` and update Google Sheet `experiment_log`.
+
+---
+
+## 4. Dataset Specification & Verified Forensic Discoveries
+
+- **Counts & Integrity**: **4,328** training images (`train_00000.png`–`train_04327.png`) and **14,736** test images (`test_00000.png`–`test_14735.png`, **3.4× larger than train**). All 19,064 images are `256 x 256 x 3` RGB PNGs, `0` unreadable files, `0` missing/extra files, `0` byte-level MD5 duplicates.
+
+### Class Distribution (Raw vs Clean vs Deduplicated)
+| Label | Class Name | Morphology | Raw Train | Aliens Removed | Clean Train | Unique Galaxies (`cos>=0.990`) | Extra Dup Copies |
+| :---: | :--- | :--- | :---: | :---: | :---: | :---: | :---: |
+| `0` | Spaghetti alla rinfusa | Irregular / tangled | 213 (4.92%) | 30 | 183 (4.58%) | 182 | 1 |
+| `1` | Gemelli | Interacting pair | 345 (7.97%) | 32 | 313 (7.83%) | 313 | 0 |
+| `2` | Gnocchi | Round, smooth | 744 (17.19%) | 38 | 706 (17.67%) | 639 | 67 |
+| `3` | Ravioli | Round-ish / intermediate | 685 (15.83%) | 40 | 645 (16.15%) | 575 | 70 |
+| `4` | Penne | Smooth, cigar-shaped | **83 (1.92%)** | **27 (32.5%)** | **56 (1.40%)** | **56** | 0 |
+| `5` | Fusilli con la sbarra | Barred spiral | 584 (13.49%) | 35 | 549 (13.74%) | 501 | 48 |
+| `6` | Fusilli stretti | Tightly wound spiral | 565 (13.05%) | 24 | 541 (13.54%) | 485 | 56 |
+| `7` | Riccioli | Loose, relaxed spiral | 477 (11.02%) | 32 | 445 (11.14%) | 445 | 0 |
+| `8` | Linguine | Thin, flat edge-on | 276 (6.38%) | 35 | 240 (6.01%) | 240 | 0 |
+| `9` | Lasagna | Edge-on with central bulge | 356 (8.23%) | 39 | 317 (7.93%) | 316 | 1 |
+| **Total** | | | **4,328** | **332** | **3,995** | **3,752** | **243** |
+
+*(Note: `train_03848` in Class 8 is also excluded from `Clean Train`, leaving 3,995 clean images = `4,328 - 332 - 1`.)*
+
+### The 5 Critical Forensic Findings (Verified via `01` & `02`)
+
+1. **332 "Alien Poison" Images in Train ONLY (0 in Test, Random Labels)**:
+   - Identified via DINOv2 Train-vs-Test kNN (`train_only_score > 0.15`, equivalently `sim_to_test_top5 < 0.65`).
+   - Completely disjoint island: max alien `sim_to_test_top5` is **`0.577`**, min real galaxy `sim_to_test_top5` is **`0.814`** (no ambiguous boundary).
+   - Distributed uniformly across all 10 classes (`24–40` per class), destroying **32.5% (`27/83`) of rare Class 4 (`Penne`)**.
+   - **Mathematically proven random label poison**: DINOv2 5-fold linear probe OOF accuracy on aliens = **`9.34%`**; full `ConvNeXt-Small` (`E01`) OOF accuracy on aliens = **`9.94%`** (exact 10% uniform random chance). **Must be excluded from training and clean validation.**
+
+2. **Blank Dark-Gray Frames (1 in Train, 2 in Test)**:
+   - `train_03848` (`label=8`), `test_13385`, `test_13646` are uniform dark-gray images (`RGB ≈ 32`, `std ≈ 3.0`, `hotpixel_mean ≈ 2.17`).
+
+3. **190 True Visual Duplicate Groups (`cos >= 0.990`) + `{2, 3, 5, 6}` High-Noise Shortcut & Prior Shift**:
+   - Fine cosine sweep on DINOv2 embeddings showed `cos >= 0.990` cleanly isolates **190 tight duplicate groups (433 images, max group size 6)** — **187 groups (241 extra noisy copies)** strictly in classes `{2, 3, 5, 6}` plus **3 exact `cos=0.999` conflicting-label pairs**:
+     - `train_00284 (y=7)` vs `train_01821 (y=9)`
+     - `train_00713 (y=2)` vs `train_00854 (y=0)`
+     - `train_00944 (y=2)` vs `train_02152 (y=6)`
+   - **Spurious Noise Shortcut**: **734 training images (17.0%)** have extreme RGB speckle noise (`hotpixel_mean > 12.0`), and **732 / 734 (99.7%!) belong ONLY to `{2, 3, 5, 6}`** (`2: 181, 3: 230, 5: 154, 6: 167, 7: 2`). Similarly, **164 overexposed `255` images** are **100% in `{2, 3, 5, 6}`**. Conversely, `hotpixel_mean > 15` is **9.6% of train vs only 0.13% of test** (**75× rarer in test**).
+   - **Class Prior Shift Verified Live in E01**: Sum of `{2, 3, 5, 6}` is **61.10%** of Clean Train, **52.4%** of normal-noise (`hp <= 12`) Clean Train, and **49.58%** of `E01` predictions on normal test images (`test_normal`). Duplication of noisy `{2, 3, 5, 6}` inflated their training prior.
+
+4. **Test-Time Color Domain Shift (~25.6% = 3,767 Test Images)**:
+   - Bright foreground galaxy hue distribution (`train` vs `test`):
+     - **Magenta / Blue-Magenta / Magenta-Red** (`240°–360°`): `1.51%` train vs **`13.19%` test** (~9× higher).
+     - **Green / Cyan** (`120°–240°`): `20.49%` train vs **`27.35%` test**.
+     - **Red / Yellow** (normal): `64.21%` train vs **`46.20%` test**.
+   - **Confirmed E01 Failure Mode**: On color-shifted test images, `E01` entropy jumps (`0.304 -> 0.383` cyan / `0.350` magenta / `0.340` green), **Class `0` predictions double (`4.43% -> 8.92%`)**, and **Class `6` collapses (`9.92% -> 5.60%`)**.
+
+5. **Test-Time Smooth / Gaussian-Blurred Regime (`7.35%–10.05%` of Test, Absent in Train)**:
+   - `hotpixel_mean < 3.0` (`r_std > 5.0`): **`0` real galaxies in train** (`0.02%` = only blank `train_03848`) vs **`1,081` galaxies in test (`7.35%`)** with median `laplacian_var ≈ 94` (vs train median `1,618`). At `hp <= 3.5`, test has **`1,481` images (`10.05%`)** vs `1` in train.
+   - Sporadic dark-box cutouts/occlusions also exist in train (e.g., `train_00001`, `train_02179`).
+
+---
+
+## 5. Frozen Cross-Validation Protocol (`02_splits/folds.csv`)
+
+- **File**: `02_splits/folds.csv` (Drive ID: `1sgHdGrcQ7c7L8NIQC-ucRqzZz3ejEa9j`, generated by `build_frozen_folds.py`).
+- **Rule**: **NEVER overwrite or regenerate `02_splits/folds.csv`.** All experiments `E01, E02, ...` must evaluate on these exact folds so OOF predictions can be directly compared and ensembled.
+- **Columns**: `id, label, fold, is_clean_val, is_alien, is_blank, dup_group_id, dup_group_size, is_dup_conflict, hotpixel_mean, flag_high_noise_12, train_only_score, sim_to_test_top5`.
+- **Construction**:
+  - 3,995 clean rows (`is_clean_val == 1`) split via `StratifiedGroupKFold(n_splits=5, shuffle=True, random_state=42)` grouped by `dup_group_id` (`cos >= 0.990`). **Cross-fold duplicate groups = `0`**.
+  - 333 outlier rows (`is_clean_val == 0`: 332 aliens + 1 blank) split via `StratifiedKFold(5, shuffle=True, random_state=42)` (`~66–67` per fold).
+- **Primary Evaluation Metric**: Weighted F1 on **`is_clean_val == 1`** (3,995 rows) reported both globally (concatenated OOF) and as **5-fold `mean ± std`** (for the Overleaf table). Secondary diagnostics also check `Clean unique (1/dup_group)` (`3,752` rows).
+
+---
+
+## 6. Chronological Operation Log & Experiment Summary
+
+### Chronological Operations Completed
+1. **2026-11-25 (Setup)**: Inspected Kaggle competition rules, data sizes, leaderboard, Overleaf template, and Logbook; structured `AN2DL - TheRegressors` on Google Drive; uploaded `README.md`, `experiment_log` (Google Sheet), and `01_eda_forensic.ipynb`.
+2. **2026-11-25 (`01_eda_forensic.ipynb`)**: Scanned all 4,328 train + 14,736 test PNGs; discovered class imbalance (9:1), alien signature (`train_01040`), `{2,3,5,6}` high-noise/duplicate cluster, and test color/smooth shifts.
+3. **2026-11-25 (`02_eda_deep_dive.ipynb`)**: Extracted DINOv2 ViT-B/14 embeddings for all 19,064 images; proved 332 aliens have 9.34% random accuracy (`0` in test); isolated exact `cos >= 0.990` duplicate threshold (190 groups, 3 conflicting pairs); visually verified smooth/blurred & hue-shifted test regimes.
+4. **2026-11-25 (`build_frozen_folds.py`)**: Generated and uploaded frozen zero-leakage `02_splits/folds.csv` to Google Drive.
+5. **2026-11-25 (`03_E01_splits_and_baseline.ipynb` -> `E01`)**: Trained 5-fold `convnext_small.fb_in22k_ft_in1k` baseline on raw train (`D4` flips+rot90 only, 15 epochs, `lr=2e-4`, AdamW + CosineAnnealing, `bfloat16`); generated `E01_convnext_small_baseline_cv0.8377.csv` and submitted to Kaggle (`Public LB = 0.8289`).
+6. **2026-11-25 (GitHub Hybrid Workflow Design)**: Specified the Private GitHub (`AN2DL_TheRegressors_26-27`) + Google Drive hybrid architecture, Colab Secrets `GITHUB_TOKEN` workflow, and `.gitignore` rules inside `README.md` and `PROJECT_CONTEXT.md`.
+7. **2026-11-25 (GitHub Repo Initialized & Modular `src/` Created)**: Organized `src/` (`config.py`, `dataset.py`, `augmentations.py`, `metrics.py`, `build_frozen_folds.py`), `notebooks/`, `splits/folds.csv`, `results/`, `.gitignore`, and `requirements.txt`, verified with Python smoke tests, initialized `main`, and pushed to `origin/main`.
+
+### Experiment Results Summary
+| Exp ID | Variant / Key Changes | Offline Clean W-F1 (mean ± std) | Global Clean OOF W-F1 | Public LB | Status |
+| :--- | :--- | :---: | :---: | :---: | :---: |
+| **`E01`** | `convnext_small.fb_in22k_ft_in1k` @256, raw train (4,328), D4 flips+rot90 only | **`0.8376 ± 0.0115`** | **`0.8377`** | **`0.8289`** | **done** |
+
+#### `E01` Detailed Breakdown
+- **Fold Clean W-F1s**: `0.8214, 0.8528, 0.8361, 0.8300, 0.8478` | **All-Val OOF W-F1**: `0.7792` | **Clean-Unique OOF W-F1**: `0.8356`.
+- **Per-Class Clean F1**:
+  - `0 (Spaghetti)`: **`0.4955`** *(22% confused with `7`, 9% with `3`, 7% with `2`)*
+  - `1 (Gemelli)`: `0.8696`
+  - `2 (Gnocchi)`: `0.9375`
+  - `3 (Ravioli)`: `0.9322`
+  - `4 (Penne)`: **`0.7477`** *(only 56 clean imgs; 11% confused with `3`)*
+  - `5 (Fusilli con la sbarra)`: **`0.7906`** *(10% confused with `6`)*
+  - `6 (Fusilli stretti)`: **`0.7658`** *(11% confused with `5`, 7% with `7`)*
+  - `7 (Riccioli)`: **`0.7071`** *(9% confused with `0`, 9% with `6`)*
+  - `8 (Linguine)`: `0.9136`
+  - `9 (Lasagna)`: `0.9354`
+- **OOF Label-Noise Candidates**: **245** clean-train images (`6.13%`) have high-confidence model disagreement (`P(pred) > 0.90` & `P(true) < 0.05`), heavily concentrated in `{0: 51, 5: 52, 6: 56, 7: 41}`.
+
+---
+
+## 7. Actionable Next-Step Roadmap
+
+0. **Initialize Private GitHub Repo (`AN2DL_TheRegressors_26-27`) — DONE**:
+   - Confirmed remote repo is **Private**, organized `src/`, `notebooks/`, `splits/`, `results/`, `.gitignore`, and `requirements.txt`, verified with local smoke tests, and pushed initial commit to `origin/main`.
+1. **`E02` — Data Cleaning & Prior/Noise-Shortcut Ablation** *(same `convnext_small` @256 + D4 only, isolating exact cleaning gain)*:
+   - Drop the **332 aliens** (`is_alien == 1`), **1 blank** (`is_blank == 1`), and **6 conflicting-label duplicate rows** (`is_dup_conflict == 1`) from training folds (keeping validation untouched on all 3,995 `is_clean_val == 1` rows).
+   - Also test downweighting/subsampling the 241 extra noisy duplicate copies in `{2, 3, 5, 6}` (or `1 / dup_group_size` sample weights) vs keeping them.
+2. **`E03` — Domain-Shift Augmentations + Noise Decoupling** *(high expected Public/Private LB jump)*:
+   - **Color/Channel Robustness**: `ColorJitter` (strong hue/saturation/brightness/contrast) + moderate random RGB channel scaling/gain shifts (`p=0.5–0.6`) so the model stops relying on color casts (fixing the `c0` surge & `c6` collapse on magenta/green/cyan test images).
+   - **Smooth/Blurred Test Regime**: `GaussianBlur` (`kernel 3–5`, `sigma 0.5–1.5`, `p=0.25`).
+   - **Break `{2, 3, 5, 6}` Noise Shortcut**: Random RGB Gaussian/speckle noise applied **uniformly across all 10 classes** during training (`p=0.3–0.4`), plus `RandomErasing` / Cutout (`p=0.2`) for rectangular occlusions.
+   - **Geometric**: Continuous `RandomAffine` 360° rotation + `D4` symmetries + slight scale/translation (`0.9–1.1`, `±6%`), optionally testing `Mixup` / `Label Smoothing = 0.05`.
+3. **`E04` — Class Imbalance, Label Noise & $D_4$ 8-View TTA**:
+   - Evaluate $D_4$ 8-view TTA (4 rotations × 2 flips) on `val` & `test`.
+   - Test Focal/Logit-Adjusted or class-weighted loss + post-hoc **nested-CV class-multiplier optimization** directly targeting Weighted F1 (especially boosting rare Class 4 and calibrating `0 / 5 / 6 / 7`).
+   - Inspect the 245 high-confidence OOF disagreements visually to check if there is real label noise in `{0, 5, 6, 7}` or genuine morphology ambiguity.
+4. **`E05–E08` — Diverse Model Families** *(train on frozen `02_splits/folds.csv`, save `oof_probs.npy` & `test_probs.npy`)*:
+   - `ConvNeXt-Base` / `ConvNeXtV2-Base` (256 or 384 px)
+   - Fine-tuned `DINOv2` (`vit_base_patch14_dinov2` / `vit_large_patch14_dinov2` @224 or @252)
+   - `EVA-02-Base` (`eva02_base_patch14_448` or `@224/336`)
+   - `SwinV2` / `CAFormer-S36` / `EfficientNetV2-M`
+5. **`E09–E10` — Calibrated Ensembling & Semi-Supervised Pseudo-Labeling**:
+   - Blend diverse model OOFs (weighted probability / logit blend + nested-CV class multipliers).
+   - Test **1-round high-confidence Pseudo-Labeling** on the **14,736 test images** (strictly injected into training folds only, never validation) once domain-shift augmentations + ensemble are strong and calibrated.
+6. **Final Delivery Checklist (by Dec 8, 23:59 CET)**:
+   - Verify **every team member** has made ≥ 1 Kaggle submission.
+   - Manually select **2 final submissions** (best CV ensemble + safest CV/LB-balanced ensemble).
+   - Rerun final clean notebooks end-to-end with all outputs visible, zip them into `07_report_and_final_zip/`, write 3-page Overleaf PDF (+ References + Appendix A & B), and email to `airlab.official.polimi@gmail.com`.

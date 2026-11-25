@@ -1,0 +1,2 @@
+exp_id,date,author,backbone,resolution,folds,preprocessing_notes,offline_wf1_mean,offline_wf1_std,public_lb,submission_file,status,notes
+E01,2026-11-25,Gabriele Martorano,convnext_small.fb_in22k_ft_in1k,256,5-fold StratifiedGroupKFold,D4 flips+rot90 only (raw baseline),0.8376,0.0115,,E01_convnext_small_baseline_cv0.8377.csv,done,OOF_clean=0.8377 | OOF_all=0.7792

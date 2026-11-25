@@ -1,0 +1,50 @@
+# ==============================================================================
+# Heavy Data, Model Checkpoints, Probabilities & Sensitive Credentials
+# (Stored on Google Drive only — NEVER commit to GitHub!)
+# ==============================================================================
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+*.gz
+*.7z
+
+# Dataset images & generated diagnostic grids (large binaries)
+*.png
+*.jpg
+*.jpeg
+*.webp
+
+# Model weights & large NumPy arrays (OOF/test probs, embeddings)
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.bin
+*.npy
+*.npz
+
+# Sensitive credentials & environment files
+kaggle.json
+.env
+*.pem
+*.key
+
+# Local scratch mirrors & temporary helper scripts
+eda_outputs/
+experiments/
+data/
+submissions/
+_build_*.py
+_*.json
+_*.csv
+
+# Python & Jupyter/Colab caches
+__pycache__/
+*.py[cod]
+*$py.class
+.ipynb_checkpoints/
+.pytest_cache/
+
+# macOS Finder metadata
+.DS_Store

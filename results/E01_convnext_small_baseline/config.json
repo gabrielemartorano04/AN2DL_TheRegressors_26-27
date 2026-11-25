@@ -1,0 +1,22 @@
+{
+  "exp_id": "E01",
+  "exp_name": "E01_convnext_small_baseline",
+  "author": "Gabriele Martorano",
+  "seed": 42,
+  "n_folds": 5,
+  "backbone": "convnext_small.fb_in22k_ft_in1k",
+  "img_size": 256,
+  "batch_size": 64,
+  "num_workers": 4,
+  "epochs": 15,
+  "warmup_epochs": 1,
+  "lr": 0.0002,
+  "min_lr": 1e-06,
+  "weight_decay": 0.01,
+  "drop_path_rate": 0.2,
+  "label_smoothing": 0.0,
+  "exclude_outliers_from_train": false,
+  "val_exclude_alien_rgb": true,
+  "val_exclude_dinov2_outlier": true,
+  "save_checkpoints": true
+}

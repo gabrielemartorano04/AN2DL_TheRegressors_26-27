@@ -1,0 +1,121 @@
+# AN2DL [2026-2027] — Team TheRegressors
+
+Shared workspace (GitHub + Google Drive) for the Kaggle competition **AN2DL [2026-2027]: Image Classification** (`an2dl2627`).
+
+---
+
+## 1. Quick Setup for Every Team Member
+
+### A. Google Drive Shortcut (One-Time Setup for Colab)
+So that **every notebook runs out-of-the-box without editing paths** on any teammate's Colab account:
+
+1. Open Google Drive → **Shared with me**.
+2. Right-click the folder **`AN2DL - TheRegressors`**.
+3. Click **Organize → Add shortcut**.
+4. Select **My Drive** and confirm.
+
+After mounting Drive in Colab, every member accesses the shared Drive folder via the exact same path:
+```text
+/content/drive/MyDrive/AN2DL - TheRegressors
+```
+
+### B. Private GitHub Repository Setup (One-Time Setup)
+- **Repository**: `https://github.com/gabrielemartorano04/AN2DL_TheRegressors_26-27` (**MUST stay strictly PRIVATE** during the competition!).
+- **Setup steps for each teammate**:
+  1. Accept the collaborator invitation (`Settings → Collaborators` on GitHub).
+  2. Create a GitHub **Fine-grained Personal Access Token (PAT)** scoped **only** to `AN2DL_TheRegressors_26-27` with `Contents: Read and write` permission.
+  3. Open Google Colab → click the **Secrets (🔑)** icon on the left sidebar → add a secret named `GITHUB_TOKEN` containing your PAT and toggle **Notebook access ON** *(never hardcode tokens inside notebooks or commit them to GitHub!)*.
+
+---
+
+## 2. GitHub + Google Drive Hybrid Workflow
+
+We split responsibilities cleanly between **GitHub** (lightweight code & versioning) and **Google Drive** (large datasets, model weights, and heavy outputs):
+
+| Platform | What Goes Here | What Does NOT Go Here |
+| :--- | :--- | :--- |
+| **GitHub (Private)** | `.gitignore`, `README.md`, `PROJECT_CONTEXT.md`, reusable `src/` modules (`config.py`, `dataset.py`, `augmentations.py`, `metrics.py`, `build_frozen_folds.py`), numbered `notebooks/`, `splits/folds.csv`, and lightweight JSON results (`metrics.json`, `config.json`, `eda_summary.json`). | **NEVER** commit `*.zip`, dataset `*.png`, `*.pt`/`*.pth` checkpoints, `*.npy` probabilities/embeddings, or `kaggle.json` (blocked via `.gitignore`). |
+| **Google Drive** | `01_data/an2dl2627.zip`, `02_splits/folds.csv`, `03_notebooks/` (Colab links + fully executed outputs for the final `.zip`), `04_eda_outputs/`, `05_experiments/` (checkpoints, `oof_probs.npy`, `test_probs.npy`), `06_submissions/`, `07_report_and_final_zip/`, and `experiment_log` Google Sheet. | Do not edit shared `.py` modules directly on Drive; pull them from GitHub instead. |
+
+### What Is Automatic vs. Manual?
+- **Automatic**:
+  - Cell 1 of every Colab notebook reads `GITHUB_TOKEN` from Colab Secrets and runs `git clone` / `git pull` into `/content/repo` (via `src.config.sync_github_repo`) so all shared `src/` utilities (`config.py`, `dataset.py`, `augmentations.py`, `metrics.py`) are always up-to-date.
+  - Training notebooks automatically extract `01_data/an2dl2627.zip` to local Colab SSD (`/content/an2dl_data/`) and save heavy checkpoints, `oof_probs.npy`, `test_probs.npy`, plots, and submission CSVs to Google Drive.
+- **Manual (Commits)**:
+  - Code or notebook edits made inside Google Colab **do NOT auto-commit** to GitHub. When you finish editing or running a notebook in Colab, save it to GitHub via **`File → Save a copy in GitHub`** (2 clicks), or let the maintainer/AI commit and push from the local mirror (`/Users/gabriele/.gemini/antigravity/scratch/an2dl2627/`) and sync to Drive.
+  - To avoid merge conflicts, create **one numbered notebook per experiment** (`04_E02_...ipynb`, `05_E03_...ipynb`) or work on a dedicated branch (`exp/E02-cleaning`, `exp/E04-dinov2`) before merging to `main`.
+
+### GitHub Repository Layout
+```text
+AN2DL_TheRegressors_26-27/
+├── .gitignore                          # Blocks *.zip, dataset *.png, *.pt, *.npy, kaggle.json
+├── requirements.txt                    # Python dependencies (PyTorch, timm, cv2, etc.)
+├── README.md                           # Quick setup, hybrid workflow & rules
+├── PROJECT_CONTEXT.md                  # Full technical handoff & living state doc
+├── src/
+│   ├── __init__.py
+│   ├── config.py                       # Paths, seeding, AMP/GPU helper, SSD unpack, Colab GitHub sync
+│   ├── dataset.py                      # GalaxyDataset + frozen folds.csv & test loader
+│   ├── augmentations.py                # d4_baseline & domain_shift_v1 presets + 8-view D4 TTA
+│   ├── metrics.py                      # Weighted F1, full OOF report, confusion matrix, submission check
+│   └── build_frozen_folds.py           # Reproducible StratifiedGroupKFold (cos>=0.990) generator
+├── splits/
+│   └── folds.csv                       # Frozen 5-fold CV split (zero duplicate leakage)
+├── notebooks/
+│   ├── 01_eda_forensic.ipynb
+│   ├── 02_eda_deep_dive.ipynb
+│   └── 03_E01_splits_and_baseline.ipynb
+└── results/
+    ├── auto_runs_log.csv
+    ├── eda/                            # Lightweight JSON/CSV EDA summaries
+    └── E01_convnext_small_baseline/    # config.json & metrics.json
+```
+
+**Colab Cell 1 boilerplate (syncs latest `src/` from Private GitHub in 3 lines)**:
+```python
+from google.colab import userdata
+!git clone -q https://x-access-token:{userdata.get('GITHUB_TOKEN')}@github.com/gabrielemartorano04/AN2DL_TheRegressors_26-27.git /content/repo 2>/dev/null || git -C /content/repo pull -q --ff-only
+import sys; sys.path.insert(0, '/content/repo')
+```
+
+---
+
+## 3. Google Drive Folder Structure
+
+| Folder / File | Purpose |
+| :--- | :--- |
+| `01_data/` | Store **only the competition `.zip` archive** (`an2dl2627.zip`, ~2.69 GB) downloaded once from Kaggle. **Never unzip the 19,000+ PNGs into Google Drive!** Notebooks copy and extract the zip to Colab's local SSD (`/content/`) in ~15–20s. |
+| `02_splits/` | Frozen `folds.csv` (StratifiedGroupKFold 5-Fold CV shared across all team members). |
+| `03_notebooks/` | Numbered Colab notebooks (`01_eda_forensic.ipynb`, `02_eda_deep_dive.ipynb`, `03_E01_splits_and_baseline.ipynb`, ...), fully written in English and well-commented with `#`. |
+| `04_eda_outputs/` | Diagnostic figures, forensic CSV tables (`train_forensic_stats.csv`, `test_forensic_stats.csv`), DINOv2 embeddings, and `eda_summary.json` / `deep_dive_summary.json`. |
+| `05_experiments/` | One folder per experiment (`E01_convnext_small_baseline/`, `E02_.../`), storing `oof_probs.npy`, `test_probs.npy`, `metrics.json`, `config.json`, and checkpoints. |
+| `06_submissions/` | Ready-to-upload Kaggle submission CSVs (e.g. `E01_convnext_small_baseline_cv0.8377.csv`). |
+| `07_report_and_final_zip/` | Publication-ready figures for Overleaf, report PDF drafts, and fully executed final notebooks (with all outputs visible) for the `.zip` email submission. |
+| `experiment_log` (Google Sheet) | Central experiment tracker aligned with the Overleaf `Variant \| Offline \| Public LB` table and Appendix A. Edit directly in Google Sheets! |
+| `PROJECT_CONTEXT.md` | Full technical handoff & living state document (rules, Drive IDs, GitHub workflow, EDA findings, `folds.csv`, experiment metrics, and roadmap) for teammates or any LLM. |
+
+---
+
+## 4. Competition Rules Checklist
+
+- **Hard Deadline**: **December 8, 2026, 23:59 CET** (both Kaggle and email with PDF + `.zip`).
+- **Evaluation Metric**: **Weighted F1-Score** (`Public LB` ≈ 40% test, `Private LB` ≈ 60% test).
+- **Mandatory Individual Submission**: **every team member** must make **at least 1 Kaggle submission** before the deadline (otherwise **0 points**).
+- **Kaggle Limits**: max **20 submissions/day** per team; manually select up to **2 final submissions** for the Private Leaderboard.
+- **External Data**: **STRICTLY PROHIBITED** (no external datasets, no hand-labeling of validation/test data).
+- **Pretrained Models**: **PERMITTED**.
+- **Anti-Plagiarism**: zero sharing of code/data outside the team (keep any Kaggle notebooks and the GitHub repo **Private**).
+- **Overleaf Report**:
+  - Max **3 pages** main body (excluding References & Appendix); do **not** edit `an2dl.sty`.
+  - **Appendix A (mandatory)**: individual team member contributions.
+  - **Appendix B (mandatory)**: exact name, version, and usage of all AI models/external tools used.
+- **Final Email Submission** (one email per team to `airlab.official.polimi@gmail.com`, subject `AN2DL2627 - Challenge`, exact required body format with no extra text): attach **report `.pdf`** + **`.zip` of fully executed notebooks with all outputs visible**.
+
+---
+
+## 5. Team Workflow Conventions
+
+1. **Never modify `02_splits/folds.csv`** once frozen: every model must be evaluated on the exact same folds.
+2. **Every experiment** gets a sequential ID (`E01`, `E02`, `E03`, ...), saves `oof_probs.npy` `(4328, 10)` and `test_probs.npy` `(14736, 10)` inside `05_experiments/<EXP_ID>/`, and is logged in the `experiment_log` Google Sheet (notebooks also append automatically to `05_experiments/auto_runs_log.csv`).
+3. **All code, comments (`#`), plots, and markdown** must be written in **English** so notebooks are immediately ready for the final `.zip` submission.
+4. **Update `PROJECT_CONTEXT.md`** (both on GitHub/local and Google Drive) after every experiment or structural change.
