@@ -1,0 +1,96 @@
+# Guida allo Studio per l'Esame Orale — Team `TheRegressors` (`AN2DL [2026-2027]`)
+
+> **Documento Vivo Interno per il Team (DA NON INCLUDERE nello `.zip` della consegna finale!)**
+>
+> - **Obiettivo**: avere sempre una spiegazione chiara, sintetica ed efficace di **ogni scelta architetturale, riga di codice in `src/` ed esperimento (`EDA` → `E01` → `E02` → `E03` → `E04+`)**, collegata direttamente alle slide di teoria ed esercitazioni dei proff. Boracchi, Matteucci e Lomurno.
+> - **Regola del `Logbook` (`25/11`)**: *"at the exam they asks 'why?', and the machine isn't in the room... If we can't say why every line is there, it isn't our treasure."*
+> - **Protocollo di aggiornamento**: va aggiornato automaticamente su GitHub (`origin/main`) e Google Drive dopo ogni nuovo esperimento o modifica a `src/`.
+
+---
+
+## 0. Il "filo logico" del progetto in 30 secondi (da sapere a memoria)
+
+Se all'orale vi chiedono *"Raccontatemi la vostra strategia"*, la risposta segue questa sequenza precisa:
+1. **Analisi Forense (EDA `01` + `02`)**: invece di addestrare alla cieca, abbiamo scoperto **3 problemi reali nei dati**:
+   - **`332` immagini "aliene"** nel train (`~7.7%`, etichette casuali al `~9.3%`, **0 nel test**);
+   - **`190` gruppi di quasi-duplicati** nel train (soglia coseno `>= 0.990` su embedding DINOv2) che avrebbero causato data leakage con uno split normale;
+   - **Domain shift nel test (`14.736` immagini, `3.4×` il train)**: **~25.6%** delle immagini test hanno forti viraggi colore (`magenta/verde/ciano` fino a `±180°` di hue), **~7.4%–10.1%** sono molto sfocate/smooth, e nel train il `99.7%` delle immagini rumorose sta solo nelle classi `{2, 3, 5, 6}` (*noise shortcut*).
+2. **Validazione Blindata (`build_frozen_folds.py`)**: abbiamo congelato uno split `StratifiedGroupKFold` a 5 fold (`02_splits/folds.csv`) con **zero duplicati condivisi tra train e val** e metrica **Clean OOF Weighted F1** valutata sui `3.995` campioni non avvelenati.
+3. **Progressione sperimentale controllata (una variazione alla volta)**:
+   - **`E01` (Baseline raw)**: `ConvNeXt-Small @256` + sole simmetrie $D_4$ su tutti i `4.328` train → `0.8377` Clean OOF / **`0.8289` Public LB**.
+   - **`E02a` vs `E02b` (Data Cleaning)**: tolto alieni + `1` blank + `6` duplicati in conflitto = `3.989` righe. Pesi uniformi (`E02a`) battono la riponderazione `1/dup_group_size` (`E02b`) su entrambi i fronti → **`0.8441` Clean OOF / `0.8301` LB** (vs `0.8395` / `0.8274`).
+   - **`E03` (Domain-Shift Robustness + Recipe + 8-view TTA)**: aggiunte augmentations mirate sui shift trovati in EDA (`domain_shift_v2`), `EMA`, `label_smoothing=0.05`, `25` epoche e `8-view D4 TTA` → **`0.8549` Clean OOF / `0.8491` Shifted OOF / `0.8619` Public LB** (**`+0.0318`** su LB!).
+
+---
+
+## 1. Mappa rapida dei file `src/` (Cosa fa ciascun file e perché esiste)
+
+### `src/config.py`
+- **Cosa contiene**: costanti globali (`NUM_CLASSES=10`, `IMAGENET_MEAN/STD`, `CLASS_NAMES`), `seed_everything()`, `get_device_and_amp()`, `ensure_local_dataset()`, `sync_github_repo()`, `log_runtime_versions()`.
+- **Perché è fatto così**:
+  - `ensure_local_dataset()` copia `an2dl2627.zip` una sola volta da Google Drive sull'**SSD locale di Colab** (`/content/an2dl_data/`) invece di leggere `19.064` PNG da Drive FUSE (che sarebbe lentissimo per latenza di rete).
+  - `get_device_and_amp()` seleziona automaticamente **`torch.bfloat16` senza `GradScaler`** su GPU Ampere/Ada (L4, A100) — più stabile di `float16` perché ha lo stesso range dinamico di `float32` — e ricade su `float16 + GradScaler` su GPU più vecchie (T4).
+  - `sync_github_repo()` clona/aggiorna il repo privato con `GITHUB_TOKEN` letto dai Colab Secrets e **rimuove subito il token** dall'URL `.git/config` dopo il pull.
+  - `log_runtime_versions()` registra le versioni esatte delle librerie per la tracciabilità (**Appendix B**).
+
+### `src/build_frozen_folds.py`
+- **Cosa contiene**: script riproducibile per generare `splits/folds.csv`.
+- **Come funziona**: carica gli embedding DINOv2 (`cos >= 0.990`), unisce le coppie quasi-duplicate in componenti connesse (`dup_group_id`), marca gli alieni (`is_alien`), l'immagine nera (`train_03848`, `is_blank`), i duplicati con label contraddittoria (`is_dup_conflict`), e usa **`StratifiedGroupKFold(n_splits=5)`** raggruppando per `dup_group_id` così nessuna coppia di galassie quasi identiche finisce metà in train e metà in validation.
+
+### `src/dataset.py`
+- **Cosa contiene**: `GalaxyDataset` (PyTorch `Dataset`), `load_frozen_folds()`, `load_test_df()`.
+- **Perché è fatto così**: oltre a caricare le immagini RGB con `PIL`, `load_frozen_folds()` esegue **3 assert di integrità** prima di ogni training (`4.328` righe esatte, `3.995` righe `is_clean_val`, `0` gruppi duplicati divisi su più fold), evitando errori silenziosi. Supporta anche un argomento opzionale `weights` per ablatare pesi per campione (`E02b` vs `E02a`).
+
+### `src/augmentations.py`
+- **Cosa contiene**: `RandomRot90`, `RandomReflectAffine`, `RandomChannelGain`, `RandomRGBNoise`, `DeterministicShiftedTransform`, `build_transforms(preset)`, `get_d4_tta_views()`.
+- **Perché ogni pezzo è lì**:
+  - **Simmetrie $D_4$ + `RandomReflectAffine`**: una galassia non ha "sopra/sotto" né un angolo privilegiato. Usiamo `cv2.warpAffine(..., borderMode=cv2.BORDER_REFLECT_101)` invece del default `fill=0` perché riempire gli angoli col nero su uno sfondo stellato (`RGB ~30–40`) crea **triangoli neri artificiali** sui bordi (*"hidden traces"*, Lez. 7).
+  - **`ColorJitter(hue=0.50, p=0.40)` + `RandomChannelGain(0.70..1.30)`**: simula il 25.6% di immagini test con forti viraggi colore mantenendo però al `60%` i colori naturali.
+  - **`GaussianBlur(p=0.25)`**: simula il ~7.4%–10.1% di immagini test lisce/sfocate (`laplacian_var ~ 94` vs `1.618` del train).
+  - **`RandomRGBNoise(p=0.35)` uniforme su tutte le 10 classi**: rompe lo shortcut per cui il 99.7% delle immagini rumorose del train stavano solo in `{2, 3, 5, 6}`.
+  - **`RandomErasing(p=0.20)`**: regolarizza contro occlusioni locali (come in `L7_aug.ipynb`).
+  - **`DeterministicShiftedTransform`**: genera una copia di validation *riproducibile* (stesso RNG per `idx`) con gli stessi shift del test (`26%` hue+gain, `10%` blur, `15%` noise) per stress-testare i modelli offline (`Shifted Val`).
+  - **`get_d4_tta_views()`**: genera tutte le **8 viste lossless del gruppo diedrale $D_4$** (4 rotazioni da `90° × 2` flip) e ne fa la media delle probabilità softmax.
+
+### `src/metrics.py`
+- **Cosa contiene**: `compute_weighted_f1()`, `compute_full_oof_report()`, `plot_confusion_matrix()`, `plot_training_curves()`, `save_and_verify_submission()`, `append_auto_runs_log()`.
+- **Perché è fatto così**: calcola sia la W-F1 su `Clean Val` (`3.995`) sia su `Clean Unique` (1 rappresentante per gruppo di duplicati, per verificare che i duplicati non gonfino il punteggio) sia per classe, e applica assert rigorosi sul CSV Kaggle (`14.736` righe, colonne `id,label`, ordine identico a `sample_submission.csv`, zero NaN, interi `0..9`).
+
+---
+
+## 2. Top 12 Domande & Risposte da Esame Orale (collegate alle slide)
+
+1. **Perché avete usato `StratifiedGroupKFold` su gruppi coseno (`>= 0.990`) di DINOv2 invece di un normale `StratifiedKFold`?**
+   - *Risposta*: In `01`–`02` abbiamo trovato **190 gruppi di quasi-duplicati** (`cos >= 0.990`) con `0` duplicati esatti a livello byte/MD5. Con un normale `StratifiedKFold` (o `train_test_split`, Lez. 3), immagini quasi identiche finirebbero sia in train che in val causando **data leakage** e sovrastima falsa della CV. `StratifiedGroupKFold` mantiene sia le proporzioni tra le 10 classi sia l'intero `dup_group_id` dentro un solo fold.
+2. **Perché avete tolto i `332` alieni dal training ma valutate la CV su `is_clean_val == 1` (`3.995` campioni)?**
+   - *Risposta*: Gli embedding DINOv2 e le ispezioni visive dimostrano che quei 332 campioni hanno un'accuratezza da modello praticamente casuale (`~9.3%–10.5%` su 10 classi, cioè puro rumore di etichetta) e **non compaiono affatto nel test set** (`0` match nel test). Tenerli nel train inquina i gradienti; valutarci sopra abbasserebbe artificialmente la W-F1. La nostra metrica **Clean OOF** esclude i `332` alieni e il `1` blank, restando però identica tra `E01`, `E02`, `E03+` per avere un confronto onesto.
+3. **Perché in `E02a` i pesi uniformi (`0.8441` OOF / `0.8301` LB) hanno battuto la pesatura `1/dup_group_size` (`E02b`: `0.8395` / `0.8274`)?**
+   - *Risposta*: I 190 gruppi duplicati non sono uniformi tra le classi, ma concentrati fortemente nelle classi `{2, 3, 5, 6}`. Sottopesare quei gruppi ha distorto i **prior delle classi** e ridotto l'apprendimento effettivo sulle classi più frequenti che pesano molto nella **Weighted F1** ($\sum_c \frac{n_c}{N}\text{F1}_c$).
+4. **Perché `E02a` aveva guadagnato `+0.0064` in CV ma solo `+0.0012` su Public LB (con gap `-0.0140`)?**
+   - *Risposta*: Rimuovendo i `332` alieni (che agivano involontariamente da regolarizzazione rumorosa) senza ancora avere data augmentation sul colore o `label_smoothing`, il modello `E02a` è diventato più preciso sui colori standard del train (`+0.0064` Clean CV), ma **più fragile sul 25.6% di immagini test color-shifted**: sul test color-shifted l'entropia media è salita (`0.3567 → 0.3739`) con molti falsi positivi su `Class 0` e crollo di `Class 6`.
+5. **Perché usate `RandomReflectAffine` (`cv2.BORDER_REFLECT_101`) invece di `torchvision.RandomAffine` di default?**
+   - *Risposta (Lez. 7, slide 80 — "Hidden Traces")*: Il default `fill=0` introduce triangoli nero-assoluto `(0,0,0)` agli angoli dopo ogni rotazione, mentre lo sfondo reale delle galassie ha valore `RGB ~30–40`. La CNN può usare quei bordi sintetici come traccia artificiale assente al test time. Con `BORDER_REFLECT_101` riflettiamo in modo continuo la texture del cielo mantenendo le statistiche naturali dei bordi.
+6. **Perché `ColorJitter(hue=0.50)` è applicato con `p=0.40` e non al `100%`?**
+   - *Risposta*: Nel test set circa il `74%` delle immagini ha colori astronomici naturali e circa il `25.6%` ha viraggi forti fino a `±180°`. Mettere `hue=0.50` (`±180°` completi sulla ruota HSV) col `40%` di probabilità espone la rete a tutto lo spettro cromatico lasciando però al `60%` l'informazione cromatica naturale nel caso aiuti a separare sotto-tipi morfologici ambigui.
+7. **Perché avete aggiunto `RandomRGBNoise` in modo uniforme su tutte e 10 le classi?**
+   - *Risposta (Lez. 9, slide 41–43 — Effetto "Clever Hans")*: In EDA abbiamo scoperto che il `99.7%` delle `734` immagini rumorose (`hotpixel_mean > 12`) nel train sta nelle sole 4 classi `{2, 3, 5, 6}`. Senza intervento, la rete impara la scorciatoia spuria *"rumore alto ⇒ classe {2,3,5,6}"*. Iniettando rumore gaussiano RGB con la stessa probabilità su **tutte e 10 le classi**, annulliamo la correlazione spuria tra livello di rumore ed etichetta.
+8. **Che differenze ha `ConvNeXt-Small` rispetto a una ResNet o EfficientNet viste a lezione (Lez. 8–9)?**
+   - *Risposta*: `ConvNeXt` modernizza ResNet usando scelte ispirate ai Vision Transformer: stem *patchify* `4×4` stride 4, **depthwise convolution `7×7`** (ampio receptive field locale a basso costo, come MobileNet Lez. 8), blocco **inverted bottleneck** (`C → 4C → C`), attivazione `GELU` invece di `ReLU`, e **`LayerNorm` invece di `BatchNorm`** (molto vantaggioso con batch medi e forti domain-shift augmentation perché non dipende da statistiche running mean/var del minibatch!), più *Stochastic Depth* (`drop_path_rate=0.25`).
+9. **Perché avete usato `ModelEMA` con `decay=0.990` e warmup `(1+step)/(10+step)` invece del classico `0.9999`?**
+   - *Risposta*: Con `3.190` immagini train per fold e `batch_size=64` ci sono ~`49–62` step/epoca (`~1.225–1.550` step in `25` epoche). Con `decay=0.9999`, dopo `1.500` step i pesi iniziali avrebbero ancora `0.9999^1500 ≈ 86%` di peso! Con `decay=0.990` e warmup iniziale `(1+step)/(10+step)`, la media esponenziale segue rapidamente i primi gradienti e poi stabilizza gli ultimi step del cosine schedule in un minimo più piatto.
+10. **Cos'è `label_smoothing=0.05` e perché in Cella 6 l'entropia di `E03` (`~0.41–0.50`) è più alta di `E02a` (`~0.29–0.35`)?**
+    - *Risposta*: Con cross-entropy standard il target è one-hot (`1` sulla classe vera, `0` altrove), spingendo i logit verso `±∞` e causando overconfidence (specialmente in presenza del `~6%` di etichette ambigue trovato nei disaccordi OOF). Con `label_smoothing = ε = 0.05`, il target diventa `(1−ε)=0.95` sulla classe vera e `ε/9 ≈ 0.0056` sulle altre 9. Questo frena logit estremi — alzando quindi la Shannon entropy media delle probabilità predette — ma regolarizza i confini decisionali migliorando accuratezza e F1 sul test. *(Nota pratica: se useremo pseudo-labeling in `E09+`, dovremo ricalibrare la temperatura rispetto a questa entropia!)*
+11. **Come funziona la `8-view D4 TTA` e perché selezioniamo i checkpoint su `0.5 * Clean + 0.5 * Shifted`?**
+    - *Risposta (Lez. 7, slide 82–84 — Self-ensembling)*: Anche con data augmentation geometriche in training, una singola passata non è perfettamente invariante alle trasformazioni discrete. La TTA $D_4$ passa al modello le `8` trasformazioni esatte senza interpolazione (`4` rotazioni di `90° × 2` flip) e media le probabilità (`+0.0047` Clean OOF, `+0.0055` Shifted OOF in `E03`). Selezionare i checkpoint sulla media `0.5 * Clean + 0.5 * Shifted` garantisce di non salvare un'epoca che ha memorizzato i colori puliti peggiorando sul regime shifted.
+12. **Perché in `E03` la Public LB (`0.8619`) è più alta della Clean OOF (`0.8549`)?**
+    - *Risposta*: In validation ogni fold è predetto da **1 solo modello** (i 4/5 di training rimanenti), mentre su test facciamo l'**ensemble dei 5 fold × 8 viste TTA = 40 predizioni mediate** per immagine, che riduce drasticamente la varianza; inoltre su `E01`/`E02` questo bonus dell'ensemble era mangiato dallo shift colore/blur del test, mentre ora che `E03` ha neutralizzato lo shift (`Shifted OOF 0.8105 → 0.8491`), l'effetto dell'ensemble a 5 fold emerge pienamente su Kaggle.
+
+---
+
+## 3. Mini-Checklist pre-orale per ogni membro del team
+
+Prima dell'esame, ognuno dei 4 componenti (`Gabriele`, `Ludovico`, `Luca`, `Daria`) deve saper rispondere senza appunti a:
+- Perché `folds.csv` raggruppa per `dup_group_id` e perché la W-F1 è pesata per classe (`E02a > E02b`).
+- Le 3 scoperte forensi di EDA (332 alieni, noise `{2,3,5,6}`, 25.6% color-shift + 7.4% blur) e la contromisura specifica in `domain_shift_v2` / `BORDER_REFLECT_101`.
+- Cos'è la `8-view D4 TTA` e perché usiamo `bfloat16`, `AdamW + cosine warmup`, `ModelEMA` e `label_smoothing`.
+- I numeri chiave dei propri esperimenti e del risultato migliore corrente (**`E03 = 0.8549 Clean OOF / 0.8619 Public LB`**).

@@ -33,7 +33,7 @@
 ## 3. Open-Source Software Libraries, Infrastructure & External Tools
 
 ### Core Python & Deep Learning Stack
-> *Minimum constraints pinned in [`requirements.txt`](requirements.txt). Starting with `E04`, every Colab notebook Cell 1 prints and records exact `pip`/runtime `X.Y.Z` versions for reproducible reporting.*
+> *Minimum constraints pinned in [`requirements.txt`](requirements.txt). `src.config.log_runtime_versions()` is now implemented and automatically prints/saves exact `pip`/runtime `X.Y.Z` versions in `E04+` (as well as capturing the current Colab Pro `NVIDIA L4` runtime stack for Appendix B).*
 
 - **`Python 3`** (Google Colab Python 3 runtime)
 - **`PyTorch`** (`torch>=2.2.0`) & **`torchvision`** (`torchvision>=0.17.0`): Model training, mixed-precision `bfloat16` (`torch.amp.autocast`), AdamW, cosine LR scheduling, transforms (`ColorJitter`, `GaussianBlur`, `RandomErasing`, functional transforms).
@@ -72,3 +72,6 @@
 - **`2026-11-25` — `E03` (`05_E03_domain_augmentations.ipynb`, Clean OOF = `0.8549`, Shifted OOF = `0.8491`, Public LB = `0.8619`)**:
   - *Executed & Submitted by*: `Gabriele Martorano` | *AI Assistant*: `Google Antigravity` (`domain_shift_v2`, `RandomReflectAffine`, `DeterministicShiftedTransform`, `ModelEMA`, 8-view $D_4$ TTA implementation & result sync)
   - *Models / Tools Used*: `convnext_small.fb_in22k_ft_in1k` (`timm`), `PyTorch` (`bfloat16`), `OpenCV` (`cv2.BORDER_REFLECT_101`), `torchvision`, `Google Colab` (`NVIDIA L4`).
+- **`2026-11-25` — Shared Logging Utilities (`log_runtime_versions`, `plot_training_curves`), `ORAL_STUDY_GUIDE.md` & Living-Files Sync Protocol**:
+  - *Maintained by*: `Gabriele Martorano` | *AI Assistant*: `Google Antigravity`
+  - *Tools Used*: Added `log_runtime_versions()` (`src/config.py`) and `plot_training_curves()` (`src/metrics.py`), created `ORAL_STUDY_GUIDE.md` for team exam readiness, and enforced the 6-item Mandatory Living Files Sync Checklist across `PROJECT_CONTEXT.md` & `README.md`.

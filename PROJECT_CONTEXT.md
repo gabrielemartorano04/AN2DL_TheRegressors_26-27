@@ -1,6 +1,13 @@
 # AN2DL [2026-2027]: Image Classification — Complete Project Context & LLM Handoff
 
-> **Living Document Protocol**: This file is the single source of truth for **Team TheRegressors** and any AI assistant/LLM picking up the project. **Both `PROJECT_CONTEXT.md` AND [`APPENDIX_B_AI_USAGE.md`](APPENDIX_B_AI_USAGE.md) MUST be updated (locally, on Google Drive via `gdrive mutate update`, and pushed to GitHub `origin/main`) after every new experiment, pretrained model, library, notebook, split change, or competition update.**
+> ### Mandatory Living Files Sync Checklist (For Team & Any AI/LLM)
+> This file is the single source of truth for **Team `TheRegressors`** and any AI assistant picking up the project. **After EVERY experiment, code modification, or structural change, update ALL 6 items below (locally, on Google Drive, in Google Sheets, and pushed to GitHub `origin/main`):**
+> 1. **`PROJECT_CONTEXT.md`** *(Drive ID: `11P7hfCaZ25TpFK2_-qITQDWRHan2hoTP`)* — update status, Drive/GitHub trees, chronological log, results table, takeaways, and roadmap.
+> 2. **`APPENDIX_B_AI_USAGE.md`** *(Drive ID: `1rhveKiB-DCVJP9DmELPfQR3d__cEUoLx`)* — record any new pretrained model, AI assistant usage, and exact library versions (`log_runtime_versions()`).
+> 3. **`ORAL_STUDY_GUIDE.md`** *(Drive ID: `1lmSQRkvTXweBf8UPFlfunyYAqlDa2zmB`)* — add concise Italian explanations & oral-exam Q&A for every new module/technique (**exclude from final delivery `.zip`**).
+> 4. **`README.md`** *(Drive ID: `1BvbWVeG3TqViAU1eRUHw1xDSfi_w4JCw`)* — update repo/Drive layout tables and team instructions when files change.
+> 5. **`results/auto_runs_log.csv`** *(Drive ID: `1rZHZybhNAF89aSgYKowPzaQCne_eHFjW`)* + lightweight **`results/<EXP_NAME>/{config.json, metrics.json}`** on GitHub.
+> 6. **Google Sheet `experiment_log`** *(Sheet ID: `1iuo420qgLkB0gFsDOYSCPjFGKosZVzJiOGjtTQg1jpU`, tab `experiment_log`)* — write unquoted JSON floats for Italian locale (`it_IT`).
 >
 > - **Last Updated**: `2026-11-25` (`E03` completed: Clean OOF = `0.8549`, Shifted OOF = `0.8491`, **Public LB = `0.8619`** — `+0.0318` vs `E02a`, NEW BEST!)
 > - **Current Status**: Forensic EDA complete (`01` + `02`), frozen CV split `02_splits/folds.csv` locked, Private GitHub repo active with modular `src/`, **`E03` (`domain_shift_v2` + `EMA(0.990)` + `LS=0.05` + `8-view D4 TTA`) achieved Clean OOF `0.8549`, Shifted OOF `0.8491` (`+0.0386` vs `E02a`), and Public LB `0.8619` (`+0.0318` vs `E02a`)**. Ready for `E04+` (post-hoc Weighted-F1 threshold calibration & diverse model families: `ConvNeXtV2-Base`, `EVA-02-Base`, `DINOv2`, `SwinV2`).
@@ -129,6 +136,7 @@ AN2DL - TheRegressors/                          [ID: 17XQhOakoV8YDeira6fenDRN3BE
 ├── 07_report_and_final_zip/                    [ID: 1eFfVi5IfYhkxX4LSWyYIVYXyDTkNFXp3]
 ├── experiment_log (Google Sheet, tab: experiment_log) [ID: 1iuo420qgLkB0gFsDOYSCPjFGKosZVzJiOGjtTQg1jpU]
 ├── APPENDIX_B_AI_USAGE.md                      [ID: 1rhveKiB-DCVJP9DmELPfQR3d__cEUoLx] (Mandatory Appendix B AI & tool tracker)
+├── ORAL_STUDY_GUIDE.md                         [ID: 1lmSQRkvTXweBf8UPFlfunyYAqlDa2zmB] (Internal Italian oral-defense guide; exclude from final .zip)
 ├── PROJECT_CONTEXT.md                          [ID: 11P7hfCaZ25TpFK2_-qITQDWRHan2hoTP] (This handoff doc)
 └── README.md                                   [ID: 1BvbWVeG3TqViAU1eRUHw1xDSfi_w4JCw]
 ```
@@ -149,12 +157,13 @@ AN2DL_TheRegressors_26-27/ (GitHub Private Repo)
 ├── README.md
 ├── PROJECT_CONTEXT.md
 ├── APPENDIX_B_AI_USAGE.md              # Mandatory Overleaf Appendix B AI/models/tools audit log
+├── ORAL_STUDY_GUIDE.md                 # Internal Italian oral-exam Q&A guide (exclude from final .zip)
 ├── src/
 │   ├── __init__.py
-│   ├── config.py                       # Paths, seeding, AMP/GPU helper, SSD unpack, Colab GitHub sync
+│   ├── config.py                       # Paths, seeding, AMP/GPU helper, SSD unpack, GitHub sync, runtime version logger
 │   ├── dataset.py                      # GalaxyDataset + frozen folds.csv & test loader
 │   ├── augmentations.py                # d4_baseline & domain_shift_v1/v2 (ReflectAffine + hue=0.5) + ShiftedVal + 8-view D4 TTA
-│   ├── metrics.py                      # Weighted F1, full OOF report, confusion matrix, submission check
+│   ├── metrics.py                      # Weighted F1, full OOF report, confusion matrix, training curves, submission check
 │   └── build_frozen_folds.py           # Reproducible StratifiedGroupKFold (cos>=0.990) generator
 ├── splits/
 │   └── folds.csv                       # Frozen 5-fold CV split (zero duplicate leakage)
@@ -262,6 +271,7 @@ Every new experiment (`E02`, `E03`, ...) MUST save:
 10. **2026-11-25 (`E03` Domain-Shift Augmentations + EMA + 8-View $D_4$ TTA Prepared)**: Upgraded `src/augmentations.py` with `RandomReflectAffine` (`cv2.BORDER_REFLECT_101`, zero black corners), `domain_shift_v2` (full-wheel `hue=0.50` `p=0.40`, `RandomChannelGain`, `GaussianBlur`, uniform `RandomRGBNoise`, `RandomErasing`), and `DeterministicShiftedTransform`. Built, locally smoke-tested, and uploaded `notebooks/05_E03_domain_augmentations.ipynb` (Colab ID `18Cw1ZmFJftNTxQG8tY4VSN2HJFahZeoP`) with `ModelEMA(0.990)`, `label_smoothing=0.05`, `25` epochs, dual Clean+Shifted Val selection, `8-view D4 TTA`, and live test color-shift diagnostics.
 11. **2026-11-25 (`05_E03_domain_augmentations.ipynb` -> `E03` Completed, NEW BEST!)**: Executed on NVIDIA L4 GPU (`bfloat16`, ~14.4 min/fold) using native `/content/repo/src/` GitHub sync; achieved **Clean OOF `0.8549`** (`0.8503` no-TTA, `+0.0047` TTA-8 gain), **Clean Unique OOF `0.8529`**, **Shifted OOF `0.8491`** (vs `E02a` `0.8105`, **`+0.0386`** robustness jump!), and **Public LB `0.8619`** (**`+0.0318` vs `E02a`**). Improved 9/10 classes and suppressed test color-shift `Class 0` surge (`4.65% -> 2.92%`).
 12. **2026-11-25 (Mandatory Appendix B Ledger & AN2DL Course Alignment Audit)**: Created living tracker [`APPENDIX_B_AI_USAGE.md`](APPENDIX_B_AI_USAGE.md) (synced on Drive root `1rhveKiB-DCVJP9DmELPfQR3d__cEUoLx` & GitHub) logging every AI assistant, pretrained backbone, and library version. Audited codebase against Prof. Boracchi & Lomurno's course labs (`L2`–`L8`, `Logbook`) and lecture decks (`00`–`09`), adding **Grad-CAM / Augmented Grad-CAM** diagnostics, **MixUp** & **2-stage TL→FT** ablations, runtime package-version logging, and course CNN family diversity (`EfficientNet` / `SE` / `ResNeXt`) to `E04+` roadmap.
+13. **2026-11-25 (Runtime Version Logger, Training Curve Plotter, Oral Study Guide & 6-Item Living Checklist)**: Implemented `log_runtime_versions()` in [`src/config.py`](src/config.py) and `plot_training_curves()` in [`src/metrics.py`](src/metrics.py) (supporting `E01`–`E03+` history formats), verified via local Python smoke tests. Created living Italian oral-defense guide [`ORAL_STUDY_GUIDE.md`](ORAL_STUDY_GUIDE.md) (Drive ID `1lmSQRkvTXweBf8UPFlfunyYAqlDa2zmB`, excluded from final `.zip`), and codified the 6-item Mandatory Living Files Sync Checklist across `PROJECT_CONTEXT.md` & `README.md`.
 
 ### Experiment Results Summary
 | Exp ID | Variant / Key Changes | Offline Clean W-F1 (mean ± std) | Global Clean OOF W-F1 | Clean Unique OOF | Public LB | Status |

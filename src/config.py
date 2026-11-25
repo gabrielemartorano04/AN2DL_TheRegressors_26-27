@@ -1,12 +1,16 @@
 """Central configuration, hardware/AMP setup, seeding, Drive SSD unpacking, and GitHub sync helpers."""
 
+import importlib
+import json
 import os
+import platform
 import random
 import shutil
 import subprocess
 import sys
 import zipfile
 from pathlib import Path
+from typing import Dict, Optional
 
 import numpy as np
 import torch
@@ -173,3 +177,36 @@ def sync_github_repo(
         sys.path.insert(0, str(repo_path))
 
     return repo_path
+
+
+def log_runtime_versions(
+    save_path: Optional[Path] = None,
+    verbose: bool = True,
+) -> Dict[str, str]:
+    """Capture and optionally save exact Python/ML library versions for Appendix B reproducibility."""
+    versions: Dict[str, str] = {
+        "python": platform.python_version(),
+        "torch": getattr(torch, "__version__", "unknown"),
+        "cuda": str(getattr(torch.version, "cuda", None) or "cpu"),
+        "gpu": torch.cuda.get_device_name(0) if torch.cuda.is_available() else "CPU",
+    }
+
+    # Probe each competition dependency defensively without failing if an optional library is absent
+    for mod_name in ["torchvision", "timm", "cv2", "sklearn", "numpy", "pandas", "PIL", "scipy", "matplotlib", "seaborn"]:
+        try:
+            mod = importlib.import_module(mod_name)
+            versions[mod_name] = str(getattr(mod, "__version__", "unknown"))
+        except Exception:
+            versions[mod_name] = "not_installed"
+
+    if save_path is not None:
+        save_path = Path(save_path)
+        save_path.parent.mkdir(parents=True, exist_ok=True)
+        with open(save_path, "w", encoding="utf-8") as f:
+            json.dump(versions, f, indent=2)
+
+    if verbose:
+        summary = " | ".join(f"{k}={v}" for k, v in versions.items())
+        print(f"[Runtime Versions for Appendix B] {summary}")
+
+    return versions

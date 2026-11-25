@@ -88,12 +88,13 @@ AN2DL_TheRegressors_26-27/
 ├── README.md                           # Quick setup, hybrid workflow & rules
 ├── PROJECT_CONTEXT.md                  # Full technical handoff & living state doc
 ├── APPENDIX_B_AI_USAGE.md              # Mandatory Overleaf Appendix B AI/models/tools audit log
+├── ORAL_STUDY_GUIDE.md                 # Internal Italian oral-exam Q&A guide (exclude from final .zip)
 ├── src/
 │   ├── __init__.py
-│   ├── config.py                       # Paths, seeding, AMP/GPU helper, SSD unpack, Colab GitHub sync
+│   ├── config.py                       # Paths, seeding, AMP/GPU helper, SSD unpack, GitHub sync, runtime version logger
 │   ├── dataset.py                      # GalaxyDataset + frozen folds.csv & test loader
 │   ├── augmentations.py                # d4_baseline & domain_shift_v1/v2 presets + ShiftedVal + 8-view D4 TTA
-│   ├── metrics.py                      # Weighted F1, full OOF report, confusion matrix, submission check
+│   ├── metrics.py                      # Weighted F1, full OOF report, confusion matrix, training curves, submission check
 │   └── build_frozen_folds.py           # Reproducible StratifiedGroupKFold (cos>=0.990) generator
 ├── splits/
 │   └── folds.csv                       # Frozen 5-fold CV split (zero duplicate leakage)
@@ -135,6 +136,7 @@ import sys; sys.path.insert(0, '/content/repo')
 | `experiment_log` (Google Sheet) | Central experiment tracker aligned with the Overleaf `Variant \| Offline \| Public LB` table and Appendix A. Edit directly in Google Sheets! |
 | `PROJECT_CONTEXT.md` | Full technical handoff & living state document (rules, Drive IDs, GitHub workflow, EDA findings, `folds.csv`, experiment metrics, and roadmap) for teammates or any LLM. |
 | `APPENDIX_B_AI_USAGE.md` | Mandatory Overleaf **Appendix B** living ledger tracking exact AI assistants, pretrained weights, library versions, and infrastructure tools used per experiment. |
+| `ORAL_STUDY_GUIDE.md` | Internal Italian team study guide explaining every `src/` module, experiment rationale, and oral-exam Q&A (updated per experiment; **exclude from final `.zip`**). |
 
 ---
 
@@ -160,4 +162,5 @@ import sys; sys.path.insert(0, '/content/repo')
 1. **Never modify `02_splits/folds.csv`** once frozen: every model must be evaluated on the exact same folds.
 2. **Every experiment** gets a sequential ID (`E01`, `E02`, `E03`, ...), saves `oof_probs.npy` `(4328, 10)` and `test_probs.npy` `(14736, 10)` inside `05_experiments/<EXP_ID>/`, and is logged in the `experiment_log` Google Sheet (notebooks also append automatically to `05_experiments/auto_runs_log.csv`).
 3. **All code, comments (`#`), plots, and markdown** must be written in **English** so notebooks are immediately ready for the final `.zip` submission.
-4. **Update `PROJECT_CONTEXT.md` and `APPENDIX_B_AI_USAGE.md`** (locally, on Google Drive, and pushed to GitHub) after every experiment, new model/library, or structural change.
+4. **Update all 6 Living Files after every experiment or structural change** *(for teammates & any AI/LLM)*:
+   - `PROJECT_CONTEXT.md`, `APPENDIX_B_AI_USAGE.md`, `ORAL_STUDY_GUIDE.md` *(internal study guide — exclude from final `.zip`)*, `README.md`, `results/auto_runs_log.csv` (+ `results/<EXP>/`), and the `experiment_log` Google Sheet — then sync to Google Drive and push to `origin/main`.
