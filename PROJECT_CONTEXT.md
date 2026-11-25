@@ -2,8 +2,8 @@
 
 > **Living Document Protocol**: This file is the single source of truth for **Team TheRegressors** and any AI assistant/LLM picking up the project. **It MUST be updated (both locally and on Google Drive via `gdrive mutate update`) after every new experiment, notebook, split change, or competition update.**
 >
-> - **Last Updated**: `2026-11-25` (post-`E02a` & `E02b` data cleaning ablations; best Public LB = `0.8301` via `E02a`; `E02b = 0.8274` confirmed negative ablation)
-> - **Current Status**: Forensic EDA complete (`01` + `02`), frozen CV split `02_splits/folds.csv` locked, Private GitHub repo initialized with modular `src/` package, `E01` baseline (`0.8289` LB) and `E02a`/`E02b` data cleaning ablations completed (`E02a` is best on both CV **`0.8441`** and Public LB **`0.8301`**; `E02b` `1/dup_group_size` hurt both CV `0.8395` and LB `0.8274`). Ready for **`E03` (Domain-Shift Augmentations + Training Recipe + TTA)** built on `E02a`.
+> - **Last Updated**: `2026-11-25` (`E03` pipeline & `05_E03_domain_augmentations.ipynb` created, locally validated, uploaded to Drive & registered `ready` in `experiment_log`; best Public LB remains `0.8301` via `E02a`)
+> - **Current Status**: Forensic EDA complete (`01` + `02`), frozen CV split `02_splits/folds.csv` locked, Private GitHub repo initialized with modular `src/` package, `E01` (`0.8289` LB) and `E02a`/`E02b` (`0.8301` / `0.8274` LB) completed (`E02a` confirmed best baseline). **`E03` (`notebooks/05_E03_domain_augmentations.ipynb` + `domain_shift_v2` in `src/augmentations.py`) is ready to run on Colab Pro GPU**.
 
 ---
 
@@ -91,7 +91,8 @@ AN2DL - TheRegressors/                          [ID: 17XQhOakoV8YDeira6fenDRN3BE
 │   ├── 01_eda_forensic.ipynb                   [ID: 1UE2oS0LWqE4K85MZnLk6XwfnbnBg9-Gy]
 │   ├── 02_eda_deep_dive.ipynb                  [ID: 1gMPn3bHqngA7U56nY9pXAr4Qp_ZGA2wp]
 │   ├── 03_E01_splits_and_baseline.ipynb        [ID: 1wgn_hrHUHkK5224Y4xLn1wiKIFaNi-_c]
-│   └── 04_E02_data_cleaning.ipynb              [ID: 1oR53Y0cOzVbYp8ZBcIqV9_6-WXpwWCMw]
+│   ├── 04_E02_data_cleaning.ipynb              [ID: 1oR53Y0cOzVbYp8ZBcIqV9_6-WXpwWCMw]
+│   └── 05_E03_domain_augmentations.ipynb       [ID: 18Cw1ZmFJftNTxQG8tY4VSN2HJFahZeoP]
 ├── 04_eda_outputs/                             [ID: 1Y4TJkL2tmtCxlQncJam4n9xYexyvGDqj]
 │   ├── 01_class_distribution.png … 09_deep_dive_test_regimes.png
 │   ├── domain_shift_ks_table.csv, eda_summary.json, deep_dive_summary.json
@@ -132,6 +133,7 @@ AN2DL - TheRegressors/                          [ID: 17XQhOakoV8YDeira6fenDRN3BE
 - **Colab Notebook 02 (`02_eda_deep_dive.ipynb`)**: `https://colab.research.google.com/drive/1gMPn3bHqngA7U56nY9pXAr4Qp_ZGA2wp`
 - **Colab Notebook 03 (`03_E01_splits_and_baseline.ipynb`)**: `https://colab.research.google.com/drive/1wgn_hrHUHkK5224Y4xLn1wiKIFaNi-_c`
 - **Colab Notebook 04 (`04_E02_data_cleaning.ipynb`)**: `https://colab.research.google.com/drive/1oR53Y0cOzVbYp8ZBcIqV9_6-WXpwWCMw`
+- **Colab Notebook 05 (`05_E03_domain_augmentations.ipynb`)**: `https://colab.research.google.com/drive/18Cw1ZmFJftNTxQG8tY4VSN2HJFahZeoP`
 
 ```text
 AN2DL_TheRegressors_26-27/ (GitHub Private Repo)
@@ -143,7 +145,7 @@ AN2DL_TheRegressors_26-27/ (GitHub Private Repo)
 │   ├── __init__.py
 │   ├── config.py                       # Paths, seeding, AMP/GPU helper, SSD unpack, Colab GitHub sync
 │   ├── dataset.py                      # GalaxyDataset + frozen folds.csv & test loader
-│   ├── augmentations.py                # d4_baseline & domain_shift_v1 presets + 8-view D4 TTA
+│   ├── augmentations.py                # d4_baseline & domain_shift_v1/v2 (ReflectAffine + hue=0.5) + ShiftedVal + 8-view D4 TTA
 │   ├── metrics.py                      # Weighted F1, full OOF report, confusion matrix, submission check
 │   └── build_frozen_folds.py           # Reproducible StratifiedGroupKFold (cos>=0.990) generator
 ├── splits/
@@ -152,7 +154,8 @@ AN2DL_TheRegressors_26-27/ (GitHub Private Repo)
 │   ├── 01_eda_forensic.ipynb
 │   ├── 02_eda_deep_dive.ipynb
 │   ├── 03_E01_splits_and_baseline.ipynb
-│   └── 04_E02_data_cleaning.ipynb
+│   ├── 04_E02_data_cleaning.ipynb
+│   └── 05_E03_domain_augmentations.ipynb
 └── results/
     ├── auto_runs_log.csv
     ├── eda/                            # Lightweight JSON/CSV EDA summaries
@@ -247,6 +250,7 @@ Every new experiment (`E02`, `E03`, ...) MUST save:
 7. **2026-11-25 (GitHub Repo Initialized & Modular `src/` Created)**: Organized `src/` (`config.py`, `dataset.py`, `augmentations.py`, `metrics.py`, `build_frozen_folds.py`), `notebooks/`, `splits/folds.csv`, `results/`, `.gitignore`, and `requirements.txt`, verified with Python smoke tests, initialized `main`, and pushed to `origin/main`.
 8. **2026-11-25 (Detailed GitHub PAT & Colab Secrets Guide)**: Expanded `README.md` Section 1.B and `PROJECT_CONTEXT.md` with step-by-step instructions for creating GitHub PATs (Fine-grained for owner, Classic `repo`-scoped for invited collaborators) and configuring `GITHUB_TOKEN` in Colab Secrets.
 9. **2026-11-25 (`04_E02_data_cleaning.ipynb` -> `E02a` & `E02b`)**: Executed by Ludovico Odoardi; tested clean training (dropping 332 aliens, 1 blank, 6 dup-conflicts) with uniform weights (`E02a`: Clean OOF `0.8441`, **Public LB `0.8301`**) vs `1/dup_group_size` sample loss weighting (`E02b`: Clean OOF `0.8395`, Public LB `0.8274`, negative ablation).
+10. **2026-11-25 (`E03` Domain-Shift Augmentations + EMA + 8-View $D_4$ TTA Prepared)**: Upgraded `src/augmentations.py` with `RandomReflectAffine` (`cv2.BORDER_REFLECT_101`, zero black corners), `domain_shift_v2` (full-wheel `hue=0.50` `p=0.40`, `RandomChannelGain`, `GaussianBlur`, uniform `RandomRGBNoise`, `RandomErasing`), and `DeterministicShiftedTransform`. Built, locally smoke-tested, and uploaded `notebooks/05_E03_domain_augmentations.ipynb` (Colab ID `18Cw1ZmFJftNTxQG8tY4VSN2HJFahZeoP`) with `ModelEMA(0.990)`, `label_smoothing=0.05`, `25` epochs, dual Clean+Shifted Val selection, `8-view D4 TTA`, and live test color-shift diagnostics.
 
 ### Experiment Results Summary
 | Exp ID | Variant / Key Changes | Offline Clean W-F1 (mean ± std) | Global Clean OOF W-F1 | Clean Unique OOF | Public LB | Status |
@@ -254,6 +258,7 @@ Every new experiment (`E02`, `E03`, ...) MUST save:
 | **`E01`** | `convnext_small.fb_in22k_ft_in1k` @256, raw train (4,328), D4 only | `0.8376 ± 0.0115` | `0.8377` | `0.8356` | `0.8289` | done |
 | **`E02a`** | + Clean train (drop 332 aliens, 1 blank, 6 conflicts = 3,989 rows) | **`0.8436 ± 0.0132`** | **`0.8441`** | **`0.8410`** | **`0.8301`** | **done (best CV & LB)** |
 | **`E02b`** | + Clean train + `1/dup_group_size` loss weighting (3,989 rows) | `0.8391 ± 0.0094` | `0.8395` | `0.8368` | `0.8274` | done (negative ablation) |
+| **`E03`** | Built on `E02a` + `domain_shift_v2` (`ReflectAffine`, `hue=0.50`, blur, noise) + `LS=0.05` + `EMA` + `8-view D4 TTA` | `—` | `—` | `—` | `—` | ready |
 
 #### `E01` → `E02a` vs `E02b` Key Takeaways
 - **Perfect CV–LB Rank Consistency**: `E02a` beats `E01` and `E02b` on **both** Clean CV (`0.8441 > 0.8377` / `0.8395`) and Public LB (`0.8301 > 0.8289 > 0.8274`), confirming that our frozen `folds.csv` validation is trustworthy.
@@ -276,13 +281,13 @@ Every new experiment (`E02`, `E03`, ...) MUST save:
 1. **`E02` — Data Cleaning & Duplicate Downweight — DONE**:
    - Dropped 332 aliens, 1 blank, and 6 conflicting-label duplicate rows (`3,989` clean rows).
    - Validated `E02a` (uniform weights: **`0.8441` CV / `0.8301` LB**) vs `E02b` (`1/dup_group_size` weights: `0.8395` CV / `0.8274` LB); **adopted `E02a` (clean training + uniform weights) as the baseline** and discarded dup-weighting.
-2. **`E03` — Domain-Shift Augmentations + Training Recipe + 8-View $D_4$ TTA** *(next priority)*:
-   - Build directly on **`E02a`** (clean train `3,989` rows, **uniform weights**) with upgraded domain-shift augmentations (updating `src/augmentations.py` to `hue=0.5`, `p=0.40`):
-   - **Color/Channel Robustness**: `ColorJitter` (`hue=0.5` full wheel at `p=0.40` so normal-color accuracy is preserved while covering 180° magenta/green/cyan test shifts) + `RandomChannelGain` (`0.75–1.25`).
+2. **`E03` — Domain-Shift Augmentations + Training Recipe + 8-View $D_4$ TTA — READY TO RUN ON COLAB**:
+   - Built directly on **`E02a`** (clean train `3,989` rows, **uniform weights**) via [`notebooks/05_E03_domain_augmentations.ipynb`](https://colab.research.google.com/drive/18Cw1ZmFJftNTxQG8tY4VSN2HJFahZeoP) and upgraded [`src/augmentations.py`](src/augmentations.py) (`domain_shift_v2`):
+   - **Color/Channel Robustness**: Mild photometric jitter (`p=0.55`) + full-wheel `ColorJitter(hue=0.50)` at `p=0.40` (covers 180° magenta/green/cyan test shifts while preserving normal-color features) + `RandomChannelGain` (`0.70–1.30`, `p=0.45`).
    - **Smooth/Blurred Test Regime**: `GaussianBlur` (`kernel 5`, `sigma 0.4–1.8`, `p=0.25`).
-   - **Break `{2, 3, 5, 6}` Noise Shortcut**: `RandomRGBNoise` applied **uniformly across all 10 classes** (`p=0.35`), plus `RandomErasing` (`p=0.20`) for rectangular occlusions.
-   - **Geometric & Regularization**: Continuous `RandomAffine` 360° rotation + `D4` symmetries + slight scale/translation (`0.92–1.08`, `±5%`), **25 epochs** (2 warmup + cosine), **`label_smoothing = 0.05`**, and **Model EMA**.
-   - **Shifted Validation Stress-Test + 8-View $D_4$ TTA**: Evaluate OOF checkpoints on both `Clean Val` AND a deterministic color+blur+noise-shifted validation copy, plus measure exact `+TTA` gain (`8-view D4` = 4 rotations × 2 flips).
+   - **Break `{2, 3, 5, 6}` Noise Shortcut**: `RandomRGBNoise` (`0.01–0.08`) applied **uniformly across all 10 classes** (`p=0.35`), plus `RandomErasing` (`p=0.20`).
+   - **Geometric & Regularization**: `RandomReflectAffine` (`cv2.BORDER_REFLECT_101`, continuous 360° rotation + `0.92–1.08` scale + `±5%` shift, zero black corners) + $D_4$ symmetries, **25 epochs** (2 warmup + cosine), `drop_path_rate=0.25`, **`label_smoothing=0.05`**, and **`ModelEMA(decay=0.990)`**.
+   - **Dual Validation Stress-Test + 8-View $D_4$ TTA**: Select best fold checkpoints with `0.5 * Clean_Val_WF1 + 0.5 * Shifted_Val_WF1`, measure exact `+TTA-8` delta on OOF & test, and verify test color-shift/smooth regime entropy before submission.
 3. **`E04` — Class Imbalance, Label Noise & $D_4$ 8-View TTA**:
    - Evaluate $D_4$ 8-view TTA (4 rotations × 2 flips) on `val` & `test`.
    - Test Focal/Logit-Adjusted or class-weighted loss + post-hoc **nested-CV class-multiplier optimization** directly targeting Weighted F1 (especially boosting rare Class 4 and calibrating `0 / 5 / 6 / 7`).

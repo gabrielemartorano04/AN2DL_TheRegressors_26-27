@@ -3,8 +3,12 @@
 import random
 from typing import List, Tuple
 
+import cv2
+import numpy as np
 import torch
+from PIL import Image
 from torchvision import transforms
+from torchvision.transforms import functional as TF
 
 from src.config import IMAGENET_MEAN, IMAGENET_STD
 
@@ -19,6 +23,56 @@ class RandomRot90:
         return img.rotate(90 * k)
 
 
+class RandomReflectAffine:
+    """Continuous rotation, scale, and translation using reflect padding (no black corners).
+
+    Standard torchvision.transforms.RandomAffine defaults to fill=0, which introduces artificial
+    pitch-black corner triangles against dark starry galaxy backgrounds (RGB ~30-40).
+    Using cv2.BORDER_REFLECT_101 preserves natural sky background statistics around corners.
+    """
+
+    def __init__(
+        self,
+        degrees: float = 180.0,
+        translate: float = 0.05,
+        scale: Tuple[float, float] = (0.92, 1.08),
+        p: float = 0.80,
+    ):
+        self.degrees = float(degrees)
+        self.translate = float(translate)
+        self.scale = scale
+        self.p = float(p)
+
+    def __call__(self, img: Image.Image) -> Image.Image:
+        if random.random() >= self.p:
+            return img
+
+        arr = np.asarray(img)
+        h, w = arr.shape[:2]
+
+        # Sample continuous affine parameters uniformly
+        angle = random.uniform(-self.degrees, self.degrees)
+        scale_factor = random.uniform(self.scale[0], self.scale[1])
+        tx = random.uniform(-self.translate, self.translate) * w
+        ty = random.uniform(-self.translate, self.translate) * h
+
+        # Build 2x3 affine matrix around image center and apply translation
+        center = (w * 0.5, h * 0.5)
+        mat = cv2.getRotationMatrix2D(center, angle, scale_factor)
+        mat[0, 2] += tx
+        mat[1, 2] += ty
+
+        # Warp with BORDER_REFLECT_101 to avoid artificial black corner edges
+        warped = cv2.warpAffine(
+            arr,
+            mat,
+            (w, h),
+            flags=cv2.INTER_LINEAR,
+            borderMode=cv2.BORDER_REFLECT_101,
+        )
+        return Image.fromarray(warped)
+
+
 class RandomChannelGain:
     """Apply random multiplicative per-channel RGB gain shifts on a [0, 1] float tensor.
 
@@ -26,7 +80,7 @@ class RandomChannelGain:
     so the backbone learns color-invariant galaxy morphology features.
     """
 
-    def __init__(self, gain_range: Tuple[float, float] = (0.75, 1.25), p: float = 0.5):
+    def __init__(self, gain_range: Tuple[float, float] = (0.70, 1.30), p: float = 0.45):
         self.gain_range = gain_range
         self.p = p
 
@@ -60,6 +114,65 @@ class RandomRGBNoise:
         return torch.clamp(tensor + noise, 0.0, 1.0)
 
 
+class DeterministicShiftedTransform:
+    """Reproducible domain-shifted validation transform keyed by image index.
+
+    Mirrors verified test-set domain-shift rates for offline stress-testing:
+    - ~26% strong color/hue + per-channel gain shifts (matching ~25.6% color-shifted test images)
+    - ~10% Gaussian blur (matching smooth test images with hotpixel_mean < 3.5)
+    - ~15% uniform RGB noise (verifying robustness against the {2, 3, 5, 6} noise shortcut)
+    """
+
+    def __init__(self, img_size: int = 256, seed: int = 2026):
+        self.img_size = int(img_size)
+        self.seed = int(seed)
+
+    def __call__(self, img: Image.Image, idx: int) -> torch.Tensor:
+        # Derive deterministic per-sample RNGs so evaluation is identical across runs and num_workers
+        rng = random.Random(self.seed + int(idx))
+        torch_gen = torch.Generator().manual_seed(self.seed + int(idx) * 1009)
+
+        if self.img_size != 256:
+            img = TF.resize(
+                img,
+                [self.img_size, self.img_size],
+                interpolation=transforms.InterpolationMode.BICUBIC,
+            )
+
+        # 26% probability: strong full-wheel hue + saturation shift (magenta/green/cyan regimes)
+        apply_color_shift = rng.random() < 0.26
+        if apply_color_shift:
+            hue_factor = rng.choice([-1.0, 1.0]) * rng.uniform(0.22, 0.50)
+            sat_factor = rng.uniform(0.85, 1.45)
+            bright_factor = rng.uniform(0.90, 1.15)
+            img = TF.adjust_hue(img, hue_factor)
+            img = TF.adjust_saturation(img, sat_factor)
+            img = TF.adjust_brightness(img, bright_factor)
+
+        # 10% probability: Gaussian blur simulating smooth/defocused test regime
+        if rng.random() < 0.10:
+            sigma = rng.uniform(0.8, 1.6)
+            img = TF.gaussian_blur(img, kernel_size=[5, 5], sigma=[sigma, sigma])
+
+        tensor = TF.to_tensor(img)
+
+        # Apply per-channel multiplicative gain shift alongside color-shifted samples
+        if apply_color_shift:
+            gains = torch.tensor(
+                [rng.uniform(0.70, 1.30) for _ in range(3)],
+                dtype=tensor.dtype,
+            ).view(3, 1, 1)
+            tensor = torch.clamp(tensor * gains, 0.0, 1.0)
+
+        # 15% probability: additive RGB sensor noise across all classes
+        if rng.random() < 0.15:
+            std = rng.uniform(0.02, 0.06)
+            noise = torch.randn(tensor.shape, generator=torch_gen, dtype=tensor.dtype) * std
+            tensor = torch.clamp(tensor + noise, 0.0, 1.0)
+
+        return TF.normalize(tensor, mean=IMAGENET_MEAN, std=IMAGENET_STD)
+
+
 def build_transforms(preset: str = "d4_baseline", img_size: int = 256):
     """Build (train_tfms, val_tfms) for a named augmentation preset."""
     # Optional resize step (no-op when running at native 256x256 resolution)
@@ -86,12 +199,7 @@ def build_transforms(preset: str = "d4_baseline", img_size: int = 256):
             + normalize_step
         )
     elif preset == "domain_shift_v1":
-        # Targeted domain-shift pipeline addressing all EDA-identified test shifts:
-        # 1) Geometric invariance (D4 + full 360-deg rotation + mild scale/translation)
-        # 2) Strong hue/color & per-channel gain invariance (for ~25.6% color-shifted test images)
-        # 3) Gaussian blur (for ~7-10% smooth/blurred test images with hotpixel_mean < 3.5)
-        # 4) Uniform RGB noise across all classes (breaks {2,3,5,6} noise shortcut)
-        # 5) RandomErasing cutout (builds robustness to rectangular occlusions)
+        # Legacy prototype domain-shift preset kept for backward compatibility
         train_tfms = transforms.Compose(
             [
                 transforms.RandomHorizontalFlip(p=0.5),
@@ -123,8 +231,48 @@ def build_transforms(preset: str = "d4_baseline", img_size: int = 256):
                 transforms.RandomErasing(p=0.20, scale=(0.02, 0.15), ratio=(0.3, 3.3), value=0.0),
             ]
         )
+    elif preset == "domain_shift_v2":
+        # E03 production preset tailored to forensic EDA shifts without hurting normal-color features:
+        # 1) Exact D4 symmetries + reflect-padded continuous affine rotation/scale/shift (zero black corners)
+        # 2) Mild photometric jitter (p=0.55) + full-wheel hue=0.50 color shift (p=0.40) for magenta/green/cyan test regime
+        # 3) Gaussian blur (p=0.25, sigma=0.4..1.8) for the ~7-10% smooth/blurred test images
+        # 4) Per-channel RGB gain (0.70..1.30, p=0.45) + uniform RGB noise across all classes (breaks {2,3,5,6} shortcut)
+        # 5) RandomErasing cutout (p=0.20) for occlusion/crop invariance
+        train_tfms = transforms.Compose(
+            [
+                transforms.RandomHorizontalFlip(p=0.5),
+                transforms.RandomVerticalFlip(p=0.5),
+                RandomRot90(),
+                RandomReflectAffine(degrees=180.0, translate=0.05, scale=(0.92, 1.08), p=0.80),
+                transforms.RandomApply(
+                    [transforms.ColorJitter(brightness=0.18, contrast=0.20, saturation=0.25, hue=0.08)],
+                    p=0.55,
+                ),
+                transforms.RandomApply(
+                    [transforms.ColorJitter(brightness=0.10, contrast=0.12, saturation=0.35, hue=0.50)],
+                    p=0.40,
+                ),
+                transforms.RandomApply(
+                    [transforms.GaussianBlur(kernel_size=5, sigma=(0.4, 1.8))],
+                    p=0.25,
+                ),
+            ]
+            + resize_step
+            + [
+                transforms.ToTensor(),
+                RandomChannelGain(gain_range=(0.70, 1.30), p=0.45),
+                RandomRGBNoise(std_range=(0.01, 0.08), p=0.35),
+            ]
+            + normalize_step
+            + [
+                transforms.RandomErasing(p=0.20, scale=(0.02, 0.12), ratio=(0.3, 3.3), value=0.0),
+            ]
+        )
     else:
-        raise ValueError(f"Unknown augmentation preset: '{preset}'. Expected 'd4_baseline' or 'domain_shift_v1'.")
+        raise ValueError(
+            f"Unknown augmentation preset: '{preset}'. "
+            "Expected 'd4_baseline', 'domain_shift_v1', or 'domain_shift_v2'."
+        )
 
     return train_tfms, val_tfms
 
