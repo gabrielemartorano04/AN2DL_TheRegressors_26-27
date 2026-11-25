@@ -1,6 +1,6 @@
 # AN2DL [2026-2027]: Image Classification — Complete Project Context & LLM Handoff
 
-> **Living Document Protocol**: This file is the single source of truth for **Team TheRegressors** and any AI assistant/LLM picking up the project. **It MUST be updated (both locally and on Google Drive via `gdrive mutate update`) after every new experiment, notebook, split change, or competition update.**
+> **Living Document Protocol**: This file is the single source of truth for **Team TheRegressors** and any AI assistant/LLM picking up the project. **Both `PROJECT_CONTEXT.md` AND [`APPENDIX_B_AI_USAGE.md`](APPENDIX_B_AI_USAGE.md) MUST be updated (locally, on Google Drive via `gdrive mutate update`, and pushed to GitHub `origin/main`) after every new experiment, pretrained model, library, notebook, split change, or competition update.**
 >
 > - **Last Updated**: `2026-11-25` (`E03` completed: Clean OOF = `0.8549`, Shifted OOF = `0.8491`, **Public LB = `0.8619`** — `+0.0318` vs `E02a`, NEW BEST!)
 > - **Current Status**: Forensic EDA complete (`01` + `02`), frozen CV split `02_splits/folds.csv` locked, Private GitHub repo active with modular `src/`, **`E03` (`domain_shift_v2` + `EMA(0.990)` + `LS=0.05` + `8-view D4 TTA`) achieved Clean OOF `0.8549`, Shifted OOF `0.8491` (`+0.0386` vs `E02a`), and Public LB `0.8619` (`+0.0318` vs `E02a`)**. Ready for `E04+` (post-hoc Weighted-F1 threshold calibration & diverse model families: `ConvNeXtV2-Base`, `EVA-02-Base`, `DINOv2`, `SwinV2`).
@@ -128,6 +128,7 @@ AN2DL - TheRegressors/                          [ID: 17XQhOakoV8YDeira6fenDRN3BE
 │   └── E03_convnext_small_domain_augs_tta_cv0.8549.csv  [ID: 179kVmi0SKTjlrEg3FbpUoxvAotPpVOU3]
 ├── 07_report_and_final_zip/                    [ID: 1eFfVi5IfYhkxX4LSWyYIVYXyDTkNFXp3]
 ├── experiment_log (Google Sheet, tab: experiment_log) [ID: 1iuo420qgLkB0gFsDOYSCPjFGKosZVzJiOGjtTQg1jpU]
+├── APPENDIX_B_AI_USAGE.md                      [ID: 1rhveKiB-DCVJP9DmELPfQR3d__cEUoLx] (Mandatory Appendix B AI & tool tracker)
 ├── PROJECT_CONTEXT.md                          [ID: 11P7hfCaZ25TpFK2_-qITQDWRHan2hoTP] (This handoff doc)
 └── README.md                                   [ID: 1BvbWVeG3TqViAU1eRUHw1xDSfi_w4JCw]
 ```
@@ -147,6 +148,7 @@ AN2DL_TheRegressors_26-27/ (GitHub Private Repo)
 ├── requirements.txt
 ├── README.md
 ├── PROJECT_CONTEXT.md
+├── APPENDIX_B_AI_USAGE.md              # Mandatory Overleaf Appendix B AI/models/tools audit log
 ├── src/
 │   ├── __init__.py
 │   ├── config.py                       # Paths, seeding, AMP/GPU helper, SSD unpack, Colab GitHub sync
@@ -259,6 +261,7 @@ Every new experiment (`E02`, `E03`, ...) MUST save:
 9. **2026-11-25 (`04_E02_data_cleaning.ipynb` -> `E02a` & `E02b`)**: Executed by Ludovico Odoardi; tested clean training (dropping 332 aliens, 1 blank, 6 dup-conflicts) with uniform weights (`E02a`: Clean OOF `0.8441`, **Public LB `0.8301`**) vs `1/dup_group_size` sample loss weighting (`E02b`: Clean OOF `0.8395`, Public LB `0.8274`, negative ablation).
 10. **2026-11-25 (`E03` Domain-Shift Augmentations + EMA + 8-View $D_4$ TTA Prepared)**: Upgraded `src/augmentations.py` with `RandomReflectAffine` (`cv2.BORDER_REFLECT_101`, zero black corners), `domain_shift_v2` (full-wheel `hue=0.50` `p=0.40`, `RandomChannelGain`, `GaussianBlur`, uniform `RandomRGBNoise`, `RandomErasing`), and `DeterministicShiftedTransform`. Built, locally smoke-tested, and uploaded `notebooks/05_E03_domain_augmentations.ipynb` (Colab ID `18Cw1ZmFJftNTxQG8tY4VSN2HJFahZeoP`) with `ModelEMA(0.990)`, `label_smoothing=0.05`, `25` epochs, dual Clean+Shifted Val selection, `8-view D4 TTA`, and live test color-shift diagnostics.
 11. **2026-11-25 (`05_E03_domain_augmentations.ipynb` -> `E03` Completed, NEW BEST!)**: Executed on NVIDIA L4 GPU (`bfloat16`, ~14.4 min/fold) using native `/content/repo/src/` GitHub sync; achieved **Clean OOF `0.8549`** (`0.8503` no-TTA, `+0.0047` TTA-8 gain), **Clean Unique OOF `0.8529`**, **Shifted OOF `0.8491`** (vs `E02a` `0.8105`, **`+0.0386`** robustness jump!), and **Public LB `0.8619`** (**`+0.0318` vs `E02a`**). Improved 9/10 classes and suppressed test color-shift `Class 0` surge (`4.65% -> 2.92%`).
+12. **2026-11-25 (Mandatory Appendix B Ledger & AN2DL Course Alignment Audit)**: Created living tracker [`APPENDIX_B_AI_USAGE.md`](APPENDIX_B_AI_USAGE.md) (synced on Drive root `1rhveKiB-DCVJP9DmELPfQR3d__cEUoLx` & GitHub) logging every AI assistant, pretrained backbone, and library version. Audited codebase against Prof. Boracchi & Lomurno's course labs (`L2`–`L8`, `Logbook`) and lecture decks (`00`–`09`), adding **Grad-CAM / Augmented Grad-CAM** diagnostics, **MixUp** & **2-stage TL→FT** ablations, runtime package-version logging, and course CNN family diversity (`EfficientNet` / `SE` / `ResNeXt`) to `E04+` roadmap.
 
 ### Experiment Results Summary
 | Exp ID | Variant / Key Changes | Offline Clean W-F1 (mean ± std) | Global Clean OOF W-F1 | Clean Unique OOF | Public LB | Status |
@@ -297,14 +300,15 @@ Every new experiment (`E02`, `E03`, ...) MUST save:
    - Validated `E02a` (uniform weights: **`0.8441` CV / `0.8301` LB**) vs `E02b` (`1/dup_group_size` weights: `0.8395` CV / `0.8274` LB); **adopted `E02a` (clean training + uniform weights) as the baseline** and discarded dup-weighting.
 2. **`E03` — Domain-Shift Augmentations + Training Recipe + 8-View $D_4$ TTA — DONE (`0.8549` Clean CV / `0.8491` Shifted CV / `0.8619` Public LB)**:
    - Validated `domain_shift_v2` + `LS=0.05` + `drop_path=0.25` + `ModelEMA(0.990)` + `25 epochs` + `8-view D4 TTA` on `E02a` clean train (`3,989` uniform rows): lifted Clean OOF `+0.0108` (`0.8441 -> 0.8549`), Shifted Val OOF `+0.0386` (`0.8105 -> 0.8491`), and **Public LB `+0.0318` (`0.8301 -> 0.8619`)**. **Keep `domain_shift_v2` + `EMA` + `LS=0.05` + `8-view D4 TTA` as the standard recipe for all future models.**
-3. **`E04` — Weighted-F1 Class Calibration, Label Noise & Class Imbalance**:
-   - Inspect OOF probability calibration on `E03` (`oof_probs.npy`) and run **nested-CV post-hoc class-multiplier / prior-adjustment optimization** directly targeting Weighted F1 (especially rescuing minority `Class 4`, sparse `Class 0`, and calibrating `5 / 6 / 7`). Note `E03` still predicts `c0` conservatively on test (`3.84%` vs train `4.56%`) and `c6` slightly under-predicted (`10.11%` vs `13.54%`) while `c1` (`10.48%` vs `7.85%`) and `c7` (`15.53%` vs `11.13%`) are slightly higher — test careful nested-CV multiplier / Focal or Logit-Adjusted ablation without hurting generalization.
-   - Inspect the `E03` high-confidence OOF disagreements visually to separate genuine ambiguity from label noise in `{0, 5, 6, 7}`.
-4. **`E05–E08` — Diverse Model Families (Using `E03` Winning `domain_shift_v2` + `EMA` + `TTA-8` Recipe)** *(train on frozen `02_splits/folds.csv`, save `oof_probs.npy` & `test_probs.npy`)*:
+3. **`E04` — Weighted-F1 Class Calibration, Grad-CAM Explainability & Label Noise**:
+   - Log exact Colab runtime package versions (`torch`, `timm`, `torchvision`, `cv2`, `sklearn`) in Cell 1 for **Appendix B** (`APPENDIX_B_AI_USAGE.md`).
+   - Run **nested-CV post-hoc class-multiplier / prior-adjustment optimization** (and optional Optuna search per Lecture 03 `L3_cv`) directly on `E03` `oof_probs.npy` targeting Weighted F1 (rescuing `c0` `3.84%` vs `4.56%`, `c4`, `c6` `10.11%` vs `13.54%`, and balancing `c1` / `c7`).
+   - Generate **Grad-CAM & Augmented Grad-CAM** heatmaps (`L8_wsl.ipynb` / Lecture 09 slides 19–60) comparing `E02a` vs `E03` on color-shifted & `{0, 5, 6, 7}` error cases to prove Clever-Hans shortcut removal in the 3-page Overleaf report, and inspect `E03` latent-space t-SNE / high-confidence OOF disagreements.
+4. **`E05–E08` — Diverse Model Families (Using `E03` Winning `domain_shift_v2` + `EMA` + `TTA-8` Recipe)** *(train on frozen `02_splits/folds.csv`, save `oof_probs.npy` & `test_probs.npy`, also ablate **MixUp** (`L7` slides 70–72) & **2-stage frozen-head TL → FT** (`L7_tl.ipynb`) where beneficial)*:
    - `ConvNeXtV2-Base` / `ConvNeXt-Base` (@256 or @384 px)
+   - Course CNN diversity (Lectures 8–9): `EfficientNetV2-M` (MBConv + SE + compound scaling) / `SE-ResNeXt`
    - Fine-tuned `DINOv2` (`vit_base_patch14_dinov2` / `vit_large_patch14_dinov2` @224 or @252)
-   - `EVA-02-Base` (`eva02_base_patch14_448` / `@336`)
-   - `SwinV2` / `CAFormer-S36` / `EfficientNetV2-M`
+   - `EVA-02-Base` (`eva02_base_patch14_448` / `@336`) / `SwinV2` / `CAFormer-S36`
 5. **`E09–E10` — Calibrated Ensembling & Semi-Supervised Pseudo-Labeling**:
    - Blend diverse model OOFs (weighted probability / logit blend + nested-CV class multipliers).
    - Test **1-round high-confidence Pseudo-Labeling** on the **14,736 test images** (strictly injected into training folds only, never validation) once domain-shift augmentations + ensemble are strong and calibrated.

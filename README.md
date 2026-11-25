@@ -87,6 +87,7 @@ AN2DL_TheRegressors_26-27/
 ├── requirements.txt                    # Python dependencies (PyTorch, timm, cv2, etc.)
 ├── README.md                           # Quick setup, hybrid workflow & rules
 ├── PROJECT_CONTEXT.md                  # Full technical handoff & living state doc
+├── APPENDIX_B_AI_USAGE.md              # Mandatory Overleaf Appendix B AI/models/tools audit log
 ├── src/
 │   ├── __init__.py
 │   ├── config.py                       # Paths, seeding, AMP/GPU helper, SSD unpack, Colab GitHub sync
@@ -133,6 +134,7 @@ import sys; sys.path.insert(0, '/content/repo')
 | `07_report_and_final_zip/` | Publication-ready figures for Overleaf, report PDF drafts, and fully executed final notebooks (with all outputs visible) for the `.zip` email submission. |
 | `experiment_log` (Google Sheet) | Central experiment tracker aligned with the Overleaf `Variant \| Offline \| Public LB` table and Appendix A. Edit directly in Google Sheets! |
 | `PROJECT_CONTEXT.md` | Full technical handoff & living state document (rules, Drive IDs, GitHub workflow, EDA findings, `folds.csv`, experiment metrics, and roadmap) for teammates or any LLM. |
+| `APPENDIX_B_AI_USAGE.md` | Mandatory Overleaf **Appendix B** living ledger tracking exact AI assistants, pretrained weights, library versions, and infrastructure tools used per experiment. |
 
 ---
 
@@ -158,4 +160,4 @@ import sys; sys.path.insert(0, '/content/repo')
 1. **Never modify `02_splits/folds.csv`** once frozen: every model must be evaluated on the exact same folds.
 2. **Every experiment** gets a sequential ID (`E01`, `E02`, `E03`, ...), saves `oof_probs.npy` `(4328, 10)` and `test_probs.npy` `(14736, 10)` inside `05_experiments/<EXP_ID>/`, and is logged in the `experiment_log` Google Sheet (notebooks also append automatically to `05_experiments/auto_runs_log.csv`).
 3. **All code, comments (`#`), plots, and markdown** must be written in **English** so notebooks are immediately ready for the final `.zip` submission.
-4. **Update `PROJECT_CONTEXT.md`** (both on GitHub/local and Google Drive) after every experiment or structural change.
+4. **Update `PROJECT_CONTEXT.md` and `APPENDIX_B_AI_USAGE.md`** (locally, on Google Drive, and pushed to GitHub) after every experiment, new model/library, or structural change.
