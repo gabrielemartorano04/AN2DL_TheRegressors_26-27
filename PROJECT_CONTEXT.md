@@ -57,7 +57,7 @@
     - `splits/folds.csv` + lightweight `results/` (`metrics.json`, `config.json`, `eda_summary.json`, `auto_runs_log.csv`)
   - **Google Drive** (`AN2DL - TheRegressors`): Holds heavy binary data and runtime artifacts (`01_data/an2dl2627.zip`, `04_eda_outputs/`, `05_experiments/` checkpoints & `.npy` probs, `06_submissions/`, `07_report_and_final_zip/`, `experiment_log` Google Sheet).
   - **Colab + GitHub Usage (Automatic vs. Manual)**:
-    - *One-time setup*: Every teammate accepts the GitHub collaborator invite, creates a Fine-grained PAT scoped ONLY to `AN2DL_TheRegressors_26-27` (`Contents: Read & write`), and stores it in **Colab Secrets (🔑)** as `GITHUB_TOKEN` (never hardcoded!).
+    - *One-time setup*: Every teammate accepts the GitHub collaborator invite, generates a PAT (owner uses a **Fine-grained PAT** scoped strictly to `AN2DL_TheRegressors_26-27` with `Contents: Read and write`; invited collaborators on a personal private repo use a 30-day **Classic PAT** with `repo` scope since Fine-grained PATs only list repos owned by the token creator's account/org), and stores it in **Colab Secrets (🔑)** as `GITHUB_TOKEN` with **Notebook access ON** (never hardcoded!). See `README.md` Section 1.B for the full click-by-click guide.
     - *Automatic*: Cell 1 of each Colab notebook pulls the latest repo into `/content/repo` using `GITHUB_TOKEN` so shared `src/` modules are always synchronized; training outputs/weights/CSVs save automatically to Google Drive.
     - *Manual commits*: Edits in Colab do **not** auto-commit — save via `File → Save a copy in GitHub` (2 clicks) or let the maintainer/AI commit & push from `/Users/gabriele/.gemini/antigravity/scratch/an2dl2627/` + sync to Drive.
     - *Conflict prevention*: Use one numbered notebook per experiment (`04_E02_...ipynb`, `05_E03_...ipynb`) or dedicated branches (`exp/E02-cleaning`, `exp/E04-dinov2`) before merging to `main`.
@@ -228,6 +228,7 @@ Every new experiment (`E02`, `E03`, ...) MUST save:
 5. **2026-11-25 (`03_E01_splits_and_baseline.ipynb` -> `E01`)**: Trained 5-fold `convnext_small.fb_in22k_ft_in1k` baseline on raw train (`D4` flips+rot90 only, 15 epochs, `lr=2e-4`, AdamW + CosineAnnealing, `bfloat16`); generated `E01_convnext_small_baseline_cv0.8377.csv` and submitted to Kaggle (`Public LB = 0.8289`).
 6. **2026-11-25 (GitHub Hybrid Workflow Design)**: Specified the Private GitHub (`AN2DL_TheRegressors_26-27`) + Google Drive hybrid architecture, Colab Secrets `GITHUB_TOKEN` workflow, and `.gitignore` rules inside `README.md` and `PROJECT_CONTEXT.md`.
 7. **2026-11-25 (GitHub Repo Initialized & Modular `src/` Created)**: Organized `src/` (`config.py`, `dataset.py`, `augmentations.py`, `metrics.py`, `build_frozen_folds.py`), `notebooks/`, `splits/folds.csv`, `results/`, `.gitignore`, and `requirements.txt`, verified with Python smoke tests, initialized `main`, and pushed to `origin/main`.
+8. **2026-11-25 (Detailed GitHub PAT & Colab Secrets Guide)**: Expanded `README.md` Section 1.B and `PROJECT_CONTEXT.md` with step-by-step instructions for creating GitHub PATs (Fine-grained for owner, Classic `repo`-scoped for invited collaborators) and configuring `GITHUB_TOKEN` in Colab Secrets.
 
 ### Experiment Results Summary
 | Exp ID | Variant / Key Changes | Offline Clean W-F1 (mean ± std) | Global Clean OOF W-F1 | Public LB | Status |

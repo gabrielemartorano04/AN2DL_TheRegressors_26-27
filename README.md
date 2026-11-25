@@ -19,12 +19,47 @@ After mounting Drive in Colab, every member accesses the shared Drive folder via
 /content/drive/MyDrive/AN2DL - TheRegressors
 ```
 
-### B. Private GitHub Repository Setup (One-Time Setup)
+### B. Private GitHub Repository & Token Setup (One-Time Guide)
+
 - **Repository**: `https://github.com/gabrielemartorano04/AN2DL_TheRegressors_26-27` (**MUST stay strictly PRIVATE** during the competition!).
-- **Setup steps for each teammate**:
-  1. Accept the collaborator invitation (`Settings → Collaborators` on GitHub).
-  2. Create a GitHub **Fine-grained Personal Access Token (PAT)** scoped **only** to `AN2DL_TheRegressors_26-27` with `Contents: Read and write` permission.
-  3. Open Google Colab → click the **Secrets (🔑)** icon on the left sidebar → add a secret named `GITHUB_TOKEN` containing your PAT and toggle **Notebook access ON** *(never hardcode tokens inside notebooks or commit them to GitHub!)*.
+
+#### Step 1 — Accept Repository Access
+- The repository owner (`gabrielemartorano04`) invites each teammate via **Settings → Collaborators → Add people** on GitHub.
+- Each teammate accepts the invitation from email or GitHub notifications.
+
+#### Step 2 — Generate Your Personal Access Token (PAT) on GitHub
+> **Important GitHub Rule**: GitHub **Fine-grained PATs** can only target repositories owned by your own account (or an Organization). Therefore, use **2a** if you own the repo, and **2b** if you are an invited teammate on a personal private repo.
+
+- **2a. Repository Owner (`gabrielemartorano04`) — Fine-grained PAT**:
+  1. Click your GitHub profile avatar (top-right) → **Settings**.
+  2. Scroll all the way down the left sidebar → click **Developer settings**.
+  3. Open **Personal access tokens → Fine-grained tokens** → click **Generate new token**.
+  4. **Token name**: e.g., `an2dl-2627-colab`.
+  5. **Expiration**: `30 days` (or custom `2026-12-15`, safely after the Dec 8 deadline).
+  6. **Resource owner**: `gabrielemartorano04`.
+  7. **Repository access**: select **Only select repositories** → pick `gabrielemartorano04/AN2DL_TheRegressors_26-27`.
+  8. **Permissions → Repository permissions**: set **Contents** to **Read and write** *(or **Read-only** if you only pull from Colab; `Metadata: Read-only` is added automatically)*.
+  9. Click **Generate token** and **copy the token immediately** (`github_pat_...`) — GitHub will never display it again.
+
+- **2b. Invited Teammates (Collaborators) — Classic PAT**:
+  1. Click your GitHub profile avatar (top-right) → **Settings** → **Developer settings** (bottom-left).
+  2. Open **Personal access tokens → Tokens (classic)** → click **Generate new token** → **Generate new token (classic)**.
+  3. **Note**: e.g., `an2dl-2627-colab`.
+  4. **Expiration**: `30 days` (or custom date right after Dec 8).
+  5. **Select scopes**: check **ONLY `repo`** (needed to clone/pull private repositories).
+  6. Click **Generate token** and **copy the token immediately** (`ghp_...`).
+
+#### Step 3 — Store `GITHUB_TOKEN` in Google Colab Secrets
+1. Open Google Colab (`https://colab.research.google.com/`).
+2. On the left vertical sidebar, click the **key icon (🔑 Secrets)**.
+3. Click **+ Add new secret**.
+4. Set **Name** = `GITHUB_TOKEN` *(exact uppercase spelling)* and **Value** = the GitHub token you just copied.
+5. Toggle **Notebook access** to **ON**. *(Note: the very first time you open a different Colab notebook, Colab may ask you to toggle Notebook access ON again for that notebook.)*
+
+#### Step 4 — Security Rules
+- **NEVER** paste, hardcode, `print()`, or commit your token inside any notebook cell, script, or team chat.
+- Always load it through `google.colab.userdata.get('GITHUB_TOKEN')` or `src.config.sync_github_repo()`.
+- Revoke/delete the token in GitHub Developer settings once the exam/challenge is over.
 
 ---
 
