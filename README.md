@@ -99,11 +99,14 @@ AN2DL_TheRegressors_26-27/
 ├── notebooks/
 │   ├── 01_eda_forensic.ipynb
 │   ├── 02_eda_deep_dive.ipynb
-│   └── 03_E01_splits_and_baseline.ipynb
+│   ├── 03_E01_splits_and_baseline.ipynb
+│   └── 04_E02_data_cleaning.ipynb
 └── results/
     ├── auto_runs_log.csv
-    ├── eda/                            # Lightweight JSON/CSV EDA summaries
-    └── E01_convnext_small_baseline/    # config.json & metrics.json
+    ├── eda/                                    # Lightweight JSON/CSV EDA summaries
+    ├── E01_convnext_small_baseline/            # config.json & metrics.json
+    ├── E02a_convnext_small_clean/              # config.json & metrics.json
+    └── E02b_convnext_small_clean_dupweight/    # config.json & metrics.json
 ```
 
 **Colab Cell 1 boilerplate (syncs latest `src/` from Private GitHub in 3 lines)**:

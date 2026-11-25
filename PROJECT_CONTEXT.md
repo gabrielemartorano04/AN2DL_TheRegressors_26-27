@@ -2,8 +2,8 @@
 
 > **Living Document Protocol**: This file is the single source of truth for **Team TheRegressors** and any AI assistant/LLM picking up the project. **It MUST be updated (both locally and on Google Drive via `gdrive mutate update`) after every new experiment, notebook, split change, or competition update.**
 >
-> - **Last Updated**: `2026-11-25` (Private GitHub repo `AN2DL_TheRegressors_26-27` initialized with `src/`, `splits/folds.csv`, `notebooks/`, `results/`, `.gitignore`; ready for `E02`)
-> - **Current Status**: Forensic EDA complete (`01` + `02`), frozen CV split `02_splits/folds.csv` locked, Baseline `E01` (`ConvNeXt-Small`) trained (`Clean OOF W-F1 = 0.8377`) and submitted (`Public LB = 0.8289`), and Private GitHub repo initialized with modular `src/` package. Ready for `E02` (Data Cleaning) & `E03` (Domain-Shift Augmentations).
+> - **Last Updated**: `2026-11-25` (post-`E02a` & `E02b` data cleaning ablations; best Public LB = `0.8374`)
+> - **Current Status**: Forensic EDA complete (`01` + `02`), frozen CV split `02_splits/folds.csv` locked, Private GitHub repo initialized with modular `src/` package, `E01` baseline (`0.8289` LB) and `E02a`/`E02b` data cleaning ablations completed (`E02b` achieved **`0.8374` Public LB** with `1/dup_group_size` loss weighting). Ready for **`E03` (Domain-Shift Augmentations)**.
 
 ---
 
@@ -47,7 +47,7 @@
 
 ## 2. Team Workflow, Compute & Mandatory Coding Standards
 
-- **Team**: `TheRegressors` (Leader: Gabriele Martorano).
+- **Team**: `TheRegressors` (Leader: Gabriele Martorano; Contributors logged so far: Gabriele Martorano, Ludovico Odoardi).
 - **Collaboration Architecture (GitHub + Google Drive Hybrid)**:
   - **Private GitHub Repository**: `https://github.com/gabrielemartorano04/AN2DL_TheRegressors_26-27` (**MUST remain strictly PRIVATE** per competition anti-plagiarism rules). Holds lightweight versioned code & metadata:
     - `.gitignore` (blocks `*.zip`, dataset `*.png`, `*.pt`/`*.pth`, `*.npy`, `kaggle.json`)
@@ -90,7 +90,8 @@ AN2DL - TheRegressors/                          [ID: 17XQhOakoV8YDeira6fenDRN3BE
 ├── 03_notebooks/                               [ID: 1KiTRWIhjMNuATNFq2F-k8_JKigWZEoWN]
 │   ├── 01_eda_forensic.ipynb                   [ID: 1UE2oS0LWqE4K85MZnLk6XwfnbnBg9-Gy]
 │   ├── 02_eda_deep_dive.ipynb                  [ID: 1gMPn3bHqngA7U56nY9pXAr4Qp_ZGA2wp]
-│   └── 03_E01_splits_and_baseline.ipynb        [ID: 1wgn_hrHUHkK5224Y4xLn1wiKIFaNi-_c]
+│   ├── 03_E01_splits_and_baseline.ipynb        [ID: 1wgn_hrHUHkK5224Y4xLn1wiKIFaNi-_c]
+│   └── 04_E02_data_cleaning.ipynb              [ID: 1oR53Y0cOzVbYp8ZBcIqV9_6-WXpwWCMw]
 ├── 04_eda_outputs/                             [ID: 1Y4TJkL2tmtCxlQncJam4n9xYexyvGDqj]
 │   ├── 01_class_distribution.png … 09_deep_dive_test_regimes.png
 │   ├── domain_shift_ks_table.csv, eda_summary.json, deep_dive_summary.json
@@ -99,13 +100,25 @@ AN2DL - TheRegressors/                          [ID: 17XQhOakoV8YDeira6fenDRN3BE
 │   └── train_dinov2_emb.npy, test_dinov2_emb.npy (float16 DINOv2 ViT-B/14 embeddings)
 ├── 05_experiments/                             [ID: 1nouml2pw3FWBoelSlcAnd2ErfKvQ2y4k]
 │   ├── auto_runs_log.csv                       [ID: 1rZHZybhNAF89aSgYKowPzaQCne_eHFjW]
-│   └── E01_convnext_small_baseline/            [ID: 1676jW6dfRXt1gd8OMQzeJKlCgrJUkXcz]
+│   ├── E01_convnext_small_baseline/            [ID: 1676jW6dfRXt1gd8OMQzeJKlCgrJUkXcz]
+│   │   ├── checkpoints/fold{0..4}_best.pt
+│   │   ├── config.json, metrics.json, history.json, confusion_matrix_E01.png
+│   │   ├── oof_probs.npy                       [shape: (4328, 10), float32]
+│   │   └── test_probs.npy                      [shape: (14736, 10), float32]
+│   ├── E02a_convnext_small_clean/              [ID: 1PLI6Xdin2YSMc_KDe4_hCgaRlF4XfPmA]
+│   │   ├── checkpoints/fold{0..4}_best.pt
+│   │   ├── config.json, metrics.json, history.json, confusion_matrix_E02a.png, per_class_f1_vs_E01.png
+│   │   ├── oof_probs.npy                       [shape: (4328, 10), float32]
+│   │   └── test_probs.npy                      [shape: (14736, 10), float32]
+│   └── E02b_convnext_small_clean_dupweight/    [ID: 1mgTBlA9dW5pmcJt1Mou76dMIZno5-7Aw]
 │       ├── checkpoints/fold{0..4}_best.pt
-│       ├── config.json, metrics.json, history.json, confusion_matrix_E01.png
+│       ├── config.json, metrics.json, history.json, confusion_matrix_E02b.png
 │       ├── oof_probs.npy                       [shape: (4328, 10), float32]
 │       └── test_probs.npy                      [shape: (14736, 10), float32]
 ├── 06_submissions/                             [ID: 1Rxa5RhSBcG5Ltt3813MFPkX-HycoWMhE]
-│   └── E01_convnext_small_baseline_cv0.8377.csv [ID: 15A4Qeg-syP5XzDeiBo_7u3x4klMF5CZQ]
+│   ├── E01_convnext_small_baseline_cv0.8377.csv         [ID: 15A4Qeg-syP5XzDeiBo_7u3x4klMF5CZQ]
+│   ├── E02a_convnext_small_clean_cv0.8441.csv           [ID: 19QLMe6vmCJVd8KN8YWIJA85Phz5rGQ1I]
+│   └── E02b_convnext_small_clean_dupweight_cv0.8395.csv [ID: 1lOyKOriU_iMBLrmSvytV0PqjaLKgKwaY]
 ├── 07_report_and_final_zip/                    [ID: 1eFfVi5IfYhkxX4LSWyYIVYXyDTkNFXp3]
 ├── experiment_log (Google Sheet, tab: experiment_log) [ID: 1iuo420qgLkB0gFsDOYSCPjFGKosZVzJiOGjtTQg1jpU]
 ├── PROJECT_CONTEXT.md                          [ID: 11P7hfCaZ25TpFK2_-qITQDWRHan2hoTP] (This handoff doc)
@@ -118,6 +131,7 @@ AN2DL - TheRegressors/                          [ID: 17XQhOakoV8YDeira6fenDRN3BE
 - **Colab Notebook 01 (`01_eda_forensic.ipynb`)**: `https://colab.research.google.com/drive/1UE2oS0LWqE4K85MZnLk6XwfnbnBg9-Gy`
 - **Colab Notebook 02 (`02_eda_deep_dive.ipynb`)**: `https://colab.research.google.com/drive/1gMPn3bHqngA7U56nY9pXAr4Qp_ZGA2wp`
 - **Colab Notebook 03 (`03_E01_splits_and_baseline.ipynb`)**: `https://colab.research.google.com/drive/1wgn_hrHUHkK5224Y4xLn1wiKIFaNi-_c`
+- **Colab Notebook 04 (`04_E02_data_cleaning.ipynb`)**: `https://colab.research.google.com/drive/1oR53Y0cOzVbYp8ZBcIqV9_6-WXpwWCMw`
 
 ```text
 AN2DL_TheRegressors_26-27/ (GitHub Private Repo)
@@ -137,11 +151,14 @@ AN2DL_TheRegressors_26-27/ (GitHub Private Repo)
 ├── notebooks/
 │   ├── 01_eda_forensic.ipynb
 │   ├── 02_eda_deep_dive.ipynb
-│   └── 03_E01_splits_and_baseline.ipynb
+│   ├── 03_E01_splits_and_baseline.ipynb
+│   └── 04_E02_data_cleaning.ipynb
 └── results/
     ├── auto_runs_log.csv
     ├── eda/                            # Lightweight JSON/CSV EDA summaries
-    └── E01_convnext_small_baseline/    # config.json & metrics.json
+    ├── E01_convnext_small_baseline/    # config.json & metrics.json
+    ├── E02a_convnext_small_clean/      # config.json & metrics.json
+    └── E02b_convnext_small_clean_dupweight/ # config.json & metrics.json
 ```
 
 ### Experiment Artifact Standard (`05_experiments/<EXP_NAME>/`)
@@ -229,26 +246,23 @@ Every new experiment (`E02`, `E03`, ...) MUST save:
 6. **2026-11-25 (GitHub Hybrid Workflow Design)**: Specified the Private GitHub (`AN2DL_TheRegressors_26-27`) + Google Drive hybrid architecture, Colab Secrets `GITHUB_TOKEN` workflow, and `.gitignore` rules inside `README.md` and `PROJECT_CONTEXT.md`.
 7. **2026-11-25 (GitHub Repo Initialized & Modular `src/` Created)**: Organized `src/` (`config.py`, `dataset.py`, `augmentations.py`, `metrics.py`, `build_frozen_folds.py`), `notebooks/`, `splits/folds.csv`, `results/`, `.gitignore`, and `requirements.txt`, verified with Python smoke tests, initialized `main`, and pushed to `origin/main`.
 8. **2026-11-25 (Detailed GitHub PAT & Colab Secrets Guide)**: Expanded `README.md` Section 1.B and `PROJECT_CONTEXT.md` with step-by-step instructions for creating GitHub PATs (Fine-grained for owner, Classic `repo`-scoped for invited collaborators) and configuring `GITHUB_TOKEN` in Colab Secrets.
+9. **2026-11-25 (`04_E02_data_cleaning.ipynb` -> `E02a` & `E02b`)**: Executed by Ludovico Odoardi; tested clean training (dropping 332 aliens, 1 blank, 6 dup-conflicts) with uniform weights (`E02a`: Clean OOF `0.8441`, Public LB `0.8301`) vs `1/dup_group_size` sample loss weighting (`E02b`: Clean OOF `0.8395`, **Public LB `0.8374`**, `+0.0085` vs `E01`).
 
 ### Experiment Results Summary
-| Exp ID | Variant / Key Changes | Offline Clean W-F1 (mean ± std) | Global Clean OOF W-F1 | Public LB | Status |
-| :--- | :--- | :---: | :---: | :---: | :---: |
-| **`E01`** | `convnext_small.fb_in22k_ft_in1k` @256, raw train (4,328), D4 flips+rot90 only | **`0.8376 ± 0.0115`** | **`0.8377`** | **`0.8289`** | **done** |
+| Exp ID | Variant / Key Changes | Offline Clean W-F1 (mean ± std) | Global Clean OOF W-F1 | Clean Unique OOF | Public LB | Status |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: |
+| **`E01`** | `convnext_small.fb_in22k_ft_in1k` @256, raw train (4,328), D4 only | `0.8376 ± 0.0115` | `0.8377` | `0.8356` | `0.8289` | done |
+| **`E02a`** | + Clean train (drop 332 aliens, 1 blank, 6 conflicts = 3,989 rows) | **`0.8436 ± 0.0132`** | **`0.8441`** | **`0.8410`** | `0.8301` | done |
+| **`E02b`** | + Clean train + `1/dup_group_size` loss weighting (3,989 rows) | `0.8391 ± 0.0094` | `0.8395` | `0.8368` | **`0.8374`** | **done (best LB)** |
 
-#### `E01` Detailed Breakdown
-- **Fold Clean W-F1s**: `0.8214, 0.8528, 0.8361, 0.8300, 0.8478` | **All-Val OOF W-F1**: `0.7792` | **Clean-Unique OOF W-F1**: `0.8356`.
-- **Per-Class Clean F1**:
-  - `0 (Spaghetti)`: **`0.4955`** *(22% confused with `7`, 9% with `3`, 7% with `2`)*
-  - `1 (Gemelli)`: `0.8696`
-  - `2 (Gnocchi)`: `0.9375`
-  - `3 (Ravioli)`: `0.9322`
-  - `4 (Penne)`: **`0.7477`** *(only 56 clean imgs; 11% confused with `3`)*
-  - `5 (Fusilli con la sbarra)`: **`0.7906`** *(10% confused with `6`)*
-  - `6 (Fusilli stretti)`: **`0.7658`** *(11% confused with `5`, 7% with `7`)*
-  - `7 (Riccioli)`: **`0.7071`** *(9% confused with `0`, 9% with `6`)*
-  - `8 (Linguine)`: `0.9136`
-  - `9 (Lasagna)`: `0.9354`
-- **OOF Label-Noise Candidates**: **245** clean-train images (`6.13%`) have high-confidence model disagreement (`P(pred) > 0.90` & `P(true) < 0.05`), heavily concentrated in `{0: 51, 5: 52, 6: 56, 7: 41}`.
+#### `E01` → `E02a` vs `E02b` Key Takeaways
+- **Cleaning Confirmed Positive**: Removing the 332 aliens + 1 blank + 6 conflicting rows improved both offline CV (`+0.0064` in `E02a`, `+0.0018` in `E02b`) and Public LB (`+0.0012` in `E02a`, `+0.0085` in `E02b`).
+- **Critical Regularization Discovery (`E02b` vs `E02a`)**: Although `E02b` scored lower than `E02a` on Clean Val CV (`0.8395` vs `0.8441`), `1/dup_group_size` loss weighting **beat `E02a` by `+0.0073` on Public LB (`0.8374` vs `0.8301`)**, had the **lowest fold variance (`±0.0094` vs `±0.0132`)**, and reduced the CV–LB gap to just **`-0.0021`** (vs `-0.0140` on `E02a`). Downweighting the 241 noisy `{2, 3, 5, 6}` duplicate copies regularizes against the train-only noisy cluster bias! Keep `1/dup_group_size` weighting for `E03+`.
+- **Per-Class Clean F1 Progression (`E01` / `E02a` / `E02b`)**:
+  - `0`: `0.4955` / `0.4734` / `0.4793` | `1`: `0.8696` / `0.8860` / `0.8683` | `2`: `0.9375` / `0.9346` / `0.9371` | `3`: `0.9322` / `0.9435` / `0.9312` | `4`: `0.7477` / `0.7748` / `0.7547`
+  - `5`: `0.7906` / `0.8060` / `0.7996` | `6`: `0.7658` / `0.7611` / `0.7627` | `7`: `0.7071` / `0.7325` / `0.7194` | `8`: `0.9136` / `0.9110` / `0.9212` | `9`: `0.9354` / `0.9388` / `0.9369`
+- **Remaining Bottleneck Confirmed**: Neither `E02a` nor `E02b` has color/blur/noise domain-shift augmentations yet — on the ~25.6% color-shifted test images, both still show high entropy (`0.374` / `0.379`), Class `0` inflation (`8.60%` / `8.57%`), and Class `6` collapse (`5.52%` / `5.68%`). Addressing this in `E03` is the highest-leverage next step.
+- **OOF Label-Noise Candidates (`E01`)**: **245** clean-train images (`6.13%`) had high-confidence model disagreement (`P(pred) > 0.90` & `P(true) < 0.05`), heavily concentrated in `{0: 51, 5: 52, 6: 56, 7: 41}`.
 
 ---
 
@@ -256,14 +270,16 @@ Every new experiment (`E02`, `E03`, ...) MUST save:
 
 0. **Initialize Private GitHub Repo (`AN2DL_TheRegressors_26-27`) — DONE**:
    - Confirmed remote repo is **Private**, organized `src/`, `notebooks/`, `splits/`, `results/`, `.gitignore`, and `requirements.txt`, verified with local smoke tests, and pushed initial commit to `origin/main`.
-1. **`E02` — Data Cleaning & Prior/Noise-Shortcut Ablation** *(same `convnext_small` @256 + D4 only, isolating exact cleaning gain)*:
-   - Drop the **332 aliens** (`is_alien == 1`), **1 blank** (`is_blank == 1`), and **6 conflicting-label duplicate rows** (`is_dup_conflict == 1`) from training folds (keeping validation untouched on all 3,995 `is_clean_val == 1` rows).
-   - Also test downweighting/subsampling the 241 extra noisy duplicate copies in `{2, 3, 5, 6}` (or `1 / dup_group_size` sample weights) vs keeping them.
-2. **`E03` — Domain-Shift Augmentations + Noise Decoupling** *(high expected Public/Private LB jump)*:
-   - **Color/Channel Robustness**: `ColorJitter` (strong hue/saturation/brightness/contrast) + moderate random RGB channel scaling/gain shifts (`p=0.5–0.6`) so the model stops relying on color casts (fixing the `c0` surge & `c6` collapse on magenta/green/cyan test images).
-   - **Smooth/Blurred Test Regime**: `GaussianBlur` (`kernel 3–5`, `sigma 0.5–1.5`, `p=0.25`).
-   - **Break `{2, 3, 5, 6}` Noise Shortcut**: Random RGB Gaussian/speckle noise applied **uniformly across all 10 classes** during training (`p=0.3–0.4`), plus `RandomErasing` / Cutout (`p=0.2`) for rectangular occlusions.
+1. **`E02` — Data Cleaning & Duplicate Downweight — DONE**:
+   - Dropped 332 aliens, 1 blank, and 6 conflicting-label duplicate rows (`3,989` clean rows).
+   - Validated `E02a` (uniform weights: `0.8441` CV / `0.8301` LB) vs `E02b` (`1/dup_group_size` weights: `0.8395` CV / **`0.8374` LB**); adopted clean training + `1/dup_group_size` weighting as the new baseline.
+2. **`E03` — Domain-Shift Augmentations + Synthetic Shifted Validation Stress-Test** *(next priority)*:
+   - Build directly on `E02b` (clean train + `1/dup_group_size` loss weighting) using `src.augmentations.build_transforms('domain_shift_v1')`:
+   - **Color/Channel Robustness**: `ColorJitter` (strong hue/saturation/brightness/contrast) + `RandomChannelGain` (`0.75–1.25`) so the model stops relying on color casts (fixing the `c0` surge & `c6` collapse on magenta/green/cyan test images).
+   - **Smooth/Blurred Test Regime**: `GaussianBlur` (`kernel 5`, `sigma 0.4–1.5`, `p=0.25`).
+   - **Break `{2, 3, 5, 6}` Noise Shortcut**: `RandomRGBNoise` applied **uniformly across all 10 classes** (`p=0.35`), plus `RandomErasing` (`p=0.20`) for rectangular occlusions.
    - **Geometric**: Continuous `RandomAffine` 360° rotation + `D4` symmetries + slight scale/translation (`0.9–1.1`, `±6%`), optionally testing `Mixup` / `Label Smoothing = 0.05`.
+   - **Shifted Validation Stress-Test**: Evaluate OOF checkpoints on both clean validation AND a deterministic color+blur+noise-shifted copy of validation so improvements on the test distribution are measurable offline!
 3. **`E04` — Class Imbalance, Label Noise & $D_4$ 8-View TTA**:
    - Evaluate $D_4$ 8-view TTA (4 rotations × 2 flips) on `val` & `test`.
    - Test Focal/Logit-Adjusted or class-weighted loss + post-hoc **nested-CV class-multiplier optimization** directly targeting Weighted F1 (especially boosting rare Class 4 and calibrating `0 / 5 / 6 / 7`).
