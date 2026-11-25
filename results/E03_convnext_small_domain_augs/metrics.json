@@ -1,0 +1,85 @@
+{
+  "exp_id": "E03",
+  "exp_name": "E03_convnext_small_domain_augs",
+  "timestamp_utc": "2026-11-25T20:07:39.748913+00:00",
+  "oof_wf1_clean": 0.85492,
+  "fold_wf1_clean_mean": 0.8549,
+  "fold_wf1_clean_std": 0.00878,
+  "oof_wf1_unique": 0.85286,
+  "oof_wf1_all": 0.80102,
+  "fold_wf1_all_mean": 0.80112,
+  "fold_wf1_all_std": 0.00863,
+  "aliens_acc": 0.10542,
+  "per_class_f1_clean": {
+    "0": 0.4848,
+    "1": 0.9079,
+    "2": 0.9418,
+    "3": 0.9417,
+    "4": 0.7857,
+    "5": 0.8108,
+    "6": 0.7825,
+    "7": 0.7494,
+    "8": 0.9208,
+    "9": 0.9565
+  },
+  "per_class_f1_all": {
+    "0": 0.4364,
+    "1": 0.6611,
+    "2": 0.9158,
+    "3": 0.9134,
+    "4": 0.6331,
+    "5": 0.7854,
+    "6": 0.7606,
+    "7": 0.7187,
+    "8": 0.8467,
+    "9": 0.9025
+  },
+  "fold_metrics": [
+    {
+      "fold": 0,
+      "best_val_wf1_clean": 0.8427883726523109,
+      "best_val_wf1_all": 0.7881615771440534,
+      "best_epoch": 20
+    },
+    {
+      "fold": 1,
+      "best_val_wf1_clean": 0.8626897890633921,
+      "best_val_wf1_all": 0.8089906600226271,
+      "best_epoch": 18
+    },
+    {
+      "fold": 2,
+      "best_val_wf1_clean": 0.856111183001331,
+      "best_val_wf1_all": 0.8030332225025103,
+      "best_epoch": 15
+    },
+    {
+      "fold": 3,
+      "best_val_wf1_clean": 0.8471974926970927,
+      "best_val_wf1_all": 0.7945479648716395,
+      "best_epoch": 20
+    },
+    {
+      "fold": 4,
+      "best_val_wf1_clean": 0.8657217691714975,
+      "best_val_wf1_all": 0.8108845370260995,
+      "best_epoch": 23
+    }
+  ],
+  "selected_inference_mode": "tta",
+  "oof_wf1_clean_notta": 0.85027,
+  "oof_wf1_clean_tta": 0.85492,
+  "oof_wf1_unique_notta": 0.84788,
+  "oof_wf1_unique_tta": 0.85286,
+  "shifted_clean_oof_wf1_notta": 0.84356,
+  "shifted_clean_oof_wf1_tta": 0.84909,
+  "fold_shifted_wf1_tta": [
+    0.840984,
+    0.856248,
+    0.846417,
+    0.844257,
+    0.857457
+  ],
+  "e02a_shifted_clean_oof_notta": 0.80257,
+  "e02a_shifted_clean_oof_tta": 0.81052
+}

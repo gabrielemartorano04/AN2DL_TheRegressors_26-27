@@ -2,8 +2,8 @@
 
 > **Living Document Protocol**: This file is the single source of truth for **Team TheRegressors** and any AI assistant/LLM picking up the project. **It MUST be updated (both locally and on Google Drive via `gdrive mutate update`) after every new experiment, notebook, split change, or competition update.**
 >
-> - **Last Updated**: `2026-11-25` (`E03` pipeline & `05_E03_domain_augmentations.ipynb` created, locally validated, uploaded to Drive & registered `ready` in `experiment_log`; best Public LB remains `0.8301` via `E02a`)
-> - **Current Status**: Forensic EDA complete (`01` + `02`), frozen CV split `02_splits/folds.csv` locked, Private GitHub repo initialized with modular `src/` package, `E01` (`0.8289` LB) and `E02a`/`E02b` (`0.8301` / `0.8274` LB) completed (`E02a` confirmed best baseline). **`E03` (`notebooks/05_E03_domain_augmentations.ipynb` + `domain_shift_v2` in `src/augmentations.py`) is ready to run on Colab Pro GPU**.
+> - **Last Updated**: `2026-11-25` (`E03` completed: Clean OOF = `0.8549`, Shifted OOF = `0.8491`, **Public LB = `0.8619`** — `+0.0318` vs `E02a`, NEW BEST!)
+> - **Current Status**: Forensic EDA complete (`01` + `02`), frozen CV split `02_splits/folds.csv` locked, Private GitHub repo active with modular `src/`, **`E03` (`domain_shift_v2` + `EMA(0.990)` + `LS=0.05` + `8-view D4 TTA`) achieved Clean OOF `0.8549`, Shifted OOF `0.8491` (`+0.0386` vs `E02a`), and Public LB `0.8619` (`+0.0318` vs `E02a`)**. Ready for `E04+` (post-hoc Weighted-F1 threshold calibration & diverse model families: `ConvNeXtV2-Base`, `EVA-02-Base`, `DINOv2`, `SwinV2`).
 
 ---
 
@@ -111,15 +111,21 @@ AN2DL - TheRegressors/                          [ID: 17XQhOakoV8YDeira6fenDRN3BE
 │   │   ├── config.json, metrics.json, history.json, confusion_matrix_E02a.png, per_class_f1_vs_E01.png
 │   │   ├── oof_probs.npy                       [shape: (4328, 10), float32]
 │   │   └── test_probs.npy                      [shape: (14736, 10), float32]
-│   └── E02b_convnext_small_clean_dupweight/    [ID: 1mgTBlA9dW5pmcJt1Mou76dMIZno5-7Aw]
-│       ├── checkpoints/fold{0..4}_best.pt
-│       ├── config.json, metrics.json, history.json, confusion_matrix_E02b.png
-│       ├── oof_probs.npy                       [shape: (4328, 10), float32]
-│       └── test_probs.npy                      [shape: (14736, 10), float32]
+│   ├── E02b_convnext_small_clean_dupweight/    [ID: 1mgTBlA9dW5pmcJt1Mou76dMIZno5-7Aw]
+│   │   ├── checkpoints/fold{0..4}_best.pt
+│   │   ├── config.json, metrics.json, history.json, confusion_matrix_E02b.png
+│   │   ├── oof_probs.npy                       [shape: (4328, 10), float32]
+│   │   └── test_probs.npy                      [shape: (14736, 10), float32]
+│   └── E03_convnext_small_domain_augs/         [ID: 1oY07KXDQcMWKHqAjpN9voRb6rVByUKxK]
+│       ├── checkpoints/fold{0..4}_best.pt + fold{0..4}_cache.npz
+│       ├── config.json, metrics.json, history.json, aug_preview_E03.png, confusion_matrix_E03*.png
+│       ├── oof_probs.npy, oof_probs_notta.npy, oof_probs_tta.npy, oof_shifted_probs.npy
+│       └── test_probs.npy, test_probs_notta.npy, test_probs_tta.npy
 ├── 06_submissions/                             [ID: 1Rxa5RhSBcG5Ltt3813MFPkX-HycoWMhE]
 │   ├── E01_convnext_small_baseline_cv0.8377.csv         [ID: 15A4Qeg-syP5XzDeiBo_7u3x4klMF5CZQ]
 │   ├── E02a_convnext_small_clean_cv0.8441.csv           [ID: 19QLMe6vmCJVd8KN8YWIJA85Phz5rGQ1I]
-│   └── E02b_convnext_small_clean_dupweight_cv0.8395.csv [ID: 1lOyKOriU_iMBLrmSvytV0PqjaLKgKwaY]
+│   ├── E02b_convnext_small_clean_dupweight_cv0.8395.csv [ID: 1lOyKOriU_iMBLrmSvytV0PqjaLKgKwaY]
+│   └── E03_convnext_small_domain_augs_tta_cv0.8549.csv  [ID: 179kVmi0SKTjlrEg3FbpUoxvAotPpVOU3]
 ├── 07_report_and_final_zip/                    [ID: 1eFfVi5IfYhkxX4LSWyYIVYXyDTkNFXp3]
 ├── experiment_log (Google Sheet, tab: experiment_log) [ID: 1iuo420qgLkB0gFsDOYSCPjFGKosZVzJiOGjtTQg1jpU]
 ├── PROJECT_CONTEXT.md                          [ID: 11P7hfCaZ25TpFK2_-qITQDWRHan2hoTP] (This handoff doc)
@@ -161,7 +167,8 @@ AN2DL_TheRegressors_26-27/ (GitHub Private Repo)
     ├── eda/                            # Lightweight JSON/CSV EDA summaries
     ├── E01_convnext_small_baseline/    # config.json & metrics.json
     ├── E02a_convnext_small_clean/      # config.json & metrics.json
-    └── E02b_convnext_small_clean_dupweight/ # config.json & metrics.json
+    ├── E02b_convnext_small_clean_dupweight/ # config.json & metrics.json
+    └── E03_convnext_small_domain_augs/ # config.json & metrics.json
 ```
 
 ### Experiment Artifact Standard (`05_experiments/<EXP_NAME>/`)
@@ -251,14 +258,21 @@ Every new experiment (`E02`, `E03`, ...) MUST save:
 8. **2026-11-25 (Detailed GitHub PAT & Colab Secrets Guide)**: Expanded `README.md` Section 1.B and `PROJECT_CONTEXT.md` with step-by-step instructions for creating GitHub PATs (Fine-grained for owner, Classic `repo`-scoped for invited collaborators) and configuring `GITHUB_TOKEN` in Colab Secrets.
 9. **2026-11-25 (`04_E02_data_cleaning.ipynb` -> `E02a` & `E02b`)**: Executed by Ludovico Odoardi; tested clean training (dropping 332 aliens, 1 blank, 6 dup-conflicts) with uniform weights (`E02a`: Clean OOF `0.8441`, **Public LB `0.8301`**) vs `1/dup_group_size` sample loss weighting (`E02b`: Clean OOF `0.8395`, Public LB `0.8274`, negative ablation).
 10. **2026-11-25 (`E03` Domain-Shift Augmentations + EMA + 8-View $D_4$ TTA Prepared)**: Upgraded `src/augmentations.py` with `RandomReflectAffine` (`cv2.BORDER_REFLECT_101`, zero black corners), `domain_shift_v2` (full-wheel `hue=0.50` `p=0.40`, `RandomChannelGain`, `GaussianBlur`, uniform `RandomRGBNoise`, `RandomErasing`), and `DeterministicShiftedTransform`. Built, locally smoke-tested, and uploaded `notebooks/05_E03_domain_augmentations.ipynb` (Colab ID `18Cw1ZmFJftNTxQG8tY4VSN2HJFahZeoP`) with `ModelEMA(0.990)`, `label_smoothing=0.05`, `25` epochs, dual Clean+Shifted Val selection, `8-view D4 TTA`, and live test color-shift diagnostics.
+11. **2026-11-25 (`05_E03_domain_augmentations.ipynb` -> `E03` Completed, NEW BEST!)**: Executed on NVIDIA L4 GPU (`bfloat16`, ~14.4 min/fold) using native `/content/repo/src/` GitHub sync; achieved **Clean OOF `0.8549`** (`0.8503` no-TTA, `+0.0047` TTA-8 gain), **Clean Unique OOF `0.8529`**, **Shifted OOF `0.8491`** (vs `E02a` `0.8105`, **`+0.0386`** robustness jump!), and **Public LB `0.8619`** (**`+0.0318` vs `E02a`**). Improved 9/10 classes and suppressed test color-shift `Class 0` surge (`4.65% -> 2.92%`).
 
 ### Experiment Results Summary
 | Exp ID | Variant / Key Changes | Offline Clean W-F1 (mean ± std) | Global Clean OOF W-F1 | Clean Unique OOF | Public LB | Status |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: |
 | **`E01`** | `convnext_small.fb_in22k_ft_in1k` @256, raw train (4,328), D4 only | `0.8376 ± 0.0115` | `0.8377` | `0.8356` | `0.8289` | done |
-| **`E02a`** | + Clean train (drop 332 aliens, 1 blank, 6 conflicts = 3,989 rows) | **`0.8436 ± 0.0132`** | **`0.8441`** | **`0.8410`** | **`0.8301`** | **done (best CV & LB)** |
+| **`E02a`** | + Clean train (drop 332 aliens, 1 blank, 6 conflicts = 3,989 rows) | `0.8436 ± 0.0132` | `0.8441` | `0.8410` | `0.8301` | done |
 | **`E02b`** | + Clean train + `1/dup_group_size` loss weighting (3,989 rows) | `0.8391 ± 0.0094` | `0.8395` | `0.8368` | `0.8274` | done (negative ablation) |
-| **`E03`** | Built on `E02a` + `domain_shift_v2` (`ReflectAffine`, `hue=0.50`, blur, noise) + `LS=0.05` + `EMA` + `8-view D4 TTA` | `—` | `—` | `—` | `—` | ready |
+| **`E03`** | Built on `E02a` + `domain_shift_v2` (`ReflectAffine`, `hue=0.50`, blur, noise) + `LS=0.05` + `EMA` + `8-view D4 TTA` | **`0.8549 ± 0.0088`** | **`0.8549`** | **`0.8529`** | **`0.8619`** | **done (NEW BEST CV & LB)** |
+
+#### `E03` Key Takeaways & Domain-Shift Breakthrough (`+0.0318` Public LB!)
+- **Massive Test Generalization Jump (`0.8301 -> 0.8619` LB, `+0.0318`)**: Breaking the ~25.6% color-shift barrier, ~7.4–10.1% smooth/blur shift, and `{2,3,5,6}` noise shortcut boosted **both** Clean OOF (`0.8441 -> 0.8549`, `+0.0108`, with lower fold std `0.0132 -> 0.0088`) and Shifted Val OOF (`0.8105 -> 0.8491`, **`+0.0386`**). Notice **Public LB (`0.8619`) now exceeds Clean OOF (`0.8549`)** because our clean validation set has 0% aliens and normal colors, whereas 8-view TTA + domain-shift robustness thrives on the cleaner test testbed once color/blur artifacts are neutralized.
+- **9 of 10 Classes Improved (`E02a -> E03`)**: `c0: 0.4848 (+0.0114)`, `c1: 0.9079 (+0.0219)`, `c2: 0.9418 (+0.0072)`, `c3: 0.9417 (-0.0018)`, `c4: 0.7857 (+0.0109)`, `c5: 0.8108 (+0.0048)`, `c6: 0.7825 (+0.0214)`, `c7: 0.7494 (+0.0169)`, `c8: 0.9208 (+0.0098)`, `c9: 0.9565 (+0.0177)`.
+- **8-View $D_4$ TTA Consistently Helps**: `+0.0047` on Clean OOF (`0.8503 -> 0.8549`) and `+0.0055` on Shifted OOF (`0.8436 -> 0.8491`). Keep `8-view D4 TTA` standard for all downstream models (`E04+`).
+- **Live Test-Regime Stabilization**: On the 3,767 color-shifted test images, `E03` suppressed the spurious `Class 0` surge (`4.65% -> 2.92%`) and lifted `Class 6` recall (`4.46% -> 4.91%`), while keeping `Smooth/Blurred` (1,084 images) well balanced (`c0=3.60%`, `c6=11.72%`). Note `label_smoothing=0.05` deliberately raises mean probability entropy (`~0.29 -> ~0.41–0.50`), so any future **threshold/multiplier calibration or pseudo-labeling** should tune temperatures/thresholds directly on OOF probabilities.
 
 #### `E01` → `E02a` vs `E02b` Key Takeaways
 - **Perfect CV–LB Rank Consistency**: `E02a` beats `E01` and `E02b` on **both** Clean CV (`0.8441 > 0.8377` / `0.8395`) and Public LB (`0.8301 > 0.8289 > 0.8274`), confirming that our frozen `folds.csv` validation is trustworthy.
@@ -281,21 +295,15 @@ Every new experiment (`E02`, `E03`, ...) MUST save:
 1. **`E02` — Data Cleaning & Duplicate Downweight — DONE**:
    - Dropped 332 aliens, 1 blank, and 6 conflicting-label duplicate rows (`3,989` clean rows).
    - Validated `E02a` (uniform weights: **`0.8441` CV / `0.8301` LB**) vs `E02b` (`1/dup_group_size` weights: `0.8395` CV / `0.8274` LB); **adopted `E02a` (clean training + uniform weights) as the baseline** and discarded dup-weighting.
-2. **`E03` — Domain-Shift Augmentations + Training Recipe + 8-View $D_4$ TTA — READY TO RUN ON COLAB**:
-   - Built directly on **`E02a`** (clean train `3,989` rows, **uniform weights**) via [`notebooks/05_E03_domain_augmentations.ipynb`](https://colab.research.google.com/drive/18Cw1ZmFJftNTxQG8tY4VSN2HJFahZeoP) and upgraded [`src/augmentations.py`](src/augmentations.py) (`domain_shift_v2`):
-   - **Color/Channel Robustness**: Mild photometric jitter (`p=0.55`) + full-wheel `ColorJitter(hue=0.50)` at `p=0.40` (covers 180° magenta/green/cyan test shifts while preserving normal-color features) + `RandomChannelGain` (`0.70–1.30`, `p=0.45`).
-   - **Smooth/Blurred Test Regime**: `GaussianBlur` (`kernel 5`, `sigma 0.4–1.8`, `p=0.25`).
-   - **Break `{2, 3, 5, 6}` Noise Shortcut**: `RandomRGBNoise` (`0.01–0.08`) applied **uniformly across all 10 classes** (`p=0.35`), plus `RandomErasing` (`p=0.20`).
-   - **Geometric & Regularization**: `RandomReflectAffine` (`cv2.BORDER_REFLECT_101`, continuous 360° rotation + `0.92–1.08` scale + `±5%` shift, zero black corners) + $D_4$ symmetries, **25 epochs** (2 warmup + cosine), `drop_path_rate=0.25`, **`label_smoothing=0.05`**, and **`ModelEMA(decay=0.990)`**.
-   - **Dual Validation Stress-Test + 8-View $D_4$ TTA**: Select best fold checkpoints with `0.5 * Clean_Val_WF1 + 0.5 * Shifted_Val_WF1`, measure exact `+TTA-8` delta on OOF & test, and verify test color-shift/smooth regime entropy before submission.
-3. **`E04` — Class Imbalance, Label Noise & $D_4$ 8-View TTA**:
-   - Evaluate $D_4$ 8-view TTA (4 rotations × 2 flips) on `val` & `test`.
-   - Test Focal/Logit-Adjusted or class-weighted loss + post-hoc **nested-CV class-multiplier optimization** directly targeting Weighted F1 (especially boosting rare Class 4 and calibrating `0 / 5 / 6 / 7`).
-   - Inspect the 245 high-confidence OOF disagreements visually to check if there is real label noise in `{0, 5, 6, 7}` or genuine morphology ambiguity.
-4. **`E05–E08` — Diverse Model Families** *(train on frozen `02_splits/folds.csv`, save `oof_probs.npy` & `test_probs.npy`)*:
-   - `ConvNeXt-Base` / `ConvNeXtV2-Base` (256 or 384 px)
+2. **`E03` — Domain-Shift Augmentations + Training Recipe + 8-View $D_4$ TTA — DONE (`0.8549` Clean CV / `0.8491` Shifted CV / `0.8619` Public LB)**:
+   - Validated `domain_shift_v2` + `LS=0.05` + `drop_path=0.25` + `ModelEMA(0.990)` + `25 epochs` + `8-view D4 TTA` on `E02a` clean train (`3,989` uniform rows): lifted Clean OOF `+0.0108` (`0.8441 -> 0.8549`), Shifted Val OOF `+0.0386` (`0.8105 -> 0.8491`), and **Public LB `+0.0318` (`0.8301 -> 0.8619`)**. **Keep `domain_shift_v2` + `EMA` + `LS=0.05` + `8-view D4 TTA` as the standard recipe for all future models.**
+3. **`E04` — Weighted-F1 Class Calibration, Label Noise & Class Imbalance**:
+   - Inspect OOF probability calibration on `E03` (`oof_probs.npy`) and run **nested-CV post-hoc class-multiplier / prior-adjustment optimization** directly targeting Weighted F1 (especially rescuing minority `Class 4`, sparse `Class 0`, and calibrating `5 / 6 / 7`). Note `E03` still predicts `c0` conservatively on test (`3.84%` vs train `4.56%`) and `c6` slightly under-predicted (`10.11%` vs `13.54%`) while `c1` (`10.48%` vs `7.85%`) and `c7` (`15.53%` vs `11.13%`) are slightly higher — test careful nested-CV multiplier / Focal or Logit-Adjusted ablation without hurting generalization.
+   - Inspect the `E03` high-confidence OOF disagreements visually to separate genuine ambiguity from label noise in `{0, 5, 6, 7}`.
+4. **`E05–E08` — Diverse Model Families (Using `E03` Winning `domain_shift_v2` + `EMA` + `TTA-8` Recipe)** *(train on frozen `02_splits/folds.csv`, save `oof_probs.npy` & `test_probs.npy`)*:
+   - `ConvNeXtV2-Base` / `ConvNeXt-Base` (@256 or @384 px)
    - Fine-tuned `DINOv2` (`vit_base_patch14_dinov2` / `vit_large_patch14_dinov2` @224 or @252)
-   - `EVA-02-Base` (`eva02_base_patch14_448` or `@224/336`)
+   - `EVA-02-Base` (`eva02_base_patch14_448` / `@336`)
    - `SwinV2` / `CAFormer-S36` / `EfficientNetV2-M`
 5. **`E09–E10` — Calibrated Ensembling & Semi-Supervised Pseudo-Labeling**:
    - Blend diverse model OOFs (weighted probability / logit blend + nested-CV class multipliers).
