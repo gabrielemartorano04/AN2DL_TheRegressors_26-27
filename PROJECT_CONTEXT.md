@@ -14,8 +14,8 @@
 > 5. **`results/auto_runs_log.csv`** *(Drive ID: `1rZHZybhNAF89aSgYKowPzaQCne_eHFjW`)* + lightweight **`results/<EXP_NAME>/{config.json, metrics.json}`** on GitHub.
 > 6. **Google Sheet `experiment_log`** *(Sheet ID: `1iuo420qgLkB0gFsDOYSCPjFGKosZVzJiOGjtTQg1jpU`, tab `experiment_log`)* — write unquoted JSON floats for Italian locale (`it_IT`).
 >
-> - **Last Updated**: `2026-11-26` (`E05` & `E03+E05` ensemble completed — **NEW BEST Public LB = `0.8635` / Nested Clean OOF = `0.8616`**; forensic `E06` proposal ready for team approval)
-> - **Current Status**: Forensic EDA (`01`+`02`) & frozen CV split (`02_splits/folds.csv`) locked; **`E03`** (`ConvNeXt-Small @256` + `domain_shift_v2`) holds `0.8549` Clean OOF / `0.8619` Public LB; **`E04`** proved Clever-Hans removal via Augmented Grad-CAM & captured L4 CUDA versions (`torch 2.14.1+cu130`); **`E05`** (`EVA-02-Base @336`) achieved `0.8432` Clean OOF / `0.8533` Public LB, and its Nested-CV geometric log-prob blend **`E05_ens` (`0.69*E03 + 0.31*E05`)** lifted **all 10/10 classes and all 5/5 folds** to **`0.8616 ± 0.0099` Nested Clean OOF / `0.8635` Public LB (NEW BEST)**. Deep audit uncovered why `E05` under-fitted and revealed two new test shifts (`2.3×` smoother `laplacian_var`, `8×` `RBG/BRG` channel swaps) to power `E06` (`ConvNeXtV2-Base @288 + domain_shift_v3`, pending user approval).
+> - **Last Updated**: `2026-11-26` (`E06` `08_E06_convnextv2_base_288.ipynb` + `domain_shift_v3` + RAM cache built, smoke-tested & uploaded; conflicting duplicate audit verified; best Public LB = `0.8635` via `E05_ens`)
+> - **Current Status**: Forensic EDA (`01`+`02`) & frozen CV split (`02_splits/folds.csv`) locked; **`E03`** holds `0.8549` Clean OOF / `0.8619` Public LB; **`E05`** reached `0.8432` Clean OOF / `0.8533` LB and **`E05_ens` (`0.69*E03 + 0.31*E05`)** holds **`0.8616 ± 0.0099` Nested Clean OOF / `0.8635` Public LB (NEW BEST)**. **`E06` (`notebooks/08_E06_convnextv2_base_288.ipynb` — `ConvNeXtV2-Base @288` FCMAE+GRN + `domain_shift_v3` + L4 Fast Engine + Nested-CV temperature-calibrated 3-model blend `E03+E05+E06`) is ready to run on Colab L4 (`~45–55 min`)**.
 
 ---
 
@@ -114,7 +114,8 @@ AN2DL - TheRegressors/                          [ID: 17XQhOakoV8YDeira6fenDRN3BE
 │   ├── 04_E02_data_cleaning.ipynb              [ID: 1oR53Y0cOzVbYp8ZBcIqV9_6-WXpwWCMw]
 │   ├── 05_E03_domain_augmentations.ipynb       [ID: 18Cw1ZmFJftNTxQG8tY4VSN2HJFahZeoP]
 │   ├── 06_E04_explainability_and_error_audit.ipynb [ID: 17WLliE0Fqa7klGhkoMowyXT4WzuJR0_-]
-│   └── 07_E05_eva02_base_336.ipynb               [ID: 1XLPqMsTZKoJWDMbKRJWMR6Scxhd_YDER]
+│   ├── 07_E05_eva02_base_336.ipynb               [ID: 1XLPqMsTZKoJWDMbKRJWMR6Scxhd_YDER]
+│   └── 08_E06_convnextv2_base_288.ipynb          [ID: 11rQ-PKwyLYxawxYYrqHS101K6QXoIrqu]
 ├── 04_eda_outputs/                             [ID: 1Y4TJkL2tmtCxlQncJam4n9xYexyvGDqj]
 │   ├── 01_class_distribution.png … 09_deep_dive_test_regimes.png
 │   ├── domain_shift_ks_table.csv, eda_summary.json, deep_dive_summary.json
@@ -183,6 +184,7 @@ AN2DL - TheRegressors/                          [ID: 17XQhOakoV8YDeira6fenDRN3BE
 - **Colab Notebook 05 (`05_E03_domain_augmentations.ipynb`)**: `https://colab.research.google.com/drive/18Cw1ZmFJftNTxQG8tY4VSN2HJFahZeoP`
 - **Colab Notebook 06 (`06_E04_explainability_and_error_audit.ipynb`)**: `https://colab.research.google.com/drive/17WLliE0Fqa7klGhkoMowyXT4WzuJR0_-`
 - **Colab Notebook 07 (`07_E05_eva02_base_336.ipynb`)**: `https://colab.research.google.com/drive/1XLPqMsTZKoJWDMbKRJWMR6Scxhd_YDER`
+- **Colab Notebook 08 (`08_E06_convnextv2_base_288.ipynb`)**: `https://colab.research.google.com/drive/11rQ-PKwyLYxawxYYrqHS101K6QXoIrqu`
 
 ```text
 AN2DL_TheRegressors_26-27/ (GitHub Private Repo)
@@ -195,8 +197,8 @@ AN2DL_TheRegressors_26-27/ (GitHub Private Repo)
 ├── src/
 │   ├── __init__.py
 │   ├── config.py                       # Paths, seeding, AMP/GPU helper, SSD unpack, GitHub sync, runtime version logger
-│   ├── dataset.py                      # GalaxyDataset + frozen folds.csv & test loader
-│   ├── augmentations.py                # d4_baseline & domain_shift_v1/v2 + MixUp + ShiftedVal + 8-view D4 TTA
+│   ├── dataset.py                      # RAM preloader + GalaxyDataset + frozen folds.csv & test loader
+│   ├── augmentations.py                # d4_baseline & domain_shift_v1/v2/v3 + RandomChannelPermutation + MixUp + 8-view D4 TTA
 │   ├── explainability.py               # GradCAM, D4 Augmented Grad-CAM, overlay helper & Nested-CV calibration audit
 │   ├── metrics.py                      # Weighted F1, full OOF report, confusion matrix, training curves, submission check
 │   └── build_frozen_folds.py           # Reproducible StratifiedGroupKFold (cos>=0.990) generator
@@ -209,7 +211,8 @@ AN2DL_TheRegressors_26-27/ (GitHub Private Repo)
 │   ├── 04_E02_data_cleaning.ipynb
 │   ├── 05_E03_domain_augmentations.ipynb
 │   ├── 06_E04_explainability_and_error_audit.ipynb
-│   └── 07_E05_eva02_base_336.ipynb
+│   ├── 07_E05_eva02_base_336.ipynb
+│   └── 08_E06_convnextv2_base_288.ipynb
 └── results/
     ├── auto_runs_log.csv
     ├── eda/                            # Lightweight JSON/CSV EDA summaries
@@ -316,6 +319,7 @@ Every new experiment (`E02`, `E03`, ...) MUST save:
 16. **2026-11-26 (`06_E04_explainability_and_error_audit.ipynb` -> `E04` Completed)**: Executed on `NVIDIA L4` (`CUDA 13.0`, `PyTorch 2.14.1+cu130`, `timm 1.0.31`, `cv2 4.14.0`); archived exact GPU versions (`gpu_runtime_versions.json`), confirmed Nested-CV Temp Scaling (`T=0.9762`) and rejection of single-model multipliers (`Shifted OOF` drops `-0.0011` to `-0.0029`), proved Clever-Hans removal via 8-view $D_4$ Augmented Grad-CAM on color-shifted test galaxies (`E02a` vs `E03`), analyzed out-of-fold 768-D latent space (`5-NN = 0.8356` vs linear head `0.8549`), and exported 5 Overleaf figures to `07_report_and_final_zip/figures_E04/`.
 17. **2026-11-26 (`E05` `EVA-02-Base @ 336×336` + `LLRD` + `MixUp` + Live `E03+E05` Ensemble Prepared)**: Added CLIP/model-specific normalization + `mixup_batch()` to [`src/augmentations.py`](src/augmentations.py); built, smoke-tested, and uploaded [`07_E05_eva02_base_336.ipynb`](https://colab.research.google.com/drive/1XLPqMsTZKoJWDMbKRJWMR6Scxhd_YDER) training 5-fold `eva02_base_patch14_448.mim_in22k_ft_in22k_in1k @336` (`batch_size=32`, `grad_accum=2`, `LLRD=0.75`, `MixUp(0.20, p=0.35)`, `domain_shift_v2`, `EMA(0.990)`, `8-view D4 TTA`) plus Nested-CV `E03+E05` cross-architecture blend; registered `E05` (`ready`) in `experiment_log`.
 18. **2026-11-26 (`07_E05_eva02_base_336.ipynb` -> `E05` & `E05_ens` Completed — NEW BEST `0.8635` Public LB!)**: Executed on Colab Pro NVIDIA L4 (`~3h` total); standalone `EVA-02-Base @336` achieved `0.8432` Clean OOF (`0.8350` Shifted OOF, `+0.0043` TTA gain) and **`0.8533` Public LB**, while Nested-CV geometric log-prob ensemble **`E05_ens` (`0.69*E03 + 0.31*E05`)** improved **all 10/10 classes and all 5/5 folds** to **`0.8616 ± 0.0099` Clean OOF (`+0.0067`), `0.8599` Unique OOF, `0.8539` Shifted OOF, and `0.8635` Public LB (+0.0016 vs `E03`)**. Deep post-run audit diagnosed ViT over-regularization (`train_loss=0.73`), high-noise vs normal-noise asymmetry (`0.8464` normal vs `0.8296` high-noise), and two new test-vs-train shifts (`2.3×` smoother `laplacian_var`, `8×` `RBG/BRG` channel swaps) motivating `E06` (`ConvNeXtV2-Base @288 + domain_shift_v3`).
+19. **2026-11-26 (Duplicate Conflict Audit + `E06` `ConvNeXtV2-Base @288` + `domain_shift_v3` + L4 Fast Engine Prepared)**: Audited naive `8×8` `dHash` (`36` cross-label collisions, `34/36` merely distinct `cos<=0.980` `2↔3` galaxies) vs DINOv2 cosine (`cos >= 0.990`: `295/298` same-label pairs + **exact `3` true conflicting pairs / 6 rows** already marked `is_dup_conflict=1` and excluded since `E02a`). Upgraded [`src/augmentations.py`](src/augmentations.py) (`RandomChannelPermutation` + `domain_shift_v3`) and [`src/dataset.py`](src/dataset.py) (`preload_images_to_ram`), built, locally smoke-tested, and uploaded [`08_E06_convnextv2_base_288.ipynb`](https://colab.research.google.com/drive/11rQ-PKwyLYxawxYYrqHS101K6QXoIrqu) (`ConvNeXtV2-Base @288`, FCMAE+GRN, stage-wise LR, `/tmp/` staging + `850 MB` RAM cache + `bs=128` eval, live Nested-CV temp-cal `E03+E05+E06` blend) + registered `E06` (`ready`) in `experiment_log`.
 
 ### Experiment Results Summary
 | Exp ID | Variant / Key Changes | Offline Clean W-F1 (mean ± std) | Global Clean OOF W-F1 | Clean Unique OOF | Public LB | Status |
@@ -327,6 +331,7 @@ Every new experiment (`E02`, `E03`, ...) MUST save:
 | **`E04`** | Explainability (`D4` Aug-GradCAM `E02a` vs `E03`), Nested-CV calibration (`T=0.9762`), `{0,5,6,7}` audit, `5-NN=0.8356` t-SNE, L4 CUDA log | `0.8549 ± 0.0088` | `0.8549` | `0.8529` | `—` | done |
 | **`E05`** | `eva02_base_patch14_448.mim_in22k_ft_in22k_in1k` @336 + CLIP norm + `LLRD(0.75)` + `MixUp(0.2, p=0.35)` + `domain_shift_v2` + `EMA` + `TTA-8` | `0.8434 ± 0.0127` | `0.8432` | `0.8419` | `0.8533` | done |
 | **`E05_ens`** | Nested-CV geometric log-prob blend `0.69*E03 (ConvNeXt-S @256) + 0.31*E05 (EVA-02-B @336)` (`fold w=[0.30,0.30,0.30,0.35,0.30]`) | **`0.8616 ± 0.0099`** | **`0.8616`** | **`0.8599`** | **`0.8635`** | **done (NEW BEST CV & LB)** |
+| **`E06`** | `convnextv2_base.fcmae_ft_in22k_in1k_384` @288 + `domain_shift_v3` + StageLR + `LS=0.05` + `EMA(0.988)` + `TTA-8` + L4 Fast Engine + 3-model blend | `—` | `—` | `—` | `—` | ready |
 
 #### `E05` & `E03+E05` Key Takeaways + New Forensic Insights for `E06`
 - **Universal Cross-Architecture Gain**: Blending `E03` (local CNN `@256`) + `E05` (global MIM+CLIP ViT `@336`) via Nested-CV geometric log-prob (`0.69*E03 + 0.31*E05`) improved **all 10/10 classes** (`c0: +0.0369`, `c4: +0.0388`, `c7: +0.0203`, `c1: +0.0107`) and **all 5/5 folds**, cutting Clean OOF NLL `0.4187 -> 0.4085` and lifting Public LB `0.8619 -> 0.8635`. OOF agreement is `90.94%` (`89.49%` acc when agreeing) and 2-model Oracle accuracy is **`89.24%`** (`E05` uniquely fixes `133` errors made by `E03`).
@@ -376,8 +381,8 @@ Every new experiment (`E02`, `E03`, ...) MUST save:
    - Completed on `NVIDIA L4` (`CUDA 13.0`, `PyTorch 2.14.1+cu130`): archived exact GPU versions, confirmed Nested-CV Temp Scaling (`T=0.9762`) & rejected single-model multipliers, visually proved Clever-Hans removal (`E02a` vs `E03`), audited `173` disagreements & `{6<->5, 0<->7, 6<->7}` pairs, measured OOF `5-NN = 0.8356`, and exported 5 Overleaf figures to `07_report_and_final_zip/figures_E04/`.
 4. **`E05` — Diverse ViT @336 (`EVA-02-Base` + `LLRD` + `MixUp` + Live `E03+E05` Ensemble) — DONE (`0.8432` / `0.8533` LB; Ensemble `0.8616` CV / `0.8635` LB)**:
    - Completed on L4 via [`07_E05_eva02_base_336.ipynb`](https://colab.research.google.com/drive/1XLPqMsTZKoJWDMbKRJWMR6Scxhd_YDER): standalone `E05` reached `0.8432` Clean OOF / `0.8533` Public LB, and Nested-CV log-prob blend `0.69*E03 + 0.31*E05` achieved **new best `0.8616 ± 0.0099` Nested Clean OOF and `0.8635` Public LB**, lifting 10/10 classes.
-5. **`E06` — Proposed Next Experiment (Pending Approval): `ConvNeXtV2-Base @288` + `domain_shift_v3` + L4 Fast Engine**:
-   - Upgrade to FCMAE self-supervised `convnextv2_base.fcmae_ft_in22k_in1k_384 @288` (89M params, global-response-norm CNN immune to `E05`'s speckle fragility) with calibrated **`domain_shift_v3`** (stronger blur/softening `p=0.40`, lighter noise `p=0.25`, explicit `RandomChannelPermutation p=0.15`), NO MixUp (`25 ep`, `LS=0.05`, `EMA=0.990`), L4 Fast Engine (`/tmp/` checkpoint staging, RAM preload `850 MB`, `persistent_workers=True`, `bs=128` test inference -> **~45–55 min total on L4**), and live 3-model Nested-CV blend (`E03 + temp-cal E05 + E06`).
+5. **`E06` — `ConvNeXtV2-Base @288` + `domain_shift_v3` + L4 Fast Engine — READY TO RUN ON L4**:
+   - Built via [`08_E06_convnextv2_base_288.ipynb`](https://colab.research.google.com/drive/11rQ-PKwyLYxawxYYrqHS101K6QXoIrqu) (`convnextv2_base.fcmae_ft_in22k_in1k_384 @288`, FCMAE+GRN, `domain_shift_v3` with `RandomChannelPermutation p=0.15` + stronger blur `p=0.40` + lighter noise `p=0.25`, stage-wise LR, no MixUp, `LS=0.05`, `EMA=0.988`, `/tmp/` checkpoint staging + `850 MB` RAM cache + `bs=128` eval -> **`~45–55 min` total on L4**), plus live Nested-CV temperature-calibrated 3-model blend `E03+E05+E06`.
 6. **`E07` — Third Diverse Architecture (L4-Budgeted ~35–45 min)**:
    - **`CAFormer-S36 @288`** (hybrid ConvNet Stages 1–2 denoising + Self-Attention Stages 3–4 global galaxy bar/arm structure) or **`EfficientNetV2-M @288`** (MBConv + SE compound scaling, AN2DL Lectures 8–9).
 7. **`E08–E09` — Semi-Supervised Soft Pseudo-Labeling & Final Calibrated Multi-Architecture Ensemble**:

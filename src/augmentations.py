@@ -95,6 +95,32 @@ class RandomChannelGain:
         return torch.clamp(tensor * gains, 0.0, 1.0)
 
 
+class RandomChannelPermutation:
+    """Randomly permute RGB channels on a [0, 1] float tensor.
+
+    Directly targets exact non-RGB channel orderings discovered in test_forensic_stats.csv
+    where RBG (6.92% test vs 0.85% train, 8.1x) and BRG (6.27% test vs 0.78% train, 8.0x)
+    cannot be reproduced exactly by HSV hue rotation alone.
+    """
+
+    _PERMS: Tuple[Tuple[int, int, int], ...] = (
+        (0, 2, 1),  # RBG
+        (1, 0, 2),  # GRB
+        (1, 2, 0),  # GBR
+        (2, 0, 1),  # BRG
+        (2, 1, 0),  # BGR
+    )
+
+    def __init__(self, p: float = 0.15):
+        self.p = float(p)
+
+    def __call__(self, tensor: torch.Tensor) -> torch.Tensor:
+        if random.random() >= self.p:
+            return tensor
+        perm = random.choice(self._PERMS)
+        return tensor[list(perm), :, :]
+
+
 class RandomRGBNoise:
     """Inject additive per-pixel RGB Gaussian/speckle noise uniformly across all classes.
 
@@ -282,10 +308,49 @@ def build_transforms(
                 transforms.RandomErasing(p=0.20, scale=(0.02, 0.12), ratio=(0.3, 3.3), value=0.0),
             ]
         )
+    elif preset == "domain_shift_v3":
+        # E06+ forensic-calibrated preset refined from test_forensic_stats & E05 insights:
+        # 1) D4 symmetries + reflect-padded affine warp (zero artificial corner borders)
+        # 2) Mild photometric jitter (p=0.50) + full-wheel hue=0.50 (p=0.30) + exact RandomChannelPermutation(p=0.15)
+        #    covering ~40.5% strong color/channel shifts (8x RBG/BRG prevalence in test) while keeping ~59.5% natural colors
+        # 3) Higher Gaussian smoothing rate (p=0.40, sigma=0.30..1.65) matching globally 2.3x smoother test laplacian_var
+        # 4) Moderated uniform RGB noise (p=0.25, std=0.01..0.06) to break {2,3,5,6} shortcut without blurring faint c0/c7 arms
+        # 5) Mild RandomErasing (p=0.18) for occlusion robustness
+        train_tfms = transforms.Compose(
+            [
+                transforms.RandomHorizontalFlip(p=0.5),
+                transforms.RandomVerticalFlip(p=0.5),
+                RandomRot90(),
+                RandomReflectAffine(degrees=180.0, translate=0.05, scale=(0.92, 1.08), p=0.80),
+                transforms.RandomApply(
+                    [transforms.ColorJitter(brightness=0.18, contrast=0.20, saturation=0.22, hue=0.06)],
+                    p=0.50,
+                ),
+                transforms.RandomApply(
+                    [transforms.ColorJitter(brightness=0.10, contrast=0.12, saturation=0.30, hue=0.50)],
+                    p=0.30,
+                ),
+                transforms.RandomApply(
+                    [transforms.GaussianBlur(kernel_size=5, sigma=(0.30, 1.65))],
+                    p=0.40,
+                ),
+            ]
+            + resize_step
+            + [
+                transforms.ToTensor(),
+                RandomChannelPermutation(p=0.15),
+                RandomChannelGain(gain_range=(0.72, 1.28), p=0.40),
+                RandomRGBNoise(std_range=(0.01, 0.06), p=0.25),
+            ]
+            + normalize_step
+            + [
+                transforms.RandomErasing(p=0.18, scale=(0.02, 0.10), ratio=(0.3, 3.3), value=0.0),
+            ]
+        )
     else:
         raise ValueError(
             f"Unknown augmentation preset: '{preset}'. "
-            "Expected 'd4_baseline', 'domain_shift_v1', or 'domain_shift_v2'."
+            "Expected 'd4_baseline', 'domain_shift_v1', 'domain_shift_v2', or 'domain_shift_v3'."
         )
 
     return train_tfms, val_tfms

@@ -1,7 +1,7 @@
 """Dataset loading, frozen CV validation, and PyTorch Dataset utilities."""
 
 from pathlib import Path
-from typing import Optional, Sequence
+from typing import Optional, Sequence, Tuple
 
 import numpy as np
 import pandas as pd
@@ -11,8 +11,29 @@ from torch.utils.data import Dataset
 from src.config import LOCAL_DATA_DIR, NUM_TEST, NUM_TRAIN
 
 
+def preload_images_to_ram(
+    paths: Sequence[str],
+    size: Tuple[int, int] = (256, 256),
+) -> np.ndarray:
+    """Decode and cache a sequence of RGB images in a contiguous uint8 NumPy RAM buffer.
+
+    Caching all 4,328 training 256x256x3 images consumes only ~850 MB (out of 53 GB Colab L4 RAM),
+    eliminating repeated per-epoch PNG decoding and local disk I/O across all 5 folds.
+    """
+    n = len(paths)
+    h, w = int(size[1]), int(size[0])
+    arr = np.empty((n, h, w, 3), dtype=np.uint8)
+    for idx, p in enumerate(paths):
+        with Image.open(p) as im:
+            rgb = im.convert("RGB")
+            if rgb.size != (int(size[0]), int(size[1])):
+                rgb = rgb.resize((int(size[0]), int(size[1])), Image.Resampling.BICUBIC)
+            arr[idx] = np.asarray(rgb, dtype=np.uint8)
+    return arr
+
+
 class GalaxyDataset(Dataset):
-    """PyTorch Dataset reading 256x256 RGB galaxy PNGs from fast local SSD."""
+    """PyTorch Dataset reading 256x256 RGB galaxy PNGs from RAM buffer or fast local SSD."""
 
     def __init__(
         self,
@@ -20,9 +41,15 @@ class GalaxyDataset(Dataset):
         labels: Optional[Sequence[int]] = None,
         weights: Optional[Sequence[float]] = None,
         transform=None,
+        images_array: Optional[np.ndarray] = None,
     ):
-        # Store image paths, optional integer targets, and optional per-sample loss weights
+        # Store image paths, optional RAM array, optional integer targets, and optional weights
         self.paths = list(paths)
+        self.images_array = images_array
+        if self.images_array is not None:
+            assert len(self.images_array) == len(self.paths), (
+                f"RAM buffer length {len(self.images_array)} != paths length {len(self.paths)}"
+            )
         self.labels = None if labels is None else np.asarray(labels, dtype=np.int64)
         self.weights = None if weights is None else np.asarray(weights, dtype=np.float32)
         self.transform = transform
@@ -31,8 +58,12 @@ class GalaxyDataset(Dataset):
         return len(self.paths)
 
     def __getitem__(self, idx: int):
-        # Load image via PIL and enforce 3-channel RGB mode
-        img = Image.open(self.paths[idx]).convert("RGB")
+        # Read from RAM cache when available, otherwise decode PNG from local SSD
+        if self.images_array is not None:
+            img = Image.fromarray(self.images_array[idx])
+        else:
+            with Image.open(self.paths[idx]) as im:
+                img = im.convert("RGB")
         if self.transform is not None:
             img = self.transform(img)
 
