@@ -12,10 +12,10 @@
   - **Usage Scope**:
     - Designing and scaffolding forensic EDA notebooks (`01_eda_forensic.ipynb`, `02_eda_deep_dive.ipynb`) and summarizing statistical domain shifts and near-duplicate diagnostics.
     - Writing reproducible frozen CV split logic (`src/build_frozen_folds.py`, `StratifiedGroupKFold` at cosine similarity `>= 0.990`).
-    - Authoring modular PyTorch package code (`src/config.py`, `src/dataset.py`, `src/augmentations.py`, `src/metrics.py`) and experiment notebooks (`03_E01_splits_and_baseline.ipynb`, `04_E02_data_cleaning.ipynb`, `05_E03_domain_augmentations.ipynb`).
-    - Maintaining project documentation (`README.md`, `PROJECT_CONTEXT.md`, `APPENDIX_B_AI_USAGE.md`) and synchronizing artifacts across Google Drive, Google Sheets (`experiment_log`), and private GitHub (`AN2DL_TheRegressors_26-27`).
+    - Authoring modular PyTorch package code (`src/config.py`, `src/dataset.py`, `src/augmentations.py`, `src/explainability.py`, `src/metrics.py`) and experiment notebooks (`03_E01`–`07_E05`).
+    - Maintaining project documentation (`README.md`, `PROJECT_CONTEXT.md`, `APPENDIX_B_AI_USAGE.md`, `ORAL_STUDY_GUIDE.md`) and synchronizing artifacts across Google Drive, Google Sheets (`experiment_log`), and private GitHub (`AN2DL_TheRegressors_26-27`).
   - **Human Ownership & Verification** *(aligned with AN2DL Lecture 00 & Prof. Lomurno's Logbook `25/11` policy)*:
-    - All GPU training executions, Kaggle submissions, hyperparameter approvals, experimental decisions (`E01`, `E02a`, `E02b`, `E03`), code understanding/oral defense readiness, and final PDF report authorship are performed and verified directly by **Team `TheRegressors`** (`Gabriele Martorano`, `Ludovico Odoardi`, `Luca Lorusso`, `Daria Mangia`).
+    - All GPU training executions, Kaggle submissions, hyperparameter approvals, experimental decisions (`E01`–`E05`), code understanding/oral defense readiness, and final PDF report authorship are performed and verified directly by **Team `TheRegressors`** (`Gabriele Martorano`, `Ludovico Odoardi`, `Luca Lorusso`, `Daria Mangia`).
 
 ---
 
@@ -26,25 +26,27 @@
 - **`vit_base_patch14_dinov2.lvd142m`** *(DINOv2 ViT-B/14, `timm` ImageNet/LVD-142M self-supervised weights)*:
   - **Usage**: Used exclusively in `02_eda_deep_dive.ipynb` and `src/build_frozen_folds.py` as a **frozen unsupervised visual embedding extractor** (518×518 / 224×224 inference) to compute pairwise cosine similarity on the `4,328` train + `14,736` test images, detect the `332` out-of-distribution alien training images (`mean cos <= 0.65` to normal cluster), and group near-duplicate training images (`cos >= 0.990`) into leakage-free cross-validation groups.
 - **`convnext_small.fb_in22k_ft_in1k`** *(ConvNeXt-Small, pretrained on ImageNet-22k and fine-tuned on ImageNet-1k via `timm`)*:
-  - **Usage**: Primary 10-class supervised galaxy morphology classifier fine-tuned at `256 x 256` across 5 frozen folds in **`E01`** (raw baseline, `0.8377` OOF / `0.8289` LB), **`E02a`** (clean uniform weights, `0.8441` OOF / `0.8301` LB), **`E02b`** (clean + `1/dup_group_size` negative ablation, `0.8395` OOF / `0.8274` LB), and **`E03`** (clean + `domain_shift_v2` + `EMA(0.990)` + `LS=0.05` + 8-view $D_4$ TTA, **`0.8549` Clean OOF / `0.8491` Shifted OOF / `0.8619` Public LB**).
+  - **Usage**: Primary 10-class supervised galaxy morphology classifier fine-tuned at `256 x 256` across 5 frozen folds in **`E01`** (`0.8377` OOF / `0.8289` LB), **`E02a`** (`0.8441` OOF / `0.8301` LB), **`E02b`** (`0.8395` OOF / `0.8274` LB), and **`E03`** (**`0.8549` Clean OOF / `0.8491` Shifted OOF / `0.8619` Public LB**); audited via 8-view $D_4$ Augmented Grad-CAM & OOF 768-D embeddings in **`E04`**.
+- **`eva02_base_patch14_448.mim_in22k_ft_in22k_in1k`** *(EVA-02-Base Vision Transformer with 2D RoPE + SwiGLU, MIM+CLIP pretrained on ImageNet-22k and fine-tuned on ImageNet-1k via `timm`, resized to `336 x 336`)*:
+  - **Usage**: Diverse ViT backbone prepared in **`E05`** (`07_E05_eva02_base_336.ipynb`) using exact CLIP normalization, `Layer-Wise LR Decay (0.75)`, `MixUp (alpha=0.20, p=0.35)`, `domain_shift_v2`, `EMA(0.990)`, and `8-view D4 TTA`, designed both as a higher-resolution standalone model and for cross-architecture CNN+ViT ensembling with `E03`.
 
 ---
 
 ## 3. Open-Source Software Libraries, Infrastructure & External Tools
 
 ### Core Python & Deep Learning Stack
-> *Exact runtime versions verified on Google Colab via `src.config.log_runtime_versions()` on `2026-11-25` and archived in Drive `05_experiments/colab_runtime_versions.json` (`1bhrEfxrrHX_2mh3qK8Aep4ghXbNaoRzT`). Note: the CPU probe printed `2.14.1+cpu` / `0.29.1+cpu`; the exact `+cuXXX` CUDA build suffix will be confirmed automatically in `E04` Cell 1 on GPU.*
+> *Exact GPU runtime versions verified on Google Colab Pro (`NVIDIA L4`, CUDA `13.0`) via `src.config.log_runtime_versions()` during `E04` on `2026-11-26` (`05_experiments/E04_explainability_and_error_audit/gpu_runtime_versions.json`, Drive ID `1v67bVoUYBqwtg_cF_nau_UXBP2giYfHo`).*
 
-- **`Python`**: `3.13.18` (Google Colab runtime)
-- **`PyTorch`**: `2.14.1` (`2.14.1+cpu` on CPU runtime; GPU `NVIDIA L4` `bfloat16` CUDA build via `torch.amp.autocast`) & **`torchvision`**: `0.29.1` (`0.29.1+cpu`) — model training, AdamW, cosine LR scheduling, `ColorJitter`, `GaussianBlur`, `RandomErasing`, and functional transforms.
-- **`timm`**: `1.0.31` — pretrained vision model loading (`vit_base_patch14_dinov2.lvd142m`, `convnext_small.fb_in22k_ft_in1k`) with `drop_path_rate`.
-- **`OpenCV` (`cv2`)**: `5.0.0` (`opencv-python-headless`) — reflect-padded affine transformations (`cv2.warpAffine` with `cv2.BORDER_REFLECT_101` in `RandomReflectAffine` to eliminate black corner artifacts) and Laplacian sharpness / color-spread regime diagnostics.
-- **`scikit-learn`**: `1.6.1` — Weighted F1 metric (`f1_score(..., average='weighted')`), `StratifiedGroupKFold`, confusion matrices, accuracy checks.
-- **`NumPy`**: `2.4.6` | **`pandas`**: `2.2.3` | **`SciPy`**: `1.16.3` | **`Pillow` (`PIL`)**: `11.3.0` — numerical computation, tabular splits/submissions, PNG I/O.
+- **`Python`**: `3.13.16` (Google Colab Pro GPU runtime)
+- **`PyTorch`**: `2.14.1+cu130` (`CUDA 13.0`, `torch.bfloat16` mixed precision on `NVIDIA L4` via `torch.amp.autocast`) & **`torchvision`**: `0.29.1+cu130` — model training, AdamW, cosine LR scheduling, `ColorJitter`, `GaussianBlur`, `RandomErasing`, and functional transforms.
+- **`timm`**: `1.0.31` — pretrained vision model loading (`vit_base_patch14_dinov2.lvd142m`, `convnext_small.fb_in22k_ft_in1k`, `eva02_base_patch14_448.mim_in22k_ft_in22k_in1k`) with `drop_path_rate` and dynamic CLIP/ImageNet data-config resolution.
+- **`OpenCV` (`cv2`)**: `4.14.0` (Colab GPU runtime; `5.0.0` on CPU probe) — reflect-padded affine transformations (`cv2.warpAffine` with `cv2.BORDER_REFLECT_101` in `RandomReflectAffine`), `COLORMAP_INFERNO` Grad-CAM overlays, and Laplacian sharpness diagnostics.
+- **`scikit-learn`**: `1.6.1` — Weighted F1 metric (`f1_score(..., average='weighted')`), `StratifiedGroupKFold`, confusion matrices, `log_loss`, `TSNE`, `NearestNeighbors`.
+- **`NumPy`**: `2.4.6` | **`pandas`**: `2.2.3` | **`SciPy`**: `1.16.3` (`scipy.optimize.minimize`) | **`Pillow` (`PIL`)**: `11.3.0`.
 - **`Matplotlib`**: `3.10.0` | **`Seaborn`**: `0.13.2` | **`tqdm`** (`>=4.66.0`) — diagnostic visualization, confusion matrices, learning curves, training progress bars.
 
 ### Compute, Collaboration & Authoring Platforms
-- **`Google Colab Pro`** (`NVIDIA L4` GPU with `torch.bfloat16` AMP): Cloud GPU execution environment for EDA and 5-fold training/inference.
+- **`Google Colab Pro`** (`NVIDIA L4` GPU, CUDA `13.0`, `torch.bfloat16` AMP): Cloud GPU execution environment for EDA and 5-fold training/inference.
 - **`Google Drive`** & **`Google Sheets`** (`experiment_log`): Shared team artifact store and experiment tracking ledger.
 - **`GitHub`** (Private repository `gabrielemartorano04/AN2DL_TheRegressors_26-27`): Version control for `src/`, `splits/`, `notebooks/`, lightweight `results/`, and documentation.
 - **`Kaggle`** (`an2dl2627`): Competition data download, Public/Private Leaderboard evaluation.
@@ -72,12 +74,15 @@
 - **`2026-11-25` — `E03` (`05_E03_domain_augmentations.ipynb`, Clean OOF = `0.8549`, Shifted OOF = `0.8491`, Public LB = `0.8619`)**:
   - *Executed & Submitted by*: `Gabriele Martorano` | *AI Assistant*: `Google Antigravity` (`domain_shift_v2`, `RandomReflectAffine`, `DeterministicShiftedTransform`, `ModelEMA`, 8-view $D_4$ TTA implementation & result sync)
   - *Models / Tools Used*: `convnext_small.fb_in22k_ft_in1k` (`timm`), `PyTorch` (`bfloat16`), `OpenCV` (`cv2.BORDER_REFLECT_101`), `torchvision`, `Google Colab` (`NVIDIA L4`).
-- **`2026-11-25` — Shared Logging Utilities (`log_runtime_versions`, `plot_training_curves`), `ORAL_STUDY_GUIDE.md` & Living-Files Sync Protocol**:
+- **`2026-11-25` — Shared Logging Utilities, `ORAL_STUDY_GUIDE.md` & Living-Files Sync Protocol**:
   - *Maintained by*: `Gabriele Martorano` | *AI Assistant*: `Google Antigravity`
-  - *Tools Used*: Added `log_runtime_versions()` (`src/config.py`) and `plot_training_curves()` (`src/metrics.py`), created `ORAL_STUDY_GUIDE.md` for team exam readiness, and enforced the 6-item Mandatory Living Files Sync Checklist across `PROJECT_CONTEXT.md` & `README.md`.
+  - *Tools Used*: `log_runtime_versions()` (`src/config.py`), `plot_training_curves()` (`src/metrics.py`), `ORAL_STUDY_GUIDE.md`, and 6-item Mandatory Living Files Sync Checklist across `PROJECT_CONTEXT.md` & `README.md`.
 - **`2026-11-25` — Colab Runtime Version Snapshot, Retroactive `learning_curves.png` & Native Google Docs Conversion**:
   - *Executed by*: `Gabriele Martorano` | *AI Assistant*: `Google Antigravity`
-  - *Tools Used*: Ran temporary Colab probe to capture exact versions (`colab_runtime_versions.json`, Drive ID `1bhrEfxrrHX_2mh3qK8Aep4ghXbNaoRzT`) and render `learning_curves.png` for `E01`/`E02a`/`E03`; converted `APPENDIX_B_AI_USAGE`, `ORAL_STUDY_GUIDE`, and `PROJECT_CONTEXT` from `.md` to native Google Docs on Drive via `pandoc` (`GFM -> DOCX -> Google Doc`) for fast team reading while keeping `.md` on GitHub.
-- **`2026-11-26` — `E04` (`06_E04_explainability_and_error_audit.ipynb`, ready to run on L4 GPU)**:
-  - *Prepared by*: `Gabriele Martorano` | *AI Assistant*: `Google Antigravity` (`src/explainability.py` + diagnostic notebook implementation)
-  - *Models / Tools Used*: `convnext_small.fb_in22k_ft_in1k` (`timm`, saved `E02a` & `E03` checkpoints, zero retraining), `PyTorch` Grad-CAM hooks + 8-view $D_4$ Augmented Grad-CAM, `SciPy` (`minimize`), `scikit-learn` (`TSNE`, `NearestNeighbors`, `f1_score`, `log_loss`), `OpenCV`, `Google Colab` (`NVIDIA L4`).
+  - *Tools Used*: `colab_runtime_versions.json`, `learning_curves.png` (`E01`/`E02a`/`E03`), `pandoc` (`GFM -> DOCX -> Google Doc`).
+- **`2026-11-26` — `E04` (`06_E04_explainability_and_error_audit.ipynb`, Executed on NVIDIA L4 — `done`)**:
+  - *Executed by*: `Gabriele Martorano` | *AI Assistant*: `Google Antigravity` (`src/explainability.py`, calibration audit, visual Grad-CAM/t-SNE inspection & archive)
+  - *Models / Tools Used*: `convnext_small.fb_in22k_ft_in1k` (`timm 1.0.31`, zero retraining), `PyTorch 2.14.1+cu130` (`CUDA 13.0`, `NVIDIA L4`) Grad-CAM + 8-view $D_4$ Augmented Grad-CAM, `SciPy 1.16.3`, `scikit-learn 1.6.1`, `OpenCV 4.14.0`, `Google Colab Pro`.
+- **`2026-11-26` — `E05` (`07_E05_eva02_base_336.ipynb`, `ready` for Colab GPU)**:
+  - *Prepared by*: `Gabriele Martorano` (recommended submitter: `Luca Lorusso` or `Daria Mangia`) | *AI Assistant*: `Google Antigravity` (`mixup_batch`, dynamic mean/std support in `src/augmentations.py`, `E05` ViT+Ensemble notebook)
+  - *Models / Tools Used*: `eva02_base_patch14_448.mim_in22k_ft_in22k_in1k` (`timm 1.0.31`, `@336`), `PyTorch 2.14.1+cu130` (`bfloat16`), `torchvision 0.29.1+cu130`, `OpenCV 4.14.0`, `Google Colab Pro`.

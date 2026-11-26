@@ -1,11 +1,12 @@
-"""Domain-shift robust data augmentations and D4 Test-Time Augmentation (TTA) helpers."""
+"""Domain-shift robust data augmentations, MixUp, and D4 Test-Time Augmentation (TTA) helpers."""
 
 import random
-from typing import List, Tuple
+from typing import List, Sequence, Tuple
 
 import cv2
 import numpy as np
 import torch
+import torch.nn.functional as F
 from PIL import Image
 from torchvision import transforms
 from torchvision.transforms import functional as TF
@@ -123,9 +124,17 @@ class DeterministicShiftedTransform:
     - ~15% uniform RGB noise (verifying robustness against the {2, 3, 5, 6} noise shortcut)
     """
 
-    def __init__(self, img_size: int = 256, seed: int = 2026):
+    def __init__(
+        self,
+        img_size: int = 256,
+        seed: int = 2026,
+        mean: Sequence[float] = IMAGENET_MEAN,
+        std: Sequence[float] = IMAGENET_STD,
+    ):
         self.img_size = int(img_size)
         self.seed = int(seed)
+        self.mean = list(mean)
+        self.std = list(std)
 
     def __call__(self, img: Image.Image, idx: int) -> torch.Tensor:
         # Derive deterministic per-sample RNGs so evaluation is identical across runs and num_workers
@@ -170,18 +179,23 @@ class DeterministicShiftedTransform:
             noise = torch.randn(tensor.shape, generator=torch_gen, dtype=tensor.dtype) * std
             tensor = torch.clamp(tensor + noise, 0.0, 1.0)
 
-        return TF.normalize(tensor, mean=IMAGENET_MEAN, std=IMAGENET_STD)
+        return TF.normalize(tensor, mean=self.mean, std=self.std)
 
 
-def build_transforms(preset: str = "d4_baseline", img_size: int = 256):
-    """Build (train_tfms, val_tfms) for a named augmentation preset."""
+def build_transforms(
+    preset: str = "d4_baseline",
+    img_size: int = 256,
+    mean: Sequence[float] = IMAGENET_MEAN,
+    std: Sequence[float] = IMAGENET_STD,
+):
+    """Build (train_tfms, val_tfms) for a named augmentation preset and backbone normalization."""
     # Optional resize step (no-op when running at native 256x256 resolution)
     resize_step = (
         [transforms.Resize((img_size, img_size), interpolation=transforms.InterpolationMode.BICUBIC)]
         if img_size != 256
         else []
     )
-    normalize_step = [transforms.Normalize(mean=IMAGENET_MEAN, std=IMAGENET_STD)]
+    normalize_step = [transforms.Normalize(mean=list(mean), std=list(std))]
 
     # Deterministic validation and test preprocessing pipeline
     val_tfms = transforms.Compose(resize_step + [transforms.ToTensor()] + normalize_step)
@@ -232,7 +246,7 @@ def build_transforms(preset: str = "d4_baseline", img_size: int = 256):
             ]
         )
     elif preset == "domain_shift_v2":
-        # E03 production preset tailored to forensic EDA shifts without hurting normal-color features:
+        # E03+ production preset tailored to forensic EDA shifts without hurting normal-color features:
         # 1) Exact D4 symmetries + reflect-padded continuous affine rotation/scale/shift (zero black corners)
         # 2) Mild photometric jitter (p=0.55) + full-wheel hue=0.50 color shift (p=0.40) for magenta/green/cyan test regime
         # 3) Gaussian blur (p=0.25, sigma=0.4..1.8) for the ~7-10% smooth/blurred test images
@@ -275,6 +289,35 @@ def build_transforms(preset: str = "d4_baseline", img_size: int = 256):
         )
 
     return train_tfms, val_tfms
+
+
+def mixup_batch(
+    imgs: torch.Tensor,
+    targets: torch.Tensor,
+    num_classes: int = 10,
+    alpha: float = 0.2,
+    p: float = 0.35,
+    label_smoothing: float = 0.05,
+) -> Tuple[torch.Tensor, torch.Tensor]:
+    """Apply optional batch MixUp (AN2DL Lecture 07) paired with uniform label smoothing.
+
+    Always returns soft target distributions of shape (B, num_classes) so a unified soft-target
+    cross-entropy objective handles both MixUp and standard label-smoothed batches seamlessly.
+    """
+    one_hot = F.one_hot(targets.long(), num_classes=num_classes).float()
+    if label_smoothing > 0.0:
+        smooth_targets = (1.0 - float(label_smoothing)) * one_hot + float(label_smoothing) / float(num_classes)
+    else:
+        smooth_targets = one_hot
+
+    if random.random() >= float(p) or float(alpha) <= 0.0 or imgs.size(0) < 2:
+        return imgs, smooth_targets
+
+    lam = float(np.random.beta(float(alpha), float(alpha)))
+    perm = torch.randperm(imgs.size(0), device=imgs.device)
+    mixed_imgs = lam * imgs + (1.0 - lam) * imgs[perm]
+    mixed_targets = lam * smooth_targets + (1.0 - lam) * smooth_targets[perm]
+    return mixed_imgs, mixed_targets
 
 
 def get_d4_tta_views(batch: torch.Tensor) -> List[torch.Tensor]:

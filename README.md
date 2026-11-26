@@ -93,7 +93,7 @@ AN2DL_TheRegressors_26-27/
 │   ├── __init__.py
 │   ├── config.py                       # Paths, seeding, AMP/GPU helper, SSD unpack, GitHub sync, runtime version logger
 │   ├── dataset.py                      # GalaxyDataset + frozen folds.csv & test loader
-│   ├── augmentations.py                # d4_baseline & domain_shift_v1/v2 presets + ShiftedVal + 8-view D4 TTA
+│   ├── augmentations.py                # d4_baseline & domain_shift_v1/v2 presets + MixUp + ShiftedVal + 8-view D4 TTA
 │   ├── explainability.py               # GradCAM, D4 Augmented Grad-CAM, overlay helper & Nested-CV calibration audit
 │   ├── metrics.py                      # Weighted F1, full OOF report, confusion matrix, training curves, submission check
 │   └── build_frozen_folds.py           # Reproducible StratifiedGroupKFold (cos>=0.990) generator
@@ -105,14 +105,16 @@ AN2DL_TheRegressors_26-27/
 │   ├── 03_E01_splits_and_baseline.ipynb
 │   ├── 04_E02_data_cleaning.ipynb
 │   ├── 05_E03_domain_augmentations.ipynb
-│   └── 06_E04_explainability_and_error_audit.ipynb
+│   ├── 06_E04_explainability_and_error_audit.ipynb
+│   └── 07_E05_eva02_base_336.ipynb
 └── results/
     ├── auto_runs_log.csv
     ├── eda/                                    # Lightweight JSON/CSV EDA summaries
     ├── E01_convnext_small_baseline/            # config.json & metrics.json
     ├── E02a_convnext_small_clean/              # config.json & metrics.json
     ├── E02b_convnext_small_clean_dupweight/    # config.json & metrics.json
-    └── E03_convnext_small_domain_augs/         # config.json & metrics.json
+    ├── E03_convnext_small_domain_augs/         # config.json & metrics.json
+    └── E04_explainability_and_error_audit/     # summary_E04.json, calibration_ablation.json & gpu_runtime_versions.json
 ```
 
 **Colab Cell 1 boilerplate (syncs latest `src/` from Private GitHub in 3 lines)**:

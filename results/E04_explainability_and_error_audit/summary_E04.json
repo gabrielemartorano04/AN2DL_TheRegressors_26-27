@@ -1,0 +1,210 @@
+{
+  "exp_id": "E04",
+  "exp_name": "E04_explainability_and_error_audit",
+  "timestamp_utc": "2026-11-26T09:57:08.097693+00:00",
+  "runtime_versions": {
+    "python": "3.13.16",
+    "torch": "2.14.1+cu130",
+    "cuda": "13.0",
+    "gpu": "NVIDIA L4",
+    "torchvision": "0.29.1+cu130",
+    "timm": "1.0.31",
+    "cv2": "4.14.0",
+    "sklearn": "1.6.1",
+    "numpy": "2.4.6",
+    "pandas": "2.2.3",
+    "PIL": "11.3.0",
+    "scipy": "1.16.3",
+    "matplotlib": "3.10.0",
+    "seaborn": "0.13.2"
+  },
+  "calibration_ablation": {
+    "baseline": {
+      "clean_oof_wf1": 0.85492,
+      "shifted_oof_wf1": 0.84909,
+      "clean_nll": 0.41869
+    },
+    "temperature_scaling": {
+      "fold_temperatures": [
+        0.959,
+        0.9861,
+        0.9929,
+        0.972,
+        0.9712
+      ],
+      "mean_temperature": 0.9762,
+      "nested_clean_nll": 0.41904
+    },
+    "multiplier_results": [
+      {
+        "reg": 0.0,
+        "nested_clean_wf1": 0.85488,
+        "delta_clean_wf1": -5e-05,
+        "nested_shifted_wf1": 0.84648,
+        "delta_shifted_wf1": -0.00262,
+        "mean_multipliers": [
+          1.2983,
+          1.1049,
+          0.9064,
+          0.619,
+          1.3079,
+          0.8301,
+          0.7714,
+          0.9403,
+          1.4387,
+          1.0968
+        ]
+      },
+      {
+        "reg": 0.005,
+        "nested_clean_wf1": 0.85604,
+        "delta_clean_wf1": 0.00112,
+        "nested_shifted_wf1": 0.84689,
+        "delta_shifted_wf1": -0.0022,
+        "mean_multipliers": [
+          1.1863,
+          1.0473,
+          1.017,
+          0.764,
+          1.1777,
+          0.8912,
+          0.8043,
+          0.9804,
+          1.1353,
+          1.1024
+        ]
+      },
+      {
+        "reg": 0.01,
+        "nested_clean_wf1": 0.85475,
+        "delta_clean_wf1": -0.00017,
+        "nested_shifted_wf1": 0.84617,
+        "delta_shifted_wf1": -0.00292,
+        "mean_multipliers": [
+          1.1212,
+          1.0651,
+          1.0044,
+          0.9064,
+          1.0573,
+          0.9542,
+          0.8548,
+          0.9971,
+          1.0419,
+          1.0268
+        ]
+      },
+      {
+        "reg": 0.02,
+        "nested_clean_wf1": 0.85384,
+        "delta_clean_wf1": -0.00108,
+        "nested_shifted_wf1": 0.84703,
+        "delta_shifted_wf1": -0.00206,
+        "mean_multipliers": [
+          1.0674,
+          1.0674,
+          0.9633,
+          0.9493,
+          0.9993,
+          0.992,
+          0.8693,
+          1.014,
+          1.0366,
+          1.0596
+        ]
+      },
+      {
+        "reg": 0.05,
+        "nested_clean_wf1": 0.85351,
+        "delta_clean_wf1": -0.00141,
+        "nested_shifted_wf1": 0.84802,
+        "delta_shifted_wf1": -0.00107,
+        "mean_multipliers": [
+          1.0044,
+          1.0044,
+          0.9754,
+          0.9754,
+          0.9971,
+          1.0192,
+          1.0118,
+          1.0044,
+          0.9971,
+          1.0118
+        ]
+      }
+    ]
+  },
+  "top_confusion_pairs": [
+    {
+      "true": 6,
+      "pred": 5,
+      "count": 59
+    },
+    {
+      "true": 0,
+      "pred": 7,
+      "count": 48
+    },
+    {
+      "true": 5,
+      "pred": 6,
+      "count": 47
+    },
+    {
+      "true": 7,
+      "pred": 6,
+      "count": 38
+    },
+    {
+      "true": 6,
+      "pred": 7,
+      "count": 33
+    },
+    {
+      "true": 7,
+      "pred": 0,
+      "count": 30
+    },
+    {
+      "true": 6,
+      "pred": 2,
+      "count": 24
+    },
+    {
+      "true": 0,
+      "pred": 3,
+      "count": 20
+    },
+    {
+      "true": 7,
+      "pred": 5,
+      "count": 18
+    },
+    {
+      "true": 7,
+      "pred": 1,
+      "count": 14
+    }
+  ],
+  "high_conf_disagreements_count": 173,
+  "high_conf_by_true_class": {
+    "0": 49,
+    "1": 5,
+    "2": 5,
+    "3": 7,
+    "4": 3,
+    "5": 27,
+    "6": 40,
+    "7": 24,
+    "8": 6,
+    "9": 7
+  },
+  "latent_5nn_clean_wf1": 0.83562,
+  "e03_linear_clean_wf1": 0.85492,
+  "exported_report_figures": [
+    "01_calibration_nested_cv.png",
+    "02_e03_high_conf_disagreements.png",
+    "03_gradcam_e02a_vs_e03_color_shift.png",
+    "04_gradcam_e03_hard_pairs.png",
+    "05_e03_latent_tsne.png"
+  ]
+}
