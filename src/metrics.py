@@ -209,20 +209,27 @@ def plot_training_curves(
             ax_f1.plot(ep_sf1, v_sf1, linestyle="--", alpha=0.30, linewidth=1.1)
             shifted_wf1s.append(v_sf1)
 
-    # Overlay bold cross-fold means when all folds share the same epoch count
-    if train_losses and len({len(x) for x in train_losses}) == 1:
-        mean_tr = np.mean(np.asarray(train_losses), axis=0)
-        ax_loss.plot(ref_epochs_loss, mean_tr, color="#1f77b4", linewidth=2.4, label="Mean Train Loss")
-    if val_losses and len({len(x) for x in val_losses}) == 1:
-        mean_vl = np.mean(np.asarray(val_losses), axis=0)
-        ax_loss.plot(ref_epochs_loss, mean_vl, color="#d62728", linestyle="--", linewidth=2.2, label="Mean Val Loss")
+    # Overlay bold cross-fold means (nan-padded so Early Stopping folds plot seamlessly)
+    def _nanmean_padded(series_list: List[List[float]]) -> np.ndarray:
+        max_len = max(len(s) for s in series_list)
+        mat = np.full((len(series_list), max_len), np.nan, dtype=np.float64)
+        for idx_s, s in enumerate(series_list):
+            mat[idx_s, : len(s)] = s
+        return np.nanmean(mat, axis=0)
 
-    if clean_wf1s and len({len(x) for x in clean_wf1s}) == 1:
-        mean_cf1 = np.mean(np.asarray(clean_wf1s), axis=0)
-        ax_f1.plot(ref_epochs_f1, mean_cf1, color="#2ca02c", linewidth=2.5, label=f"Mean Clean W-F1 (peak={mean_cf1.max():.4f})")
-    if shifted_wf1s and len({len(x) for x in shifted_wf1s}) == 1:
-        mean_sf1 = np.mean(np.asarray(shifted_wf1s), axis=0)
-        ax_f1.plot(ref_epochs_f1, mean_sf1, color="#ff7f0e", linestyle="--", linewidth=2.3, label=f"Mean Shifted W-F1 (peak={mean_sf1.max():.4f})")
+    if train_losses:
+        mean_tr = _nanmean_padded(train_losses)
+        ax_loss.plot(range(1, len(mean_tr) + 1), mean_tr, color="#1f77b4", linewidth=2.4, label="Mean Train Loss")
+    if val_losses:
+        mean_vl = _nanmean_padded(val_losses)
+        ax_loss.plot(range(1, len(mean_vl) + 1), mean_vl, color="#d62728", linestyle="--", linewidth=2.2, label="Mean Val Loss")
+
+    if clean_wf1s:
+        mean_cf1 = _nanmean_padded(clean_wf1s)
+        ax_f1.plot(range(1, len(mean_cf1) + 1), mean_cf1, color="#2ca02c", linewidth=2.5, label=f"Mean Clean W-F1 (peak={np.nanmax(mean_cf1):.4f})")
+    if shifted_wf1s:
+        mean_sf1 = _nanmean_padded(shifted_wf1s)
+        ax_f1.plot(range(1, len(mean_sf1) + 1), mean_sf1, color="#ff7f0e", linestyle="--", linewidth=2.3, label=f"Mean Shifted W-F1 (peak={np.nanmax(mean_sf1):.4f})")
 
     ax_loss.set_title("Loss Progression Across Folds")
     ax_loss.set_xlabel("Epoch")

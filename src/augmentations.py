@@ -385,12 +385,25 @@ def mixup_batch(
     return mixed_imgs, mixed_targets
 
 
-def get_d4_tta_views(batch: torch.Tensor) -> List[torch.Tensor]:
-    """Generate all 8 lossless dihedral D4 views (4 rotations x 2 flips) of a (B, C, H, W) tensor."""
-    views = []
-    # Apply 0, 90, 180, 270 degree rotations on original and horizontally flipped batches
-    flipped = torch.flip(batch, dims=[3])
-    for k in range(4):
-        views.append(torch.rot90(batch, k=k, dims=[2, 3]))
-        views.append(torch.rot90(flipped, k=k, dims=[2, 3]))
-    return views
+def get_d4_tta_views(batch: torch.Tensor, n_views: int = 8) -> List[torch.Tensor]:
+    """Generate 4 or 8 lossless dihedral D4 views of a (B, C, H, W) tensor.
+
+    - n_views=8: all 4 rotations (0, 90, 180, 270) x original + horizontal flip.
+    - n_views=4: balanced fast subset [orig, rot90, rot180, hflip] for rapid test TTA.
+    """
+    n_views = int(n_views)
+    if n_views == 8:
+        views = []
+        flipped = torch.flip(batch, dims=[3])
+        for k in range(4):
+            views.append(torch.rot90(batch, k=k, dims=[2, 3]))
+            views.append(torch.rot90(flipped, k=k, dims=[2, 3]))
+        return views
+    if n_views == 4:
+        return [
+            batch,
+            torch.rot90(batch, k=1, dims=[2, 3]),
+            torch.rot90(batch, k=2, dims=[2, 3]),
+            torch.flip(batch, dims=[3]),
+        ]
+    raise ValueError(f"Unsupported D4 TTA view count: {n_views}. Expected 4 or 8.")
