@@ -30,7 +30,7 @@
 - **`eva02_base_patch14_448.mim_in22k_ft_in22k_in1k`** *(EVA-02-Base Vision Transformer with 2D RoPE + SwiGLU, MIM+CLIP pretrained on ImageNet-22k and fine-tuned on ImageNet-1k via `timm`, resized to `336 x 336`)*:
   - **Usage**: Executed in **`E05`** (`07_E05_eva02_base_336.ipynb`) on NVIDIA L4 GPU using exact CLIP normalization, `Layer-Wise LR Decay (0.75)`, `MixUp (alpha=0.20, p=0.35)`, `domain_shift_v2`, `EMA(0.990)`, and `8-view D4 TTA`. Achieved **`0.8432` Clean OOF / `0.8533` Public LB** standalone, and its Nested-CV geometric log-prob ensemble **`E05_ens` (`0.69*E03 + 0.31*E05`)** achieved **`0.8616` Nested Clean OOF / `0.8635` Public LB** (new team best).
 - **`convnextv2_base.fcmae_ft_in22k_in1k_384`** *(ConvNeXtV2-Base with FCMAE self-supervised pretraining and Global Response Normalization, pretrained on ImageNet-22k and fine-tuned on ImageNet-1k via `timm`, trained at `288 x 288`)*:
-  - **Usage**: Prepared in **`E06`** (`08_E06_convnextv2_base_288.ipynb`) using `domain_shift_v3`, stage-wise LR decay, `LS=0.05`, `EMA(0.988)`, `8-view D4 TTA`, L4 Fast Engine (RAM preload + `/tmp/` checkpoint staging), and Nested-CV temperature-calibrated 3-model ensembling (`E03 + E05 + E06`).
+  - **Usage**: Executed in **`E06`** (`08_E06_convnextv2_base_288.ipynb`) on NVIDIA L4 (`channels_last` + `torch.compile`, L4 Fast Engine v2) using `domain_shift_v3`, stage-wise LR decay, `LS=0.05`, `EMA(0.988)`, and `D4` TTA. Achieved **`0.8536` Clean OOF / `0.8672` Public LB (#2 / 68 teams)** standalone, and **`E06_ens3` (`E03 + E05 + E06`)** reached **`0.8628` Nested Clean OOF / `0.8659` Public LB**.
 
 ---
 
@@ -88,6 +88,6 @@
 - **`2026-11-26` — `E05` & `E05_ens` (`07_E05_eva02_base_336.ipynb`, `done` — Public LB = `0.8533` / `0.8635` NEW BEST)**:
   - *Executed by*: `Gabriele Martorano` / `Luca Lorusso` / `Daria Mangia` | *AI Assistant*: `Google Antigravity` (`mixup_batch`, dynamic CLIP mean/std support in `src/augmentations.py`, `E05` ViT+Ensemble notebook & post-run forensic audit)
   - *Models / Tools Used*: `eva02_base_patch14_448.mim_in22k_ft_in22k_in1k` (`timm 1.0.31`, `@336`), `PyTorch 2.14.1+cu130` (`CUDA 13.0`, `bfloat16`), `torchvision 0.29.1+cu130`, `OpenCV 4.14.0`, `scikit-learn 1.6.1`, `Google Colab Pro` (`NVIDIA L4`), Nested-CV `E03+E05` geometric log-prob ensemble.
-- **`2026-11-26` — `E06` (`08_E06_convnextv2_base_288.ipynb`, `ready` for Colab L4 GPU)**:
-  - *Prepared by*: `Gabriele Martorano` | *AI Assistant*: `Google Antigravity` (`RandomChannelPermutation` & `domain_shift_v3` in `src/augmentations.py`, `preload_images_to_ram` in `src/dataset.py`, `E06` notebook & local smoke tests)
-  - *Models / Tools Used*: `convnextv2_base.fcmae_ft_in22k_in1k_384` (`timm 1.0.31`, `@288`), `PyTorch 2.14.1+cu130` (`bfloat16`), `SciPy 1.16.3` (`minimize_scalar`), `torchvision`, `OpenCV`, `Google Colab Pro` (`NVIDIA L4`).
+- **`2026-11-26` — `E06` & `E06_ens3` (`08_E06_convnextv2_base_288.ipynb`, `done` — Public LB = **`0.8672`** / `0.8659`, `#2 / 68` teams)**:
+  - *Executed by*: `Gabriele Martorano` / `Team TheRegressors` | *AI Assistant*: `Google Antigravity` (`RandomChannelPermutation` & `domain_shift_v3` in `src/augmentations.py`, `preload_images_to_ram` in `src/dataset.py`, L4 Fast Engine v2 `channels_last` + `torch.compile`, post-run audit & `E07` plan)
+  - *Models / Tools Used*: `convnextv2_base.fcmae_ft_in22k_in1k_384` (`timm 1.0.31`, `@288`), `PyTorch 2.14.1+cu130` (`CUDA 13.0`, `bfloat16`, `torch.compile`), `SciPy 1.16.3` (`minimize_scalar`), `torchvision 0.29.1+cu130`, `OpenCV 4.14.0`, `Google Colab Pro` (`NVIDIA L4`).

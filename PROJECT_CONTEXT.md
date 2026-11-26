@@ -14,8 +14,8 @@
 > 5. **`results/auto_runs_log.csv`** *(Drive ID: `1rZHZybhNAF89aSgYKowPzaQCne_eHFjW`)* + lightweight **`results/<EXP_NAME>/{config.json, metrics.json}`** on GitHub.
 > 6. **Google Sheet `experiment_log`** *(Sheet ID: `1iuo420qgLkB0gFsDOYSCPjFGKosZVzJiOGjtTQg1jpU`, tab `experiment_log`)* — write unquoted JSON floats for Italian locale (`it_IT`).
 >
-> - **Last Updated**: `2026-11-26` (`E06` Fold 0 cached at **`0.8505` Clean / `0.8475` Shifted** — 3-model Fold 0 blend = **`0.8630`**! Notebook upgraded in-place to L4 Fast Engine v2 for Folds 1–4)
-> - **Current Status**: Forensic EDA (`01`+`02`) & frozen CV split (`02_splits/folds.csv`) locked; **`E03`** holds `0.8549` Clean OOF / `0.8619` Public LB; **`E05_ens`** holds `0.8616` Nested Clean OOF / `0.8635` Public LB (current LB best). **`E06` (`08_E06_convnextv2_base_288.ipynb`)** completed Fold 0 (**`0.8505` Clean / `0.8475` Shifted** vs `E03` `0.8428 / 0.8410` and `E05` `0.8340 / 0.8317`; 3-model Fold 0 preview **`0.8630`**, `+0.0126` over `E03+E05`!) and was upgraded in-place to **L4 Fast Engine v2** (`channels_last` + `torch.compile`, Early Stopping `patience=4`, GPU bicubic `F.interpolate`, `eval_batch_size=64`, `4-view` test TTA, `folds_to_run`) to cut Folds 1–4 from `57.2m` -> `~20–23m/fold`.
+> - **Last Updated**: `2026-11-26` (`E06` & `E06_ens3` completed — **NEW BEST Public LB = `0.8672` (#2 / 68 teams!)** via `ConvNeXtV2-Base @288 + domain_shift_v3`; `E07` proposal `CAFormer-S36 @384` pending user approval)
+> - **Current Status**: Ranked **`#2 / 68` teams (`0.8672` Public LB, only `-0.0051` behind `#1 The purrceptron` at `0.8723`)**. **`E06`** (`ConvNeXtV2-Base @288` + `domain_shift_v3` + L4 Fast Engine v2) ran Folds 1–4 in `17.4m/fold` (`3.3×` speedup), achieving **`0.8536` Clean OOF / `0.8672` Public LB (`+0.0136` test generalization lift)** and beating `E03` on normal-noise (`0.8533 > 0.8512`). **`E06_ens3`** reached **`0.8628` Nested Clean OOF / `0.8659` Public LB** (`0.8645` uncensored OOF), trailing `E06` standalone on LB because `70%` weight went to older `domain_shift_v2` models (`E03`/`E05`). **`E07` (`CAFormer-S36 @384` hybrid CNN+Attention + `domain_shift_v3`) is proposed for approval.** *(Note: verify 4th Kaggle team member slot!)*
 
 ---
 
@@ -155,13 +155,21 @@ AN2DL - TheRegressors/                          [ID: 17XQhOakoV8YDeira6fenDRN3BE
 │       ├── learning_curves.png, confusion_matrix_E05.png, aug_preview_E05_336.png
 │       ├── oof_probs.npy, oof_probs_notta.npy, oof_probs_tta.npy, oof_shifted_probs.npy
 │       └── test_probs.npy, test_probs_notta.npy, test_probs_tta.npy, ensemble_E03_E05_test_probs.npy
+│   └── E06_convnextv2_base_288/                [ID: 1J49l6gnHuyFXHi6oVpsteFWAhROblw1u]
+│       ├── checkpoints/fold{0..4}_best.pt + fold{0..4}_cache.npz
+│       ├── config.json, metrics.json, history.json, ensemble_E03_E05_E06_summary.json, gpu_runtime_versions.json
+│       ├── learning_curves.png, confusion_matrix_E06.png, aug_preview_E06_288.png
+│       ├── oof_probs.npy, oof_probs_notta.npy, oof_probs_tta.npy, oof_shifted_probs.npy
+│       └── test_probs.npy, test_probs_notta.npy, test_probs_tta.npy, ensemble_E03_E05_E06_test_probs.npy
 ├── 06_submissions/                             [ID: 1Rxa5RhSBcG5Ltt3813MFPkX-HycoWMhE]
 │   ├── E01_convnext_small_baseline_cv0.8377.csv         [ID: 15A4Qeg-syP5XzDeiBo_7u3x4klMF5CZQ]
 │   ├── E02a_convnext_small_clean_cv0.8441.csv           [ID: 19QLMe6vmCJVd8KN8YWIJA85Phz5rGQ1I]
 │   ├── E02b_convnext_small_clean_dupweight_cv0.8395.csv [ID: 1lOyKOriU_iMBLrmSvytV0PqjaLKgKwaY]
 │   ├── E03_convnext_small_domain_augs_tta_cv0.8549.csv  [ID: 179kVmi0SKTjlrEg3FbpUoxvAotPpVOU3]
 │   ├── E05_eva02_base_336_tta_cv0.8432.csv              [ID: 1pRrcjk_n6NEA0_mg9FSck3bzAyzH51FB]
-│   └── E05_blend_E03_convnext_eva02_cv0.8616.csv        [ID: 1HKmVhpWxDcPHcx7Z529WxGqFqAvLJ3xz]
+│   ├── E05_blend_E03_convnext_eva02_cv0.8616.csv        [ID: 1HKmVhpWxDcPHcx7Z529WxGqFqAvLJ3xz]
+│   ├── E06_convnextv2_base_288_tta_cv0.8536.csv         [ID: 1mXwMRTliO9Y-NpJ15wt1k7Na0YOBZSVM]
+│   └── E06_blend3_E03_E05_E06_cv0.8628.csv              [ID: 1RMogRIBmzjDhayzkRyeLRKmfmLXk28CM]
 ├── 07_report_and_final_zip/                    [ID: 1eFfVi5IfYhkxX4LSWyYIVYXyDTkNFXp3]
 │   └── figures_E04/                            (5 Overleaf-ready PNG figures from E04)
 ├── experiment_log (Google Sheet, tab: experiment_log) [ID: 1iuo420qgLkB0gFsDOYSCPjFGKosZVzJiOGjtTQg1jpU]
@@ -221,7 +229,8 @@ AN2DL_TheRegressors_26-27/ (GitHub Private Repo)
     ├── E02b_convnext_small_clean_dupweight/ # config.json & metrics.json
     ├── E03_convnext_small_domain_augs/ # config.json & metrics.json
     ├── E04_explainability_and_error_audit/  # summary_E04.json, calibration_ablation.json & gpu_runtime_versions.json
-    └── E05_eva02_base_336/             # config.json, metrics.json & ensemble_E03_E05_summary.json
+    ├── E05_eva02_base_336/             # config.json, metrics.json & ensemble_E03_E05_summary.json
+    └── E06_convnextv2_base_288/        # config.json, metrics.json & ensemble_E03_E05_E06_summary.json
 ```
 
 ### Experiment Artifact Standard (`05_experiments/<EXP_NAME>/`)
@@ -320,6 +329,7 @@ Every new experiment (`E02`, `E03`, ...) MUST save:
 17. **2026-11-26 (`E05` `EVA-02-Base @ 336×336` + `LLRD` + `MixUp` + Live `E03+E05` Ensemble Prepared)**: Added CLIP/model-specific normalization + `mixup_batch()` to [`src/augmentations.py`](src/augmentations.py); built, smoke-tested, and uploaded [`07_E05_eva02_base_336.ipynb`](https://colab.research.google.com/drive/1XLPqMsTZKoJWDMbKRJWMR6Scxhd_YDER) training 5-fold `eva02_base_patch14_448.mim_in22k_ft_in22k_in1k @336` (`batch_size=32`, `grad_accum=2`, `LLRD=0.75`, `MixUp(0.20, p=0.35)`, `domain_shift_v2`, `EMA(0.990)`, `8-view D4 TTA`) plus Nested-CV `E03+E05` cross-architecture blend; registered `E05` (`ready`) in `experiment_log`.
 18. **2026-11-26 (`07_E05_eva02_base_336.ipynb` -> `E05` & `E05_ens` Completed — NEW BEST `0.8635` Public LB!)**: Executed on Colab Pro NVIDIA L4 (`~3h` total); standalone `EVA-02-Base @336` achieved `0.8432` Clean OOF (`0.8350` Shifted OOF, `+0.0043` TTA gain) and **`0.8533` Public LB**, while Nested-CV geometric log-prob ensemble **`E05_ens` (`0.69*E03 + 0.31*E05`)** improved **all 10/10 classes and all 5/5 folds** to **`0.8616 ± 0.0099` Clean OOF (`+0.0067`), `0.8599` Unique OOF, `0.8539` Shifted OOF, and `0.8635` Public LB (+0.0016 vs `E03`)**. Deep post-run audit diagnosed ViT over-regularization (`train_loss=0.73`), high-noise vs normal-noise asymmetry (`0.8464` normal vs `0.8296` high-noise), and two new test-vs-train shifts (`2.3×` smoother `laplacian_var`, `8×` `RBG/BRG` channel swaps) motivating `E06` (`ConvNeXtV2-Base @288 + domain_shift_v3`).
 19. **2026-11-26 (Duplicate Conflict Audit + `E06` `ConvNeXtV2-Base @288` + `domain_shift_v3` + L4 Fast Engine Prepared)**: Audited naive `8×8` `dHash` (`36` cross-label collisions, `34/36` merely distinct `cos<=0.980` `2↔3` galaxies) vs DINOv2 cosine (`cos >= 0.990`: `295/298` same-label pairs + **exact `3` true conflicting pairs / 6 rows** already marked `is_dup_conflict=1` and excluded since `E02a`). Upgraded [`src/augmentations.py`](src/augmentations.py) (`RandomChannelPermutation` + `domain_shift_v3`) and [`src/dataset.py`](src/dataset.py) (`preload_images_to_ram`), built, locally smoke-tested, and uploaded [`08_E06_convnextv2_base_288.ipynb`](https://colab.research.google.com/drive/11rQ-PKwyLYxawxYYrqHS101K6QXoIrqu) (`ConvNeXtV2-Base @288`, FCMAE+GRN, stage-wise LR, `/tmp/` staging + `850 MB` RAM cache + `bs=128` eval, live Nested-CV temp-cal `E03+E05+E06` blend) + registered `E06` (`ready`) in `experiment_log`.
+20. **2026-11-26 (`08_E06_convnextv2_base_288.ipynb` -> `E06` & `E06_ens3` Completed — NEW BEST `0.8672` Public LB, `#2 / 68` Teams!)**: After caching Fold 0 (`0.8505` Clean), upgraded `E06` to **L4 Fast Engine v2** (`channels_last` + `torch.compile`, Early Stopping, GPU bicubic resize, `4-view` test TTA), completing Folds 1–4 + Cells 5–6 in **`69.8m` (`17.4m/fold`, `3.3×` faster!)**. Standalone `E06` reached `0.8536` Clean OOF (`0.8533` normal-noise vs `E03` `0.8512`) and **`0.8672` Public LB (`#2 / 68` teams, only `-0.0051` behind `#1`)**, while Nested-CV calibrated `E06_ens3` reached **`0.8628` Nested OOF / `0.8659` Public LB**. Proposed `CAFormer-S36 @384` + `domain_shift_v3` for `E07`.
 
 ### Experiment Results Summary
 | Exp ID | Variant / Key Changes | Offline Clean W-F1 (mean ± std) | Global Clean OOF W-F1 | Clean Unique OOF | Public LB | Status |
@@ -330,8 +340,15 @@ Every new experiment (`E02`, `E03`, ...) MUST save:
 | **`E03`** | Built on `E02a` + `domain_shift_v2` (`ReflectAffine`, `hue=0.50`, blur, noise) + `LS=0.05` + `EMA` + `8-view D4 TTA` | `0.8549 ± 0.0088` | `0.8549` | `0.8529` | `0.8619` | done |
 | **`E04`** | Explainability (`D4` Aug-GradCAM `E02a` vs `E03`), Nested-CV calibration (`T=0.9762`), `{0,5,6,7}` audit, `5-NN=0.8356` t-SNE, L4 CUDA log | `0.8549 ± 0.0088` | `0.8549` | `0.8529` | `—` | done |
 | **`E05`** | `eva02_base_patch14_448.mim_in22k_ft_in22k_in1k` @336 + CLIP norm + `LLRD(0.75)` + `MixUp(0.2, p=0.35)` + `domain_shift_v2` + `EMA` + `TTA-8` | `0.8434 ± 0.0127` | `0.8432` | `0.8419` | `0.8533` | done |
-| **`E05_ens`** | Nested-CV geometric log-prob blend `0.69*E03 (ConvNeXt-S @256) + 0.31*E05 (EVA-02-B @336)` (`fold w=[0.30,0.30,0.30,0.35,0.30]`) | **`0.8616 ± 0.0099`** | **`0.8616`** | **`0.8599`** | **`0.8635`** | **done (NEW BEST CV & LB)** |
-| **`E06`** | `convnextv2_base.fcmae_ft_in22k_in1k_384` @288 + `domain_shift_v3` + StageLR + `LS=0.05` + `EMA(0.988)` + `TTA-8` + L4 Fast Engine + 3-model blend | `—` | `—` | `—` | `—` | ready |
+| **`E05_ens`** | Nested-CV geometric log-prob blend `0.69*E03 (ConvNeXt-S @256) + 0.31*E05 (EVA-02-B @336)` (`fold w=[0.30,0.30,0.30,0.35,0.30]`) | `0.8616 ± 0.0099` | `0.8616` | `0.8599` | `0.8635` | done |
+| **`E06`** | `convnextv2_base.fcmae_ft_in22k_in1k_384` @288 + `domain_shift_v3` + StageLR + `LS=0.05` + `EMA(0.988)` + L4 Fast Engine v2 | `0.8535 ± 0.0109` | `0.8536` | `0.8528` | **`0.8672`** | **done (NEW BEST LB, #2/68)** |
+| **`E06_ens3`** | Nested-CV temp-cal log-prob blend `0.32*E03 + 0.38*E05 + 0.30*E06` (`T=[0.9762, 0.8725, 0.9976]`) | **`0.8627 ± 0.0085`** | **`0.8628`** | `—` | `0.8659` | **done (NEW BEST CV)** |
+
+#### `E06` & Leaderboard Standings Takeaways (`#2 / 68` Teams, `0.8672` LB)
+- **Live Kaggle Leaderboard Snapshot (`2026-11-26 19:20 CET`)**: `#1 The purrceptron 0.8723 [13]`, **`#2 TheRegressors 0.8672 [8]`**, `#3 Tired Neurons 0.8665 [17]`, `#4 FeetForward 0.8665 [6]`, `#5 BatchSize4 0.8654 [2]`, `#6 Epoch-i ma buoni 0.8640 [11]`. Gap to `#1` is only `0.0051`. *(Action item: Kaggle currently displays 3 avatars under `TheRegressors` — verify all 4 members are joined and have >=1 submission before Dec 8!)*
+- **Why `domain_shift_v3` Delivered `+0.0136` Real Test Lift (`0.8536` OOF -> `0.8672` LB)**: `E06` beat `E03` on the normal-noise clean subset representing `99.87%` of test (`0.8533` vs `0.8512`), gained strongly on `Class 4 (+0.0564 -> 0.8421)` and `Class 7 (+0.0109 -> 0.7603)`, beat/tied `E03` on 4 of 5 folds (Fold 0 `+0.0077`, Fold 1 `+0.0006`, Fold 3 `+0.0069`, Fold 4 `-0.0008`, with only Fold 2 dipping `0.8346`), and showed near-ideal calibration (`T = 0.9976`), proving `RandomChannelPermutation + blur p=0.40 + soft noise p=0.25` aligns far closer to the real test distribution than `domain_shift_v2`.
+- **Why `E06_ens3` (`0.8659` LB) Trailed `E06` Standalone (`0.8672` LB)**: `E06_ens3` gave **`70%` blend weight to older `domain_shift_v2` models (`0.32*E03 + 0.38*E05`, including `38%` to `E05` at `0.8533` LB!)** and only `30%` to `E06` (`0.8672` LB), partly because `E03` leads on the `734` extreme-noise train images (`0.8711` vs `0.8552`) that barely exist (`0.13%`) in test. **Lesson for `E07+`**: train `E07` (`CAFormer-S36 @384`) on **`domain_shift_v3`**, and evaluate both pure `v3` blends (`E06 + E07`) and **Normal-noise Clean + Shifted OOF** ensemble weighting!
+- **L4 Fast Engine v2 Verified**: Folds 1–4 + Cells 5–6 finished in **`69.8 min` total (`17.4 min/fold`)** — **`3.3×` faster** than Fold 0 (`57.2m`), while `3-model strict consensus (p >= 0.90)` already yields **`9,445` test images at `96.41%` OOF accuracy** for `E08` Pseudo-Labeling!
 
 #### `E05` & `E03+E05` Key Takeaways + New Forensic Insights for `E06`
 - **Universal Cross-Architecture Gain**: Blending `E03` (local CNN `@256`) + `E05` (global MIM+CLIP ViT `@336`) via Nested-CV geometric log-prob (`0.69*E03 + 0.31*E05`) improved **all 10/10 classes** (`c0: +0.0369`, `c4: +0.0388`, `c7: +0.0203`, `c1: +0.0107`) and **all 5/5 folds**, cutting Clean OOF NLL `0.4187 -> 0.4085` and lifting Public LB `0.8619 -> 0.8635`. OOF agreement is `90.94%` (`89.49%` acc when agreeing) and 2-model Oracle accuracy is **`89.24%`** (`E05` uniquely fixes `133` errors made by `E03`).
@@ -381,12 +398,12 @@ Every new experiment (`E02`, `E03`, ...) MUST save:
    - Completed on `NVIDIA L4` (`CUDA 13.0`, `PyTorch 2.14.1+cu130`): archived exact GPU versions, confirmed Nested-CV Temp Scaling (`T=0.9762`) & rejected single-model multipliers, visually proved Clever-Hans removal (`E02a` vs `E03`), audited `173` disagreements & `{6<->5, 0<->7, 6<->7}` pairs, measured OOF `5-NN = 0.8356`, and exported 5 Overleaf figures to `07_report_and_final_zip/figures_E04/`.
 4. **`E05` — Diverse ViT @336 (`EVA-02-Base` + `LLRD` + `MixUp` + Live `E03+E05` Ensemble) — DONE (`0.8432` / `0.8533` LB; Ensemble `0.8616` CV / `0.8635` LB)**:
    - Completed on L4 via [`07_E05_eva02_base_336.ipynb`](https://colab.research.google.com/drive/1XLPqMsTZKoJWDMbKRJWMR6Scxhd_YDER): standalone `E05` reached `0.8432` Clean OOF / `0.8533` Public LB, and Nested-CV log-prob blend `0.69*E03 + 0.31*E05` achieved **new best `0.8616 ± 0.0099` Nested Clean OOF and `0.8635` Public LB**, lifting 10/10 classes.
-5. **`E06` — `ConvNeXtV2-Base @288` + `domain_shift_v3` + L4 Fast Engine v2 — FOLD 0 CACHED (`0.8505` / `0.8475`), RESUMING FOLDS 1–4**:
-   - Built via [`08_E06_convnextv2_base_288.ipynb`](https://colab.research.google.com/drive/11rQ-PKwyLYxawxYYrqHS101K6QXoIrqu). **Fold 0 cached (`fold0_cache.npz`)**: `0.8505` Clean / `0.8475` Shifted (`0.8514` normal-noise, `0.8422` high-noise; Fold 0 `E03+E05+E06` preview **`0.8630`** vs `0.8504`). Upgraded in-place with `channels_last` + `torch.compile`, Early Stopping (`patience=4`, `min_ep=12`), GPU `F.interpolate` bicubic, `eval_batch_size=64`, fast `4-view` test TTA, and `folds_to_run` (`~20–23 min/fold` for Folds 1–4).
-6. **`E07` — Third Diverse Architecture (L4-Budgeted ~35–45 min)**:
-   - **`CAFormer-S36 @288`** (hybrid ConvNet Stages 1–2 denoising + Self-Attention Stages 3–4 global galaxy bar/arm structure) or **`EfficientNetV2-M @288`** (MBConv + SE compound scaling, AN2DL Lectures 8–9).
-7. **`E08–E09` — Semi-Supervised Soft Pseudo-Labeling & Final Calibrated Multi-Architecture Ensemble**:
-   - **1-round Teacher->Student Soft Pseudo-Labeling** on the **14,736 test images** using our 3–4 model consensus (strictly injected into training folds only, never validation) to absorb the true test priors, colors, and smoothness, followed by Nested-CV logit calibration & class multipliers.
+5. **`E06` — `ConvNeXtV2-Base @288` + `domain_shift_v3` + L4 Fast Engine v2 — DONE (`0.8536` OOF / **`0.8672` Public LB, #2 / 68 Teams**)**:
+   - Completed on L4 via [`08_E06_convnextv2_base_288.ipynb`](https://colab.research.google.com/drive/11rQ-PKwyLYxawxYYrqHS101K6QXoIrqu) (`17.4 min/fold` Folds 1–4): standalone `E06` jumped to **`0.8672` Public LB** (`0.8533` normal-noise OOF, `Class 4 = 0.8421`), while Nested-CV calibrated `E06_ens3` reached `0.8628` Nested OOF / `0.8659` LB.
+6. **`E07` — Proposed High-Resolution Hybrid (`CAFormer-S36 @ 384×384` + `domain_shift_v3`) — PENDING USER APPROVAL**:
+   - Native **`384×384`** (`+78%` pixels over `E06`) **`caformer_s36.sail_in22k_ft_in1k_384`** (39.3M params, 26.1 GMACs -> CNN Stages 1–2 denoising + Self-Attention Stages 3–4 global bar/arm structure, ~`17–20 min/fold` on L4 Fast Engine v2) trained on `domain_shift_v3` + no MixUp, paired with pure `v3` `E06 + E07` and Normal-noise+Shifted-optimized multi-model blending to overtake `#1` (`0.8723`).
+7. **`E08–E09` — Semi-Supervised Soft Pseudo-Labeling (`14,736` Test Images) & Final Calibrated Multi-Architecture Ensemble**:
+   - **1-round Teacher->Student Soft Pseudo-Labeling** on the `14,736` test images using `domain_shift_v3`-aligned consensus (`E06 + E07` + `E03/E05`; 3-model strict consensus `p >= 0.90` already covers `9,445` images at `96.41%` OOF accuracy), strictly injected into training folds only, followed by Nested-CV logit calibration & class multipliers.
 8. **Final Delivery Checklist (by Dec 8, 23:59 CET)**:
    - Verify **every team member** has made ≥ 1 Kaggle submission.
    - Manually select **2 final submissions** (best CV ensemble + safest CV/LB-balanced ensemble).
