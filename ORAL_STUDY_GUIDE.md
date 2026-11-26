@@ -56,6 +56,10 @@ Se all'orale vi chiedono *"Raccontatemi la vostra strategia"*, la risposta segue
 - **Cosa contiene**: `compute_weighted_f1()`, `compute_full_oof_report()`, `plot_confusion_matrix()`, `plot_training_curves()`, `save_and_verify_submission()`, `append_auto_runs_log()`.
 - **Perché è fatto così**: calcola sia la W-F1 su `Clean Val` (`3.995`) sia su `Clean Unique` (1 rappresentante per gruppo di duplicati, per verificare che i duplicati non gonfino il punteggio) sia per classe, e applica assert rigorosi sul CSV Kaggle (`14.736` righe, colonne `id,label`, ordine identico a `sample_submission.csv`, zero NaN, interi `0..9`).
 
+### `src/explainability.py` *(aggiunto in `E04`)*
+- **Cosa contiene**: `GradCAM` (classe PyTorch con context manager e `.remove()`), `apply_d4_view()`, `invert_d4_view()`, `augmented_grad_cam_d4()`, `overlay_heatmap()`, `fit_nested_cv_calibration()`.
+- **Perché è fatto così**: implementiamo **Augmented Grad-CAM** (Lez. 9 del prof. Boracchi) calcolando la mappa Grad-CAM su tutte le `8` viste diedrali $D_4$, invertendo ogni mappa alle coordinate originali prima della media per eliminare il rumore di singola orientazione; inoltre `fit_nested_cv_calibration()` usa la **nested 5-fold CV** (Lez. 3) su `Clean + Shifted OOF` per verificare che eventuali moltiplicatori di classe non overfittino.
+
 ---
 
 ## 2. Top 12 Domande & Risposte da Esame Orale (collegate alle slide)
@@ -84,6 +88,12 @@ Se all'orale vi chiedono *"Raccontatemi la vostra strategia"*, la risposta segue
     - *Risposta (Lez. 7, slide 82–84 — Self-ensembling)*: Anche con data augmentation geometriche in training, una singola passata non è perfettamente invariante alle trasformazioni discrete. La TTA $D_4$ passa al modello le `8` trasformazioni esatte senza interpolazione (`4` rotazioni di `90° × 2` flip) e media le probabilità (`+0.0047` Clean OOF, `+0.0055` Shifted OOF in `E03`). Selezionare i checkpoint sulla media `0.5 * Clean + 0.5 * Shifted` garantisce di non salvare un'epoca che ha memorizzato i colori puliti peggiorando sul regime shifted.
 12. **Perché in `E03` la Public LB (`0.8619`) è più alta della Clean OOF (`0.8549`)?**
     - *Risposta*: In validation ogni fold è predetto da **1 solo modello** (i 4/5 di training rimanenti), mentre su test facciamo l'**ensemble dei 5 fold × 8 viste TTA = 40 predizioni mediate** per immagine, che riduce drasticamente la varianza; inoltre su `E01`/`E02` questo bonus dell'ensemble era mangiato dallo shift colore/blur del test, mentre ora che `E03` ha neutralizzato lo shift (`Shifted OOF 0.8105 → 0.8491`), l'effetto dell'ensemble a 5 fold emerge pienamente su Kaggle.
+13. **Cos'è **Augmented Grad-CAM** (`E04`) e come dimostra la rimozione dello shortcut "Clever Hans"?** *(Lez. 9, slide 41–60)*
+    - *Risposta*: La **Grad-CAM** standard calcola la media spaziale dei gradienti dell'ultima mappa convoluzionale (`stages[-1]`) rispetto al logit della classe target, pesando positivamente (`ReLU`) le activation map più rilevanti. In **Augmented Grad-CAM** (`augmented_grad_cam_d4()`), proposta dal prof. Boracchi, applichiamo le `8` trasformazioni esatte del gruppo $D_4$, invertiamo ciascuna heatmap alle coordinate originali (`invert_d4_view`) e ne facciamo la media: così otteniamo mappe più nitide e prive di bias d'orientamento. Confrontando `E02a` vs `E03` sui test color-shifted vediamo se `E03` si concentra davvero sulla struttura morfologica della galassia anziché su colore o sfondo.
+14. **Perché in `E04` avete deciso di NON applicare moltiplicatori post-hoc sulle classi di `E03`?** *(Lez. 3 — Nested CV)*
+    - *Risposta*: I moltiplicatori per classe rischiano di sovra-adattarsi alle distribuzioni di validation. Con una **Nested 5-Fold CV** (`fit_nested_cv_calibration()`) abbiamo ottimizzato i moltiplicatori sui fold interni (`Clean + Shifted`) e valutato su quelli esterni: `E03` è già ben calibrato (`Temperature ≈ 0.976`), il guadagno su `Clean OOF` era appena `+0.0008` (rumore) mentre lo **`Shifted OOF` peggiorava** (`0.8491 → 0.845–0.847`). Quindi li abbiamo scartati per proteggere la Private LB, tenendoli solo per un futuro ensemble multi-modello.
+15. **Perché estraete le feature pre-logit (`768-D`) strict out-of-fold per `t-SNE` e `5-NN` (`E04`)?** *(Lez. 6–7 — Latent Space)*
+    - *Risposta*: Per misurare quanto bene lo spazio latente *appreso* da `E03` separa le classi senza mai far vedere un'immagine di validation al modello del suo stesso fold. Confrontare il `5-NN` sul coseno con la linear head (`~0.8549`) e proiettare con `t-SNE` evidenzia subito se i confini `6↔5`, `0↔7`, `6↔7` sono limiti di capacità/risoluzione (`256px`) risolvibili con risoluzioni più alte e architetture diverse (`E05+`).
 
 ---
 

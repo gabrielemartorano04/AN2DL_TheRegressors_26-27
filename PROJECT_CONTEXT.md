@@ -99,7 +99,8 @@ AN2DL - TheRegressors/                          [ID: 17XQhOakoV8YDeira6fenDRN3BE
 │   ├── 02_eda_deep_dive.ipynb                  [ID: 1gMPn3bHqngA7U56nY9pXAr4Qp_ZGA2wp]
 │   ├── 03_E01_splits_and_baseline.ipynb        [ID: 1wgn_hrHUHkK5224Y4xLn1wiKIFaNi-_c]
 │   ├── 04_E02_data_cleaning.ipynb              [ID: 1oR53Y0cOzVbYp8ZBcIqV9_6-WXpwWCMw]
-│   └── 05_E03_domain_augmentations.ipynb       [ID: 18Cw1ZmFJftNTxQG8tY4VSN2HJFahZeoP]
+│   ├── 05_E03_domain_augmentations.ipynb       [ID: 18Cw1ZmFJftNTxQG8tY4VSN2HJFahZeoP]
+│   └── 06_E04_explainability_and_error_audit.ipynb [ID: 17WLliE0Fqa7klGhkoMowyXT4WzuJR0_-]
 ├── 04_eda_outputs/                             [ID: 1Y4TJkL2tmtCxlQncJam4n9xYexyvGDqj]
 │   ├── 01_class_distribution.png … 09_deep_dive_test_regimes.png
 │   ├── domain_shift_ks_table.csv, eda_summary.json, deep_dive_summary.json
@@ -153,6 +154,7 @@ AN2DL - TheRegressors/                          [ID: 17XQhOakoV8YDeira6fenDRN3BE
 - **Colab Notebook 03 (`03_E01_splits_and_baseline.ipynb`)**: `https://colab.research.google.com/drive/1wgn_hrHUHkK5224Y4xLn1wiKIFaNi-_c`
 - **Colab Notebook 04 (`04_E02_data_cleaning.ipynb`)**: `https://colab.research.google.com/drive/1oR53Y0cOzVbYp8ZBcIqV9_6-WXpwWCMw`
 - **Colab Notebook 05 (`05_E03_domain_augmentations.ipynb`)**: `https://colab.research.google.com/drive/18Cw1ZmFJftNTxQG8tY4VSN2HJFahZeoP`
+- **Colab Notebook 06 (`06_E04_explainability_and_error_audit.ipynb`)**: `https://colab.research.google.com/drive/17WLliE0Fqa7klGhkoMowyXT4WzuJR0_-`
 
 ```text
 AN2DL_TheRegressors_26-27/ (GitHub Private Repo)
@@ -167,6 +169,7 @@ AN2DL_TheRegressors_26-27/ (GitHub Private Repo)
 │   ├── config.py                       # Paths, seeding, AMP/GPU helper, SSD unpack, GitHub sync, runtime version logger
 │   ├── dataset.py                      # GalaxyDataset + frozen folds.csv & test loader
 │   ├── augmentations.py                # d4_baseline & domain_shift_v1/v2 (ReflectAffine + hue=0.5) + ShiftedVal + 8-view D4 TTA
+│   ├── explainability.py               # GradCAM, D4 Augmented Grad-CAM, overlay helper & Nested-CV calibration audit
 │   ├── metrics.py                      # Weighted F1, full OOF report, confusion matrix, training curves, submission check
 │   └── build_frozen_folds.py           # Reproducible StratifiedGroupKFold (cos>=0.990) generator
 ├── splits/
@@ -176,7 +179,8 @@ AN2DL_TheRegressors_26-27/ (GitHub Private Repo)
 │   ├── 02_eda_deep_dive.ipynb
 │   ├── 03_E01_splits_and_baseline.ipynb
 │   ├── 04_E02_data_cleaning.ipynb
-│   └── 05_E03_domain_augmentations.ipynb
+│   ├── 05_E03_domain_augmentations.ipynb
+│   └── 06_E04_explainability_and_error_audit.ipynb
 └── results/
     ├── auto_runs_log.csv
     ├── eda/                            # Lightweight JSON/CSV EDA summaries
@@ -277,6 +281,7 @@ Every new experiment (`E02`, `E03`, ...) MUST save:
 12. **2026-11-25 (Mandatory Appendix B Ledger & AN2DL Course Alignment Audit)**: Created living tracker [`APPENDIX_B_AI_USAGE.md`](APPENDIX_B_AI_USAGE.md) (synced on Drive root `1rhveKiB-DCVJP9DmELPfQR3d__cEUoLx` & GitHub) logging every AI assistant, pretrained backbone, and library version. Audited codebase against Prof. Boracchi & Lomurno's course labs (`L2`–`L8`, `Logbook`) and lecture decks (`00`–`09`), adding **Grad-CAM / Augmented Grad-CAM** diagnostics, **MixUp** & **2-stage TL→FT** ablations, runtime package-version logging, and course CNN family diversity (`EfficientNet` / `SE` / `ResNeXt`) to `E04+` roadmap.
 13. **2026-11-25 (Runtime Version Logger, Training Curve Plotter, Oral Study Guide & 6-Item Living Checklist)**: Implemented `log_runtime_versions()` in [`src/config.py`](src/config.py) and `plot_training_curves()` in [`src/metrics.py`](src/metrics.py) (supporting `E01`–`E03+` history formats), verified via local Python smoke tests. Created living Italian oral-defense guide [`ORAL_STUDY_GUIDE.md`](ORAL_STUDY_GUIDE.md) (Drive ID `1lmSQRkvTXweBf8UPFlfunyYAqlDa2zmB`, excluded from final `.zip`), and codified the 6-item Mandatory Living Files Sync Checklist across `PROJECT_CONTEXT.md` & `README.md`.
 14. **2026-11-25 (Exact Colab Runtime Versions Logged & Living Docs Converted to Native Google Docs)**: Captured exact Colab versions via `log_runtime_versions()` (`Python 3.13.18`, `PyTorch 2.14.1`, `torchvision 0.29.1`, `timm 1.0.31`, `cv2 5.0.0`, `sklearn 1.6.1`, `numpy 2.4.6`, `pandas 2.2.3`, `PIL 11.3.0`, `scipy 1.16.3`, `matplotlib 3.10.0`, `seaborn 0.13.2` — archived at `05_experiments/colab_runtime_versions.json`), generated retroactive `learning_curves.png` for `E01`/`E02a`/`E03`, recorded versions in `APPENDIX_B_AI_USAGE.md`, and converted `PROJECT_CONTEXT`, `APPENDIX_B_AI_USAGE`, and `ORAL_STUDY_GUIDE` into native **Google Docs** on Drive (`pandoc -> docx -> gdrive`) while keeping `.md` sources on GitHub and leaving `README.md` as `.md`.
+15. **2026-11-26 (`E04` Explainability, Nested-CV Calibration & Error Audit Prepared)**: Preliminary local probe on `E03` OOF/Shifted OOF showed `E03` is already well-calibrated (`T=0.976`) while unregularized multipliers hurt `Shifted OOF` (`0.8491 -> ~0.845–0.847`) and errors concentrate on `6<->5` (106), `0<->7` (78), and `6<->7` (71) with 173 high-conf disagreements (`4.33%`). Created [`src/explainability.py`](src/explainability.py) (`GradCAM`, 8-view $D_4$ `augmented_grad_cam_d4`, `fit_nested_cv_calibration`) and uploaded [`06_E04_explainability_and_error_audit.ipynb`](https://colab.research.google.com/drive/17WLliE0Fqa7klGhkoMowyXT4WzuJR0_-) (`~3–5 min` on L4 GPU, zero retraining) + registered `E04` (`ready`) in `experiment_log`.
 
 ### Experiment Results Summary
 | Exp ID | Variant / Key Changes | Offline Clean W-F1 (mean ± std) | Global Clean OOF W-F1 | Clean Unique OOF | Public LB | Status |
@@ -285,6 +290,7 @@ Every new experiment (`E02`, `E03`, ...) MUST save:
 | **`E02a`** | + Clean train (drop 332 aliens, 1 blank, 6 conflicts = 3,989 rows) | `0.8436 ± 0.0132` | `0.8441` | `0.8410` | `0.8301` | done |
 | **`E02b`** | + Clean train + `1/dup_group_size` loss weighting (3,989 rows) | `0.8391 ± 0.0094` | `0.8395` | `0.8368` | `0.8274` | done (negative ablation) |
 | **`E03`** | Built on `E02a` + `domain_shift_v2` (`ReflectAffine`, `hue=0.50`, blur, noise) + `LS=0.05` + `EMA` + `8-view D4 TTA` | **`0.8549 ± 0.0088`** | **`0.8549`** | **`0.8529`** | **`0.8619`** | **done (NEW BEST CV & LB)** |
+| **`E04`** | Explainability (`D4` Aug-GradCAM `E02a` vs `E03`), Nested-CV calibration audit, `{0,5,6,7}` error audit, OOF `t-SNE`, L4 CUDA log (no retraining) | `—` | `—` | `—` | `—` | ready |
 
 #### `E03` Key Takeaways & Domain-Shift Breakthrough (`+0.0318` Public LB!)
 - **Massive Test Generalization Jump (`0.8301 -> 0.8619` LB, `+0.0318`)**: Breaking the ~25.6% color-shift barrier, ~7.4–10.1% smooth/blur shift, and `{2,3,5,6}` noise shortcut boosted **both** Clean OOF (`0.8441 -> 0.8549`, `+0.0108`, with lower fold std `0.0132 -> 0.0088`) and Shifted Val OOF (`0.8105 -> 0.8491`, **`+0.0386`**). Notice **Public LB (`0.8619`) now exceeds Clean OOF (`0.8549`)** because our clean validation set has 0% aliens and normal colors, whereas 8-view TTA + domain-shift robustness thrives on the cleaner test testbed once color/blur artifacts are neutralized.
@@ -315,10 +321,10 @@ Every new experiment (`E02`, `E03`, ...) MUST save:
    - Validated `E02a` (uniform weights: **`0.8441` CV / `0.8301` LB**) vs `E02b` (`1/dup_group_size` weights: `0.8395` CV / `0.8274` LB); **adopted `E02a` (clean training + uniform weights) as the baseline** and discarded dup-weighting.
 2. **`E03` — Domain-Shift Augmentations + Training Recipe + 8-View $D_4$ TTA — DONE (`0.8549` Clean CV / `0.8491` Shifted CV / `0.8619` Public LB)**:
    - Validated `domain_shift_v2` + `LS=0.05` + `drop_path=0.25` + `ModelEMA(0.990)` + `25 epochs` + `8-view D4 TTA` on `E02a` clean train (`3,989` uniform rows): lifted Clean OOF `+0.0108` (`0.8441 -> 0.8549`), Shifted Val OOF `+0.0386` (`0.8105 -> 0.8491`), and **Public LB `+0.0318` (`0.8301 -> 0.8619`)**. **Keep `domain_shift_v2` + `EMA` + `LS=0.05` + `8-view D4 TTA` as the standard recipe for all future models.**
-3. **`E04` — Weighted-F1 Class Calibration, Grad-CAM Explainability & Label Noise**:
-   - Log exact Colab runtime package versions (`torch`, `timm`, `torchvision`, `cv2`, `sklearn`) in Cell 1 for **Appendix B** (`APPENDIX_B_AI_USAGE.md`).
-   - Run **nested-CV post-hoc class-multiplier / prior-adjustment optimization** (and optional Optuna search per Lecture 03 `L3_cv`) directly on `E03` `oof_probs.npy` targeting Weighted F1 (rescuing `c0` `3.84%` vs `4.56%`, `c4`, `c6` `10.11%` vs `13.54%`, and balancing `c1` / `c7`).
-   - Generate **Grad-CAM & Augmented Grad-CAM** heatmaps (`L8_wsl.ipynb` / Lecture 09 slides 19–60) comparing `E02a` vs `E03` on color-shifted & `{0, 5, 6, 7}` error cases to prove Clever-Hans shortcut removal in the 3-page Overleaf report, and inspect `E03` latent-space t-SNE / high-confidence OOF disagreements.
+3. **`E04` — Explainability (Augmented Grad-CAM), Nested-CV Calibration Audit & Error Analysis — READY TO RUN ON COLAB L4 (~3–5 min, zero retraining)**:
+   - Built via [`06_E04_explainability_and_error_audit.ipynb`](https://colab.research.google.com/drive/17WLliE0Fqa7klGhkoMowyXT4WzuJR0_-) and [`src/explainability.py`](src/explainability.py):
+   - Archives exact `NVIDIA L4` GPU `torch+cuXXX` CUDA build via `log_runtime_versions()` for **Appendix B**.
+   - Runs **Nested 5-Fold CV calibration audit** (confirming `E03` `T ≈ 0.976` and why single-model multipliers hurt `Shifted OOF`), audits the `173` high-conf disagreements + `{6<->5, 0<->7, 6<->7}` pairs, generates **8-view $D_4$ Augmented Grad-CAM** (`E02a` vs `E03` on color-shifted test + out-of-fold hard errors), computes out-of-fold 768-D latent `t-SNE` + `5-NN`, and exports 5 Overleaf figures to `07_report_and_final_zip/figures_E04/`.
 4. **`E05–E08` — Diverse Model Families (Using `E03` Winning `domain_shift_v2` + `EMA` + `TTA-8` Recipe)** *(train on frozen `02_splits/folds.csv`, save `oof_probs.npy` & `test_probs.npy`, also ablate **MixUp** (`L7` slides 70–72) & **2-stage frozen-head TL → FT** (`L7_tl.ipynb`) where beneficial)*:
    - `ConvNeXtV2-Base` / `ConvNeXt-Base` (@256 or @384 px)
    - Course CNN diversity (Lectures 8–9): `EfficientNetV2-M` (MBConv + SE + compound scaling) / `SE-ResNeXt`

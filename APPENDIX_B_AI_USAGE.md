@@ -78,3 +78,6 @@
 - **`2026-11-25` — Colab Runtime Version Snapshot, Retroactive `learning_curves.png` & Native Google Docs Conversion**:
   - *Executed by*: `Gabriele Martorano` | *AI Assistant*: `Google Antigravity`
   - *Tools Used*: Ran temporary Colab probe to capture exact versions (`colab_runtime_versions.json`, Drive ID `1bhrEfxrrHX_2mh3qK8Aep4ghXbNaoRzT`) and render `learning_curves.png` for `E01`/`E02a`/`E03`; converted `APPENDIX_B_AI_USAGE`, `ORAL_STUDY_GUIDE`, and `PROJECT_CONTEXT` from `.md` to native Google Docs on Drive via `pandoc` (`GFM -> DOCX -> Google Doc`) for fast team reading while keeping `.md` on GitHub.
+- **`2026-11-26` — `E04` (`06_E04_explainability_and_error_audit.ipynb`, ready to run on L4 GPU)**:
+  - *Prepared by*: `Gabriele Martorano` | *AI Assistant*: `Google Antigravity` (`src/explainability.py` + diagnostic notebook implementation)
+  - *Models / Tools Used*: `convnext_small.fb_in22k_ft_in1k` (`timm`, saved `E02a` & `E03` checkpoints, zero retraining), `PyTorch` Grad-CAM hooks + 8-view $D_4$ Augmented Grad-CAM, `SciPy` (`minimize`), `scikit-learn` (`TSNE`, `NearestNeighbors`, `f1_score`, `log_loss`), `OpenCV`, `Google Colab` (`NVIDIA L4`).

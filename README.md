@@ -94,6 +94,7 @@ AN2DL_TheRegressors_26-27/
 │   ├── config.py                       # Paths, seeding, AMP/GPU helper, SSD unpack, GitHub sync, runtime version logger
 │   ├── dataset.py                      # GalaxyDataset + frozen folds.csv & test loader
 │   ├── augmentations.py                # d4_baseline & domain_shift_v1/v2 presets + ShiftedVal + 8-view D4 TTA
+│   ├── explainability.py               # GradCAM, D4 Augmented Grad-CAM, overlay helper & Nested-CV calibration audit
 │   ├── metrics.py                      # Weighted F1, full OOF report, confusion matrix, training curves, submission check
 │   └── build_frozen_folds.py           # Reproducible StratifiedGroupKFold (cos>=0.990) generator
 ├── splits/
@@ -103,7 +104,8 @@ AN2DL_TheRegressors_26-27/
 │   ├── 02_eda_deep_dive.ipynb
 │   ├── 03_E01_splits_and_baseline.ipynb
 │   ├── 04_E02_data_cleaning.ipynb
-│   └── 05_E03_domain_augmentations.ipynb
+│   ├── 05_E03_domain_augmentations.ipynb
+│   └── 06_E04_explainability_and_error_audit.ipynb
 └── results/
     ├── auto_runs_log.csv
     ├── eda/                                    # Lightweight JSON/CSV EDA summaries
