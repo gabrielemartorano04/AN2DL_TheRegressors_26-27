@@ -14,8 +14,8 @@
 > 5. **`results/auto_runs_log.csv`** *(Drive ID: `1rZHZybhNAF89aSgYKowPzaQCne_eHFjW`)* + lightweight **`results/<EXP_NAME>/{config.json, metrics.json}`** on GitHub.
 > 6. **Google Sheet `experiment_log`** *(Sheet ID: `1iuo420qgLkB0gFsDOYSCPjFGKosZVzJiOGjtTQg1jpU`, tab `experiment_log`)* — write unquoted JSON floats for Italian locale (`it_IT`).
 >
-> - **Last Updated**: `2026-11-26` (`E06` & `E06_ens3` completed — **NEW BEST Public LB = `0.8672` (#2 / 68 teams!)** via `ConvNeXtV2-Base @288 + domain_shift_v3`; `E07` proposal `CAFormer-S36 @384` pending user approval)
-> - **Current Status**: Ranked **`#2 / 68` teams (`0.8672` Public LB, only `-0.0051` behind `#1 The purrceptron` at `0.8723`)**. **`E06`** (`ConvNeXtV2-Base @288` + `domain_shift_v3` + L4 Fast Engine v2) ran Folds 1–4 in `17.4m/fold` (`3.3×` speedup), achieving **`0.8536` Clean OOF / `0.8672` Public LB (`+0.0136` test generalization lift)** and beating `E03` on normal-noise (`0.8533 > 0.8512`). **`E06_ens3`** reached **`0.8628` Nested Clean OOF / `0.8659` Public LB** (`0.8645` uncensored OOF), trailing `E06` standalone on LB because `70%` weight went to older `domain_shift_v2` models (`E03`/`E05`). **`E07` (`CAFormer-S36 @384` hybrid CNN+Attention + `domain_shift_v3`) is proposed for approval.** *(Note: verify 4th Kaggle team member slot!)*
+> - **Last Updated**: `2026-11-26` (`E07` `CAFormer-S36 @384` prepared & uploaded, Course-Aligned `E07 -> E13` Roadmap & Image Vector Decomposition audit logged)
+> - **Current Status**: Ranked **`#2 / 68` teams (`0.8672` Public LB, `-0.0051` behind `#1`)** via `E06` (`ConvNeXtV2-Base @288` + `domain_shift_v3`). Rule 0 Logbook (`26/11`, unchanged) + full AN2DL slide (`00`–`09`)/lab (`L1`–`L8`) alignment & image vector decomposition audit completed. **`09_E07_caformer_s36_384.ipynb`** (`caformer_s36.sail_in22k_ft_in1k_384 @384`, hybrid Depthwise Separable Conv Stages 1–2 + Self-Attention Stages 3–4 + `domain_shift_v3` + `Normal-noise Clean + Shifted` Nested-CV ensembles `E06+E07` & 4-model) is smoke-tested, uploaded to Colab/Drive (`19zy0NMQzCIoEBMd-97-COPi9G4GgF46w`), and **ready for execution**. Updated 4-phase master roadmap extends cleanly from `E07` through `E13` + Dec 8 delivery. *(Action item: verify 4th Kaggle team member slot!)*
 
 ---
 
@@ -115,7 +115,8 @@ AN2DL - TheRegressors/                          [ID: 17XQhOakoV8YDeira6fenDRN3BE
 │   ├── 05_E03_domain_augmentations.ipynb       [ID: 18Cw1ZmFJftNTxQG8tY4VSN2HJFahZeoP]
 │   ├── 06_E04_explainability_and_error_audit.ipynb [ID: 17WLliE0Fqa7klGhkoMowyXT4WzuJR0_-]
 │   ├── 07_E05_eva02_base_336.ipynb               [ID: 1XLPqMsTZKoJWDMbKRJWMR6Scxhd_YDER]
-│   └── 08_E06_convnextv2_base_288.ipynb          [ID: 11rQ-PKwyLYxawxYYrqHS101K6QXoIrqu]
+│   ├── 08_E06_convnextv2_base_288.ipynb          [ID: 11rQ-PKwyLYxawxYYrqHS101K6QXoIrqu]
+│   └── 09_E07_caformer_s36_384.ipynb             [ID: 19zy0NMQzCIoEBMd-97-COPi9G4GgF46w]
 ├── 04_eda_outputs/                             [ID: 1Y4TJkL2tmtCxlQncJam4n9xYexyvGDqj]
 │   ├── 01_class_distribution.png … 09_deep_dive_test_regimes.png
 │   ├── domain_shift_ks_table.csv, eda_summary.json, deep_dive_summary.json
@@ -193,6 +194,7 @@ AN2DL - TheRegressors/                          [ID: 17XQhOakoV8YDeira6fenDRN3BE
 - **Colab Notebook 06 (`06_E04_explainability_and_error_audit.ipynb`)**: `https://colab.research.google.com/drive/17WLliE0Fqa7klGhkoMowyXT4WzuJR0_-`
 - **Colab Notebook 07 (`07_E05_eva02_base_336.ipynb`)**: `https://colab.research.google.com/drive/1XLPqMsTZKoJWDMbKRJWMR6Scxhd_YDER`
 - **Colab Notebook 08 (`08_E06_convnextv2_base_288.ipynb`)**: `https://colab.research.google.com/drive/11rQ-PKwyLYxawxYYrqHS101K6QXoIrqu`
+- **Colab Notebook 09 (`09_E07_caformer_s36_384.ipynb`)**: `https://colab.research.google.com/drive/19zy0NMQzCIoEBMd-97-COPi9G4GgF46w`
 
 ```text
 AN2DL_TheRegressors_26-27/ (GitHub Private Repo)
@@ -220,7 +222,8 @@ AN2DL_TheRegressors_26-27/ (GitHub Private Repo)
 │   ├── 05_E03_domain_augmentations.ipynb
 │   ├── 06_E04_explainability_and_error_audit.ipynb
 │   ├── 07_E05_eva02_base_336.ipynb
-│   └── 08_E06_convnextv2_base_288.ipynb
+│   ├── 08_E06_convnextv2_base_288.ipynb
+│   └── 09_E07_caformer_s36_384.ipynb
 └── results/
     ├── auto_runs_log.csv
     ├── eda/                            # Lightweight JSON/CSV EDA summaries
@@ -330,6 +333,7 @@ Every new experiment (`E02`, `E03`, ...) MUST save:
 18. **2026-11-26 (`07_E05_eva02_base_336.ipynb` -> `E05` & `E05_ens` Completed — NEW BEST `0.8635` Public LB!)**: Executed on Colab Pro NVIDIA L4 (`~3h` total); standalone `EVA-02-Base @336` achieved `0.8432` Clean OOF (`0.8350` Shifted OOF, `+0.0043` TTA gain) and **`0.8533` Public LB**, while Nested-CV geometric log-prob ensemble **`E05_ens` (`0.69*E03 + 0.31*E05`)** improved **all 10/10 classes and all 5/5 folds** to **`0.8616 ± 0.0099` Clean OOF (`+0.0067`), `0.8599` Unique OOF, `0.8539` Shifted OOF, and `0.8635` Public LB (+0.0016 vs `E03`)**. Deep post-run audit diagnosed ViT over-regularization (`train_loss=0.73`), high-noise vs normal-noise asymmetry (`0.8464` normal vs `0.8296` high-noise), and two new test-vs-train shifts (`2.3×` smoother `laplacian_var`, `8×` `RBG/BRG` channel swaps) motivating `E06` (`ConvNeXtV2-Base @288 + domain_shift_v3`).
 19. **2026-11-26 (Duplicate Conflict Audit + `E06` `ConvNeXtV2-Base @288` + `domain_shift_v3` + L4 Fast Engine Prepared)**: Audited naive `8×8` `dHash` (`36` cross-label collisions, `34/36` merely distinct `cos<=0.980` `2↔3` galaxies) vs DINOv2 cosine (`cos >= 0.990`: `295/298` same-label pairs + **exact `3` true conflicting pairs / 6 rows** already marked `is_dup_conflict=1` and excluded since `E02a`). Upgraded [`src/augmentations.py`](src/augmentations.py) (`RandomChannelPermutation` + `domain_shift_v3`) and [`src/dataset.py`](src/dataset.py) (`preload_images_to_ram`), built, locally smoke-tested, and uploaded [`08_E06_convnextv2_base_288.ipynb`](https://colab.research.google.com/drive/11rQ-PKwyLYxawxYYrqHS101K6QXoIrqu) (`ConvNeXtV2-Base @288`, FCMAE+GRN, stage-wise LR, `/tmp/` staging + `850 MB` RAM cache + `bs=128` eval, live Nested-CV temp-cal `E03+E05+E06` blend) + registered `E06` (`ready`) in `experiment_log`.
 20. **2026-11-26 (`08_E06_convnextv2_base_288.ipynb` -> `E06` & `E06_ens3` Completed — NEW BEST `0.8672` Public LB, `#2 / 68` Teams!)**: After caching Fold 0 (`0.8505` Clean), upgraded `E06` to **L4 Fast Engine v2** (`channels_last` + `torch.compile`, Early Stopping, GPU bicubic resize, `4-view` test TTA), completing Folds 1–4 + Cells 5–6 in **`69.8m` (`17.4m/fold`, `3.3×` faster!)**. Standalone `E06` reached `0.8536` Clean OOF (`0.8533` normal-noise vs `E03` `0.8512`) and **`0.8672` Public LB (`#2 / 68` teams, only `-0.0051` behind `#1`)**, while Nested-CV calibrated `E06_ens3` reached **`0.8628` Nested OOF / `0.8659` Public LB**. Proposed `CAFormer-S36 @384` + `domain_shift_v3` for `E07`.
+21. **2026-11-26 (`E07` `CAFormer-S36 @384` Prepared, Course Slide/Lab Alignment & Master `E07 -> E13` Roadmap)**: Verified Logbook (`26/11`, unchanged) and audited AN2DL lecture slides (`00`–`09`) + labs (`L1`–`L8`) regarding "image vector decomposition": confirmed we already exploit `FEN(I)` latent embeddings (`DINOv2` outlier/dup clustering + `E04` t-SNE/`5-NN=0.8356`) and Depthwise Separable convolutions (`ConvNeXt`/`ConvNeXtV2` + `CAFormer` Stages 1–2), while raw pixel PCA whitening is explicitly discouraged in `09` slide 6. Built, locally AST+unit verified (`7.68s`), and uploaded [`09_E07_caformer_s36_384.ipynb`](https://colab.research.google.com/drive/19zy0NMQzCIoEBMd-97-COPi9G4GgF46w) (`caformer_s36.sail_in22k_ft_in1k_384`, Stages 1–2 Depthwise SepConv + Stages 3–4 Self-Attention, `domain_shift_v3`, L4 Fast Engine v2, and `Normal-noise Clean + Shifted` Nested-CV blending for `E06+E07` & `E03+E05+E06+E07`). Updated the master roadmap to extend cleanly through `E13` + Dec 8 delivery.
 
 ### Experiment Results Summary
 | Exp ID | Variant / Key Changes | Offline Clean W-F1 (mean ± std) | Global Clean OOF W-F1 | Clean Unique OOF | Public LB | Status |
@@ -343,6 +347,7 @@ Every new experiment (`E02`, `E03`, ...) MUST save:
 | **`E05_ens`** | Nested-CV geometric log-prob blend `0.69*E03 (ConvNeXt-S @256) + 0.31*E05 (EVA-02-B @336)` (`fold w=[0.30,0.30,0.30,0.35,0.30]`) | `0.8616 ± 0.0099` | `0.8616` | `0.8599` | `0.8635` | done |
 | **`E06`** | `convnextv2_base.fcmae_ft_in22k_in1k_384` @288 + `domain_shift_v3` + StageLR + `LS=0.05` + `EMA(0.988)` + L4 Fast Engine v2 | `0.8535 ± 0.0109` | `0.8536` | `0.8528` | **`0.8672`** | **done (NEW BEST LB, #2/68)** |
 | **`E06_ens3`** | Nested-CV temp-cal log-prob blend `0.32*E03 + 0.38*E05 + 0.30*E06` (`T=[0.9762, 0.8725, 0.9976]`) | **`0.8627 ± 0.0085`** | **`0.8628`** | `—` | `0.8659` | **done (NEW BEST CV)** |
+| **`E07`** | `caformer_s36.sail_in22k_ft_in1k_384` @384 + `domain_shift_v3` + StageLR + L4 Fast Engine v2 + NormNoise+Shifted Nested-CV blends (`E06+E07` & 4M) | `—` | `—` | `—` | `—` | **ready (Colab/Drive)** |
 
 #### `E06` & Leaderboard Standings Takeaways (`#2 / 68` Teams, `0.8672` LB)
 - **Live Kaggle Leaderboard Snapshot (`2026-11-26 19:20 CET`)**: `#1 The purrceptron 0.8723 [13]`, **`#2 TheRegressors 0.8672 [8]`**, `#3 Tired Neurons 0.8665 [17]`, `#4 FeetForward 0.8665 [6]`, `#5 BatchSize4 0.8654 [2]`, `#6 Epoch-i ma buoni 0.8640 [11]`. Gap to `#1` is only `0.0051`. *(Action item: Kaggle currently displays 3 avatars under `TheRegressors` — verify all 4 members are joined and have >=1 submission before Dec 8!)*
@@ -400,11 +405,30 @@ Every new experiment (`E02`, `E03`, ...) MUST save:
    - Completed on L4 via [`07_E05_eva02_base_336.ipynb`](https://colab.research.google.com/drive/1XLPqMsTZKoJWDMbKRJWMR6Scxhd_YDER): standalone `E05` reached `0.8432` Clean OOF / `0.8533` Public LB, and Nested-CV log-prob blend `0.69*E03 + 0.31*E05` achieved **new best `0.8616 ± 0.0099` Nested Clean OOF and `0.8635` Public LB**, lifting 10/10 classes.
 5. **`E06` — `ConvNeXtV2-Base @288` + `domain_shift_v3` + L4 Fast Engine v2 — DONE (`0.8536` OOF / **`0.8672` Public LB, #2 / 68 Teams**)**:
    - Completed on L4 via [`08_E06_convnextv2_base_288.ipynb`](https://colab.research.google.com/drive/11rQ-PKwyLYxawxYYrqHS101K6QXoIrqu) (`17.4 min/fold` Folds 1–4): standalone `E06` jumped to **`0.8672` Public LB** (`0.8533` normal-noise OOF, `Class 4 = 0.8421`), while Nested-CV calibrated `E06_ens3` reached `0.8628` Nested OOF / `0.8659` LB.
-6. **`E07` — Proposed High-Resolution Hybrid (`CAFormer-S36 @ 384×384` + `domain_shift_v3`) — PENDING USER APPROVAL**:
-   - Native **`384×384`** (`+78%` pixels over `E06`) **`caformer_s36.sail_in22k_ft_in1k_384`** (39.3M params, 26.1 GMACs -> CNN Stages 1–2 denoising + Self-Attention Stages 3–4 global bar/arm structure, ~`17–20 min/fold` on L4 Fast Engine v2) trained on `domain_shift_v3` + no MixUp, paired with pure `v3` `E06 + E07` and Normal-noise+Shifted-optimized multi-model blending to overtake `#1` (`0.8723`).
-7. **`E08–E09` — Semi-Supervised Soft Pseudo-Labeling (`14,736` Test Images) & Final Calibrated Multi-Architecture Ensemble**:
-   - **1-round Teacher->Student Soft Pseudo-Labeling** on the `14,736` test images using `domain_shift_v3`-aligned consensus (`E06 + E07` + `E03/E05`; 3-model strict consensus `p >= 0.90` already covers `9,445` images at `96.41%` OOF accuracy), strictly injected into training folds only, followed by Nested-CV logit calibration & class multipliers.
-8. **Final Delivery Checklist (by Dec 8, 23:59 CET)**:
-   - Verify **every team member** has made ≥ 1 Kaggle submission.
-   - Manually select **2 final submissions** (best CV ensemble + safest CV/LB-balanced ensemble).
-   - Rerun final clean notebooks end-to-end with all outputs visible, zip them into `07_report_and_final_zip/`, write 3-page Overleaf PDF (+ References + Appendix A & B), and email to `airlab.official.polimi@gmail.com`.
+### Phase 1 — High-Resolution (`384×384`) Orthogonal Backbones on `domain_shift_v3` (`Nov 27 – Nov 30`)
+6. **`E07` — `CAFormer-S36 @ 384×384` (`caformer_s36.sail_in22k_ft_in1k_384`) + `domain_shift_v3` — `ready`**:
+   - Built, AST+unit verified, and uploaded [`09_E07_caformer_s36_384.ipynb`](https://colab.research.google.com/drive/19zy0NMQzCIoEBMd-97-COPi9G4GgF46w) (`~17–20 min/fold` on L4 Fast Engine v2; shardable via `folds_to_run`). Hybrid Depthwise Separable Convolutions (Stages 1–2, aligned with Lecture 8 `L8_blocks.ipynb`) + Global Multi-Head Self-Attention (Stages 3–4), evaluated standalone, in pure `domain_shift_v3` `E06+E07`, and in 4-model `E03+E05+E06+E07` weighted strictly via Nested-CV on **`Normal-noise Clean (n=3,261, 99.87% of test) + Shifted OOF`**.
+7. **`E08` — `SwinV2-Base @ 384×384` (`swinv2_base_window12to24_192to384.ms_in22k_ft_in1k`) + `domain_shift_v3` — `planned`**:
+   - Hierarchical shifted-window cosine-attention Vision Transformer native at `384×384` (~`22–28 min/fold`, shardable across 2 teammates via `folds_to_run`), forming a true 3-family `domain_shift_v3` triad (`ConvNeXtV2 + CAFormer + SwinV2`).
+8. **`E09` — 4th Family & Targeted Micro-Ablations (`Nov 29 – Nov 30`) — `planned`**:
+   - Based on `E06+E07+E08` residual errors, run high-leverage candidates (and keep whichever improves Nested-CV):
+     - **`E09a`**: **`EVA-02-Base @ 336/448` retrained cleanly on `domain_shift_v3`** without `MixUp` over-regularization (fixing `E05`'s under-fitting while preserving ViT MIM+CLIP global diversity);
+     - **`E09b`**: **`ConvNeXtV2-Base @ 384`** (full native resolution) and/or **`EfficientNetV2-M @ 384`** (`MBConv + SE`, directly mirroring AN2DL Lecture 8); optional head/loss refinement (Multi-Sample Dropout / targeted LS) only if validated in CV.
+
+### Phase 2 — Semi-Supervised Teacher→Student Soft Pseudo-Labeling (`Dec 1 – Dec 3`)
+9. **`E10` — Teacher Ensemble Audit & Soft Pseudo-Label Pool (`14,736` Test Images) — `planned`**:
+   - Calibrate the best `domain_shift_v3` supervised ensemble (`E06 + E07 + E08 (+ E09)`), verify OOF purity vs confidence/consensus (`>= 97.5–98%` clean accuracy), and compare Soft vs Hard teacher targets with balanced rare-class (`Class 4`) checks. Strictly zero leakage & zero hand-labeling.
+10. **`E11` — Student Training Round 1 on 2 Orthogonal Families (`E11a` + `E11b`) — `planned`**:
+    - Retrain top 2 diverse Student architectures (e.g., `ConvNeXtV2-Base @384` + `CAFormer-S36 @384` / `SwinV2-Base @384`) on `Clean Train Fold + Test Pseudo-Labels` using the exact frozen `folds.csv` (**pseudo-labels strictly in training folds only, never in validation!**). Expected `LB` push toward `0.878–0.885+`.
+
+### Phase 3 — Final Inference Upgrade, Meta-Ensemble, Post-Processing & Explainability (`Dec 4 – Dec 5`)
+11. **`E12` — Full `TTA-8` + Meta-Ensemble, Post-Processing & Latent Vector Audit — `planned`**:
+    - Re-run full `8-view D4 TTA` on top blend contributors; compare linear probability blend vs temp-calibrated log-prob blend vs regularized Stacking (`LogisticRegression`/`Ridge` on calibrated logits + optional multi-model concatenated `FEN(I)` embedding probe per Lecture 6–7) strictly in Nested 5-Fold CV (`Normal-noise Clean + Shifted`).
+    - Rigorous **Saerens / EM Prior Shift** & heavily regularized class-multiplier audit (accepted ONLY if improving BOTH Clean & Shifted Nested-CV AND Public LB) + blank-frame sanity check (`test_13385`, `test_13646`).
+12. **`E13` — Final Explainability (`D4` Augmented Grad-CAM) & Overleaf Figure Export — `planned`**:
+    - Compare `E02a -> E03 -> Final` via 8-view `D4` Augmented Grad-CAM on hardest morphological/domain-shifted cases (`5<->6`, `0<->7`) and generate publication figures (`07_report_and_final_zip/`).
+
+### Phase 4 — Competition Closure, Rules Verification & Final Delivery (`Dec 6 – Dec 8, 23:59 CET`)
+- **Team & Individual Rule Check**: Verify **all 4 members** (`Gabriele`, `Ludovico`, `Luca`, `Daria`) appear in Kaggle team `TheRegressors` (only 3 avatars appeared on `26/11`!) and each makes **>= 1 Kaggle submission**.
+- **Anti-Shakeup 2 Final Submissions**: Select (1) **Best Pseudo-Labeled Meta-Ensemble** (max CV + LB) and (2) **Safest Pure Supervised Multi-Family `v3` Ensemble** (zero pseudo-labeling / zero aggressive post-proc) to insure Private LB (`60%`).
+- **Reproducible `.zip` + 3-Page Overleaf PDF + Email**: Clean fully executed English notebooks (all outputs visible; **EXCLUDE `ORAL_STUDY_GUIDE.md`**), strict 3-page main body + References + Appendix A (1 line/member) + Appendix B (`APPENDIX_B_AI_USAGE.md`) + Appendix C, email to `airlab.official.polimi@gmail.com` (`AN2DL2627 - Challenge`) + oral defense prep via `ORAL_STUDY_GUIDE.md`.

@@ -12,7 +12,7 @@
   - **Usage Scope**:
     - Designing and scaffolding forensic EDA notebooks (`01_eda_forensic.ipynb`, `02_eda_deep_dive.ipynb`) and summarizing statistical domain shifts and near-duplicate diagnostics.
     - Writing reproducible frozen CV split logic (`src/build_frozen_folds.py`, `StratifiedGroupKFold` at cosine similarity `>= 0.990`).
-    - Authoring modular PyTorch package code (`src/config.py`, `src/dataset.py`, `src/augmentations.py`, `src/explainability.py`, `src/metrics.py`) and experiment notebooks (`03_E01`–`08_E06`).
+    - Authoring modular PyTorch package code (`src/config.py`, `src/dataset.py`, `src/augmentations.py`, `src/explainability.py`, `src/metrics.py`) and experiment notebooks (`03_E01`–`09_E07`).
     - Maintaining project documentation (`README.md`, `PROJECT_CONTEXT.md`, `APPENDIX_B_AI_USAGE.md`, `ORAL_STUDY_GUIDE.md`) and synchronizing artifacts across Google Drive, Google Sheets (`experiment_log`), and private GitHub (`AN2DL_TheRegressors_26-27`).
   - **Human Ownership & Verification** *(aligned with AN2DL Lecture 00 & Prof. Lomurno's Logbook `25/11` policy)*:
     - All GPU training executions, Kaggle submissions, hyperparameter approvals, experimental decisions (`E01`–`E05`), code understanding/oral defense readiness, and final PDF report authorship are performed and verified directly by **Team `TheRegressors`** (`Gabriele Martorano`, `Ludovico Odoardi`, `Luca Lorusso`, `Daria Mangia`).
@@ -31,6 +31,8 @@
   - **Usage**: Executed in **`E05`** (`07_E05_eva02_base_336.ipynb`) on NVIDIA L4 GPU using exact CLIP normalization, `Layer-Wise LR Decay (0.75)`, `MixUp (alpha=0.20, p=0.35)`, `domain_shift_v2`, `EMA(0.990)`, and `8-view D4 TTA`. Achieved **`0.8432` Clean OOF / `0.8533` Public LB** standalone, and its Nested-CV geometric log-prob ensemble **`E05_ens` (`0.69*E03 + 0.31*E05`)** achieved **`0.8616` Nested Clean OOF / `0.8635` Public LB** (new team best).
 - **`convnextv2_base.fcmae_ft_in22k_in1k_384`** *(ConvNeXtV2-Base with FCMAE self-supervised pretraining and Global Response Normalization, pretrained on ImageNet-22k and fine-tuned on ImageNet-1k via `timm`, trained at `288 x 288`)*:
   - **Usage**: Executed in **`E06`** (`08_E06_convnextv2_base_288.ipynb`) on NVIDIA L4 (`channels_last` + `torch.compile`, L4 Fast Engine v2) using `domain_shift_v3`, stage-wise LR decay, `LS=0.05`, `EMA(0.988)`, and `D4` TTA. Achieved **`0.8536` Clean OOF / `0.8672` Public LB (#2 / 68 teams)** standalone, and **`E06_ens3` (`E03 + E05 + E06`)** reached **`0.8628` Nested Clean OOF / `0.8659` Public LB**.
+- **`caformer_s36.sail_in22k_ft_in1k_384`** *(CAFormer-S36 hybrid MetaFormer combining Depthwise Separable Convolutions in Stages 1–2 and Multi-Head Self-Attention in Stages 3–4, pretrained on ImageNet-22k and fine-tuned on ImageNet-1k at native `384 x 384` via `timm`)*:
+  - **Usage**: Configured in **`E07`** (`09_E07_caformer_s36_384.ipynb`, `ready`) using `domain_shift_v3`, stage-wise LR decay (`0.40x..2.00x`), `LS=0.05`, `EMA(0.988)`, L4 Fast Engine v2, and Nested-CV `Normal-noise Clean + Shifted` ensembling (`E06+E07` pure-`v3` and 4-model blend).
 
 ---
 
@@ -91,3 +93,6 @@
 - **`2026-11-26` — `E06` & `E06_ens3` (`08_E06_convnextv2_base_288.ipynb`, `done` — Public LB = **`0.8672`** / `0.8659`, `#2 / 68` teams)**:
   - *Executed by*: `Gabriele Martorano` / `Team TheRegressors` | *AI Assistant*: `Google Antigravity` (`RandomChannelPermutation` & `domain_shift_v3` in `src/augmentations.py`, `preload_images_to_ram` in `src/dataset.py`, L4 Fast Engine v2 `channels_last` + `torch.compile`, post-run audit & `E07` plan)
   - *Models / Tools Used*: `convnextv2_base.fcmae_ft_in22k_in1k_384` (`timm 1.0.31`, `@288`), `PyTorch 2.14.1+cu130` (`CUDA 13.0`, `bfloat16`, `torch.compile`), `SciPy 1.16.3` (`minimize_scalar`), `torchvision 0.29.1+cu130`, `OpenCV 4.14.0`, `Google Colab Pro` (`NVIDIA L4`).
+- **`2026-11-26` — `E07` (`09_E07_caformer_s36_384.ipynb`, `ready`)**:
+  - *Authored by*: `Team TheRegressors` | *AI Assistant*: `Google Antigravity` (course-aligned notebook authoring, StageLR/LayerScale optimization, `Normal-noise + Shifted` Nested-CV blending, local AST & unit verification)
+  - *Models / Tools Used*: `caformer_s36.sail_in22k_ft_in1k_384` (`timm 1.0.31`, native `@384`), `PyTorch` (`bfloat16`, `channels_last` auto-probe + `torch.compile`), `SciPy` (`minimize_scalar`), `domain_shift_v3`, target `Google Colab Pro` (`NVIDIA L4`).
