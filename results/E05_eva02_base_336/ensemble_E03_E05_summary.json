@@ -1,0 +1,32 @@
+{
+  "best_mode": "logprob",
+  "ensemble_summary": {
+    "prob": {
+      "fold_w_e05": [
+        0.45,
+        0.35,
+        0.45,
+        0.45,
+        0.45
+      ],
+      "mean_w_e05": 0.43,
+      "nested_clean_oof_wf1": 0.85991,
+      "nested_shifted_oof_wf1": 0.85288,
+      "composite": 0.85639
+    },
+    "logprob": {
+      "fold_w_e05": [
+        0.3,
+        0.3,
+        0.3,
+        0.35,
+        0.3
+      ],
+      "mean_w_e05": 0.31,
+      "nested_clean_oof_wf1": 0.86162,
+      "nested_shifted_oof_wf1": 0.85385,
+      "composite": 0.85774
+    }
+  },
+  "submission_file": "E05_blend_E03_convnext_eva02_cv0.8616.csv"
+}

@@ -28,7 +28,7 @@
 - **`convnext_small.fb_in22k_ft_in1k`** *(ConvNeXt-Small, pretrained on ImageNet-22k and fine-tuned on ImageNet-1k via `timm`)*:
   - **Usage**: Primary 10-class supervised galaxy morphology classifier fine-tuned at `256 x 256` across 5 frozen folds in **`E01`** (`0.8377` OOF / `0.8289` LB), **`E02a`** (`0.8441` OOF / `0.8301` LB), **`E02b`** (`0.8395` OOF / `0.8274` LB), and **`E03`** (**`0.8549` Clean OOF / `0.8491` Shifted OOF / `0.8619` Public LB**); audited via 8-view $D_4$ Augmented Grad-CAM & OOF 768-D embeddings in **`E04`**.
 - **`eva02_base_patch14_448.mim_in22k_ft_in22k_in1k`** *(EVA-02-Base Vision Transformer with 2D RoPE + SwiGLU, MIM+CLIP pretrained on ImageNet-22k and fine-tuned on ImageNet-1k via `timm`, resized to `336 x 336`)*:
-  - **Usage**: Diverse ViT backbone prepared in **`E05`** (`07_E05_eva02_base_336.ipynb`) using exact CLIP normalization, `Layer-Wise LR Decay (0.75)`, `MixUp (alpha=0.20, p=0.35)`, `domain_shift_v2`, `EMA(0.990)`, and `8-view D4 TTA`, designed both as a higher-resolution standalone model and for cross-architecture CNN+ViT ensembling with `E03`.
+  - **Usage**: Executed in **`E05`** (`07_E05_eva02_base_336.ipynb`) on NVIDIA L4 GPU using exact CLIP normalization, `Layer-Wise LR Decay (0.75)`, `MixUp (alpha=0.20, p=0.35)`, `domain_shift_v2`, `EMA(0.990)`, and `8-view D4 TTA`. Achieved **`0.8432` Clean OOF / `0.8533` Public LB** standalone, and its Nested-CV geometric log-prob ensemble **`E05_ens` (`0.69*E03 + 0.31*E05`)** achieved **`0.8616` Nested Clean OOF / `0.8635` Public LB** (new team best).
 
 ---
 
@@ -83,6 +83,6 @@
 - **`2026-11-26` — `E04` (`06_E04_explainability_and_error_audit.ipynb`, Executed on NVIDIA L4 — `done`)**:
   - *Executed by*: `Gabriele Martorano` | *AI Assistant*: `Google Antigravity` (`src/explainability.py`, calibration audit, visual Grad-CAM/t-SNE inspection & archive)
   - *Models / Tools Used*: `convnext_small.fb_in22k_ft_in1k` (`timm 1.0.31`, zero retraining), `PyTorch 2.14.1+cu130` (`CUDA 13.0`, `NVIDIA L4`) Grad-CAM + 8-view $D_4$ Augmented Grad-CAM, `SciPy 1.16.3`, `scikit-learn 1.6.1`, `OpenCV 4.14.0`, `Google Colab Pro`.
-- **`2026-11-26` — `E05` (`07_E05_eva02_base_336.ipynb`, `ready` for Colab GPU)**:
-  - *Prepared by*: `Gabriele Martorano` (recommended submitter: `Luca Lorusso` or `Daria Mangia`) | *AI Assistant*: `Google Antigravity` (`mixup_batch`, dynamic mean/std support in `src/augmentations.py`, `E05` ViT+Ensemble notebook)
-  - *Models / Tools Used*: `eva02_base_patch14_448.mim_in22k_ft_in22k_in1k` (`timm 1.0.31`, `@336`), `PyTorch 2.14.1+cu130` (`bfloat16`), `torchvision 0.29.1+cu130`, `OpenCV 4.14.0`, `Google Colab Pro`.
+- **`2026-11-26` — `E05` & `E05_ens` (`07_E05_eva02_base_336.ipynb`, `done` — Public LB = `0.8533` / `0.8635` NEW BEST)**:
+  - *Executed by*: `Gabriele Martorano` / `Luca Lorusso` / `Daria Mangia` | *AI Assistant*: `Google Antigravity` (`mixup_batch`, dynamic CLIP mean/std support in `src/augmentations.py`, `E05` ViT+Ensemble notebook & post-run forensic audit)
+  - *Models / Tools Used*: `eva02_base_patch14_448.mim_in22k_ft_in22k_in1k` (`timm 1.0.31`, `@336`), `PyTorch 2.14.1+cu130` (`CUDA 13.0`, `bfloat16`), `torchvision 0.29.1+cu130`, `OpenCV 4.14.0`, `scikit-learn 1.6.1`, `Google Colab Pro` (`NVIDIA L4`), Nested-CV `E03+E05` geometric log-prob ensemble.

@@ -1,0 +1,90 @@
+{
+  "exp_id": "E05",
+  "exp_name": "E05_eva02_base_336",
+  "timestamp_utc": "2026-11-26T14:13:53.149152+00:00",
+  "oof_wf1_clean": 0.84319,
+  "fold_wf1_clean_mean": 0.84339,
+  "fold_wf1_clean_std": 0.01266,
+  "oof_wf1_unique": 0.84185,
+  "oof_wf1_all": 0.78818,
+  "fold_wf1_all_mean": 0.78853,
+  "fold_wf1_all_std": 0.01222,
+  "aliens_acc": 0.09337,
+  "per_class_f1_clean": {
+    "0": 0.4784,
+    "1": 0.897,
+    "2": 0.9348,
+    "3": 0.9265,
+    "4": 0.8148,
+    "5": 0.796,
+    "6": 0.7572,
+    "7": 0.7364,
+    "8": 0.9212,
+    "9": 0.9515
+  },
+  "per_class_f1_all": {
+    "0": 0.4248,
+    "1": 0.6624,
+    "2": 0.909,
+    "3": 0.8985,
+    "4": 0.6471,
+    "5": 0.7704,
+    "6": 0.7405,
+    "7": 0.7073,
+    "8": 0.8315,
+    "9": 0.8754
+  },
+  "fold_metrics": [
+    {
+      "fold": 0,
+      "best_val_wf1_clean": 0.8339774892493563,
+      "best_val_wf1_all": 0.7777715798340384,
+      "best_epoch": 12
+    },
+    {
+      "fold": 1,
+      "best_val_wf1_clean": 0.8552131002391817,
+      "best_val_wf1_all": 0.8023847891681423,
+      "best_epoch": 15
+    },
+    {
+      "fold": 2,
+      "best_val_wf1_clean": 0.8445755448927462,
+      "best_val_wf1_all": 0.7865622405591084,
+      "best_epoch": 18
+    },
+    {
+      "fold": 3,
+      "best_val_wf1_clean": 0.8247753179517127,
+      "best_val_wf1_all": 0.7732298457121471,
+      "best_epoch": 14
+    },
+    {
+      "fold": 4,
+      "best_val_wf1_clean": 0.8583971877421704,
+      "best_val_wf1_all": 0.8026868711177012,
+      "best_epoch": 16
+    }
+  ],
+  "selected_inference_mode": "tta",
+  "oof_wf1_clean_notta": 0.83886,
+  "oof_wf1_clean_tta": 0.84319,
+  "shifted_clean_oof_wf1_notta": 0.82961,
+  "shifted_clean_oof_wf1_tta": 0.83503,
+  "runtime_versions": {
+    "python": "3.13.16",
+    "torch": "2.14.1+cu130",
+    "cuda": "13.0",
+    "gpu": "NVIDIA L4",
+    "torchvision": "0.29.1+cu130",
+    "timm": "1.0.31",
+    "cv2": "4.14.0",
+    "sklearn": "1.6.1",
+    "numpy": "2.4.6",
+    "pandas": "2.2.3",
+    "PIL": "11.3.0",
+    "scipy": "1.16.3",
+    "matplotlib": "3.10.0",
+    "seaborn": "0.13.2"
+  }
+}

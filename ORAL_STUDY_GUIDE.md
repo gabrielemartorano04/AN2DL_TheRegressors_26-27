@@ -20,6 +20,8 @@ Se all'orale vi chiedono *"Raccontatemi la vostra strategia"*, la risposta segue
    - **`E01` (Baseline raw)**: `ConvNeXt-Small @256` + sole simmetrie $D_4$ su tutti i `4.328` train → `0.8377` Clean OOF / **`0.8289` Public LB**.
    - **`E02a` vs `E02b` (Data Cleaning)**: tolto alieni + `1` blank + `6` duplicati in conflitto = `3.989` righe. Pesi uniformi (`E02a`) battono la riponderazione `1/dup_group_size` (`E02b`) su entrambi i fronti → **`0.8441` Clean OOF / `0.8301` LB** (vs `0.8395` / `0.8274`).
    - **`E03` (Domain-Shift Robustness + Recipe + 8-view TTA)**: aggiunte augmentations mirate sui shift trovati in EDA (`domain_shift_v2`), `EMA`, `label_smoothing=0.05`, `25` epoche e `8-view D4 TTA` → **`0.8549` Clean OOF / `0.8491` Shifted OOF / `0.8619` Public LB** (**`+0.0318`** su LB!).
+   - **`E04` (Explainability & Audit)**: **8-view $D_4$ Augmented Grad-CAM** ha dimostrato visivamente la rimozione dell'effetto "Clever Hans" tra `E02a` e `E03`, e `Nested-CV` ha scartato i moltiplicatori sul modello singolo (`Shifted OOF` scendeva).
+   - **`E05` & Ensemble `E03+E05` (Cross-Architecture ViT + CNN)**: **`EVA-02-Base @336`** (`0.8432` Clean OOF / `0.8533` LB) combinato in log-prob con `E03` (`0.69*E03 + 0.31*E05`) migliora **tutte e 10 le classi** e raggiunge **`0.8616` Nested Clean OOF / `0.8635` Public LB**!
 
 ---
 
@@ -100,6 +102,10 @@ Se all'orale vi chiedono *"Raccontatemi la vostra strategia"*, la risposta segue
     - *Risposta*: Nei ViT grandi i primi strati (`patch_embed` e primi blocchi Transformer) codificano geometrie universali che non vanno distrutte con LR alti: con `LLRD=0.75` ogni blocco più profondo riceve `0.75×` meno LR di quello successivo (`patch_embed` parte a ~`2.5e-6`, l'ultimo blocco `8e-5`, e la nuova classification head `3× = 2.4e-4`), estendendo con finezza il **Fine-Tuning graduale** visto in `L7_tl.ipynb`. Inoltre `EVA-02` usa statistiche **CLIP** (`(0.4815, 0.4578, 0.4082)`), **diverse da ImageNet**: usare le statistiche sbagliate degraderebbe il segnale d'ingresso (Lez. 9 slide 7).
 18. **Come funziona **`MixUp`** (`E05`, `mixup_batch()`) e come si combina con `label_smoothing=0.05`?** *(Lez. 7, slide 70–72)*
     - *Risposta*: Come spiegato nelle slide sulla scarsità dati, **`MixUp`** crea combinazioni convesse di coppie immagine-etichetta: $\tilde{x} = \lambda x_i + (1-\lambda) x_j$ e $\tilde{y} = \lambda y_i + (1-\lambda) y_j$ con $\lambda \sim \text{Beta}(\alpha,\alpha)$ ($\alpha=0.20, p=0.35$). Applicandolo sopra target già smussati (`label_smoothing=0.05`), otteniamo una loss cross-entropy su **soft target**, che forza transizioni lineari più dolci tra classi ambigue (`0/5/6/7`) riducendo l'overfitting dei ViT sui `3.989` campioni.
+19. **Perché l'ensemble `E03 + E05` (`0.8616` Nested OOF / `0.8635` LB) batte entrambi i modelli su tutte e 10 le classi, pur avendo `E05` un punteggio singolo più basso (`0.8432` / `0.8533`)?**
+    - *Risposta*: In un ensemble non conta solo la forza assoluta del secondo modello, ma la **decorrelazione degli errori** tra architetture diverse (CNN locale `ConvNeXt @256` vs ViT globale `EVA-02 @336`). Su OOF concordano al `90.94%`, ma sui `362` disaccordi `E05` corregge **`133` errori di `E03`** (Oracle a 2 modelli = **`89.24%`**) abbassando la NLL da `0.4187` a `0.4085` tramite media geometrica (`logprob` blend `0.69*E03 + 0.31*E05`), che premia l'accordo di entrambi e penalizza le singole sviste confidenti.
+20. **Cosa ci ha insegnato la diagnosi post-`E05` sulla sensibilità al rumore dei ViT e sui nuovi shift verso `E06`?**
+    - *Risposta*: Tre fatti quantitativi: (1) `MixUp(0.20) + LS=0.05 + domain_shift_v2 + LLRD(0.75)` in soli 20 epoche (`~990` step) ha sovra-regolarizzato `E05` (`train_loss=0.73` vs `0.56` di `E03`, entropia alta `0.6006`, `T_opt=0.87`); (2) sui `3.261` campioni clean a **rumore normale (`99.87%` del test)** `E05` arriva a `0.8464` (e il blend a **`0.8616`, `+0.0103`!**), mentre perde `-0.0415` solo sulle `734` immagini train con speckle estremo perché la patchification `14×14` di un ViT puro non ha i primi filtri convoluzionali di denoising; (3) il test è globalmente **`2.3×` più liscio (`laplacian_var` mediano `712` vs `1.663`)** e ha permutazioni di canali **`RBG/BRG` `8×` più frequenti**, guidando `domain_shift_v3` per `E06`.
 
 ---
 
@@ -107,6 +113,6 @@ Se all'orale vi chiedono *"Raccontatemi la vostra strategia"*, la risposta segue
 
 Prima dell'esame, ognuno dei 4 componenti (`Gabriele`, `Ludovico`, `Luca`, `Daria`) deve saper rispondere senza appunti a:
 - Perché `folds.csv` raggruppa per `dup_group_id` e perché la W-F1 è pesata per classe (`E02a > E02b`).
-- Le 3 scoperte forensi di EDA (332 alieni, noise `{2,3,5,6}`, 25.6% color-shift + 7.4% blur), la dimostrazione **Augmented Grad-CAM** di `E04` (`E02a` vs `E03`), e perché `Nested-CV` ci ha fatto scartare i moltiplicatori sul modello singolo.
-- Come funzionano `domain_shift_v2` / `BORDER_REFLECT_101`, `8-view D4 TTA`, `ModelEMA`, `label_smoothing`, e in `E05` `EVA-02 @336` + `LLRD` + `MixUp` + ensemble `CNN+ViT`.
-- I numeri chiave dei propri esperimenti e del risultato migliore corrente (**`E03 = 0.8549 Clean OOF / 0.8619 Public LB`** + **`E05` in corso**).
+- Le 3 scoperte forensi di EDA (332 alieni, noise `{2,3,5,6}`, 25.6% color-shift + 7.4% blur + `2.3×` smoothness globale), la dimostrazione **Augmented Grad-CAM** di `E04` (`E02a` vs `E03`), e perché `Nested-CV` ci ha fatto scartare i moltiplicatori sul modello singolo.
+- Come funzionano `domain_shift_v2` / `BORDER_REFLECT_101`, `8-view D4 TTA`, `ModelEMA`, `label_smoothing`, e `EVA-02 @336` (`LLRD` + `MixUp`) + ensemble `logprob` `E03+E05`.
+- I numeri chiave dei propri esperimenti e del risultato migliore corrente (**`E03+E05 = 0.8616 Nested Clean OOF / 0.8635 Public LB`**).
