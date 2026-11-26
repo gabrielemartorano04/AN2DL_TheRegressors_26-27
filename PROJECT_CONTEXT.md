@@ -1,7 +1,12 @@
 # AN2DL [2026-2027]: Image Classification — Complete Project Context & LLM Handoff
 
 > ### Mandatory Living Files Sync Checklist (For Team & Any AI/LLM)
-> This file is the single source of truth for **Team `TheRegressors`** and any AI assistant picking up the project. **After EVERY experiment, code modification, or structural change, update ALL 6 items below (locally as `.md`/`.csv` in GitHub, synced as native Google Docs on Drive via `pandoc <FILE>.md -f gfm -t docx -o /tmp/<NAME>.docx && gdrive mutate update <DOC_ID> /tmp/<NAME>.docx`, and pushed to GitHub `origin/main`):**
+> This file is the single source of truth for **Team `TheRegressors`** and any AI assistant picking up the project.
+>
+> **0. Check Prof. Lomurno's Course Logbook BEFORE planning or starting EVERY new experiment:**
+> - **Logbook Doc**: `https://docs.google.com/document/d/1cT5GYReh-sJcn__1TwDsN3SzjSfok1MXo9M94wS7K70/edit` *(Drive ID: `1cT5GYReh-sJcn__1TwDsN3SzjSfok1MXo9M94wS7K70`)* — always export markdown **and** decode/inspect any embedded images (banners/memes/notices) for new host hints or rule updates.
+>
+> **After EVERY experiment, code modification, or structural change, update ALL 6 items below (locally as `.md`/`.csv` in GitHub, synced as native Google Docs on Drive via `pandoc <FILE>.md -f gfm -t docx -o /tmp/<NAME>.docx && gdrive mutate update <DOC_ID> /tmp/<NAME>.docx`, and pushed to GitHub `origin/main`):**
 > 1. **`PROJECT_CONTEXT.md` -> Drive Google Doc `PROJECT_CONTEXT`** *(Doc ID: `1UbFRAoqPDelhVKHfopBo7Zvkz8TQQNHyz-j6GFUcc7k`)* — update status, Drive/GitHub trees, chronological log, results table, takeaways, and roadmap.
 > 2. **`APPENDIX_B_AI_USAGE.md` -> Drive Google Doc `APPENDIX_B_AI_USAGE`** *(Doc ID: `1rEpUAAe_UuVCFa7PeeBsw-gwpwoIcsTx1FmGJXYOZyc`)* — record any new pretrained model, AI assistant usage, and exact library versions (`log_runtime_versions()`).
 > 3. **`ORAL_STUDY_GUIDE.md` -> Drive Google Doc `ORAL_STUDY_GUIDE`** *(Doc ID: `1z2wmLyGi3EIRm1K9exGMsPjtaetvcEeN1bYjql6D1sk`)* — add concise Italian explanations & oral-exam Q&A for every new module/technique (**exclude from final delivery `.zip`**).
@@ -9,8 +14,8 @@
 > 5. **`results/auto_runs_log.csv`** *(Drive ID: `1rZHZybhNAF89aSgYKowPzaQCne_eHFjW`)* + lightweight **`results/<EXP_NAME>/{config.json, metrics.json}`** on GitHub.
 > 6. **Google Sheet `experiment_log`** *(Sheet ID: `1iuo420qgLkB0gFsDOYSCPjFGKosZVzJiOGjtTQg1jpU`, tab `experiment_log`)* — write unquoted JSON floats for Italian locale (`it_IT`).
 >
-> - **Last Updated**: `2026-11-26` (`E04` explainability/calibration/GPU audit completed + `E05` `EVA-02-Base @336` + `E03+E05` ensemble prepared; best Public LB = `0.8619` via `E03`)
-> - **Current Status**: Forensic EDA (`01`+`02`) & frozen CV split (`02_splits/folds.csv`) locked; `E03` (`domain_shift_v2` + `EMA` + `LS=0.05` + `8-view D4 TTA`) holds **`0.8549` Clean OOF / `0.8491` Shifted OOF / `0.8619` Public LB**; **`E04`** proved Clever-Hans removal via Augmented Grad-CAM (`E02a` vs `E03`), captured exact L4 CUDA versions (`torch 2.14.1+cu130`), and pinpointed `6<->5` / `0<->7` / `6<->7` morphological ceilings. **`E05` (`notebooks/07_E05_eva02_base_336.ipynb` — `EVA-02-Base @336` + `LLRD` + `MixUp` + live `E03+E05` ensemble) is ready to run on Colab Pro GPU**.
+> - **Last Updated**: `2026-11-26` (`Logbook 26/11` checked + `NVIDIA L4` hardware budget & speed rules codified; `E05` currently running on Colab Pro L4 — Fold 2 active, Folds 0–1 cached; best Public LB = `0.8619` via `E03`)
+> - **Current Status**: Forensic EDA (`01`+`02`) & frozen CV split (`02_splits/folds.csv`) locked; `E03` (`domain_shift_v2` + `EMA` + `LS=0.05` + `8-view D4 TTA`) holds **`0.8549` Clean OOF / `0.8491` Shifted OOF / `0.8619` Public LB**; **`E04`** proved Clever-Hans removal via Augmented Grad-CAM (`E02a` vs `E03`), captured exact L4 CUDA versions (`torch 2.14.1+cu130`), and pinpointed `6<->5` / `0<->7` / `6<->7` morphological ceilings. **`E05` (`07_E05_eva02_base_336.ipynb`) is actively running on Colab Pro NVIDIA L4** (Folds 0–1 safely cached on Drive: Fold 0 Clean `+TTA-8` `0.8436`, Fold 1 Clean `+TTA-8` `0.8552` / Shifted `0.8520`; Fold 2 `fold2_best.pt` saved). Standing rules added for mandatory Logbook checks and L4 speed engineering (`E06+`).
 
 ---
 
@@ -48,7 +53,10 @@
     - **Appendix C — `Additional Material` (optional)**: curves, confusion matrices, per-class F1, hyperparameter tables.
   - **Code Archive (`.zip`)**: One or more **fully executed notebooks with ALL outputs visible** (including local CV metrics), reproducible and thoroughly commented.
   - **Email Submission**: One team member emails **both PDF + `.zip`** to `airlab.official.polimi@gmail.com` with subject `AN2DL2627 - Challenge` and exact required body format (`GROUP_NAME`, `STUDENT_1..4_NAME/ID/EMAIL`, `REPORT_FILENAME`, `ZIP_FILENAME`, no extra text).
-  - **Course Logbook** *(check periodically for host hints)*: `https://docs.google.com/document/d/1cT5GYReh-sJcn__1TwDsN3SzjSfok1MXo9M94wS7K70/edit?usp=sharing`.
+  - **Course Logbook** *(MANDATORY check — including embedded images — before every new experiment)*: `https://docs.google.com/document/d/1cT5GYReh-sJcn__1TwDsN3SzjSfok1MXo9M94wS7K70/edit?usp=sharing` (Drive ID: `1cT5GYReh-sJcn__1TwDsN3SzjSfok1MXo9M94wS7K70`).
+    - **`ADVICE 25/11 — AI Assistants`**: understand *why* every single line exists for the oral exam (addressed via `ORAL_STUDY_GUIDE.md`).
+    - **`ADVICE 26/11 — Look at Your Data`**: visual inspection uncovers strange/out-of-place images that no summary table ever reveals (100% aligned with our `01`+`02` EDA uncovering 332 aliens, 1 blank, 3 conflicting dup pairs, `{2,3,5,6}` noise shortcut, 25.6% color-shift, 7.4–10.1% blur, plus `E04` Grad-CAM visual audit).
+    - **`COMMUNICATION` (`26/11` meme)**: *"My code performs well during local cross validation in Kaggle, but fails miserably in public leaderboard... — First time?"* — highlights duplicate-leakage + color/blur domain-shift traps already countered by our zero-leakage `StratifiedGroupKFold` (`0` cross-fold dups) and `domain_shift_v2` (`E03` Clean OOF `0.8549` -> Public LB `0.8619`, `+0.0070` above CV).
 
 ---
 
@@ -68,9 +76,14 @@
     - *Automatic*: Cell 1 of each Colab notebook pulls the latest repo into `/content/repo` using `GITHUB_TOKEN` so shared `src/` modules are always synchronized; training outputs/weights/CSVs save automatically to Google Drive.
     - *Manual commits*: Edits in Colab do **not** auto-commit — save via `File → Save a copy in GitHub` (2 clicks) or let the maintainer/AI commit & push from `/Users/gabriele/.gemini/antigravity/scratch/an2dl2627/` + sync to Drive.
     - *Conflict prevention*: Use one numbered notebook per experiment (`04_E02_...ipynb`, `05_E03_...ipynb`) or dedicated branches (`exp/E02-cleaning`, `exp/E04-dinov2`) before merging to `main`.
-- **Compute Environment**:
-  - Primary: **Google Colab Pro** (L4 / A100 GPUs).
-  - Secondary (if teammates lack Colab Pro): **Kaggle Notebooks** (strictly **Private**, 30h/week free P100/2×T4), writing artifacts back to Drive or syncing OOF/test predictions.
+- **Compute Environment & NVIDIA L4 Speed Engineering Standard (`E06+`)**:
+  - **Primary Reality**: **Google Colab Pro NVIDIA L4** (`22.5 GB VRAM`, `53.0 GB System RAM`, `235.7 GB Local SSD`, `~2.33 CU/hr`). **Assume A100 is unavailable** on Colab Pro when sizing architectures, resolutions, batch sizes, and epochs.
+  - **Secondary** (if teammates lack Colab Pro): **Kaggle Notebooks** (strictly **Private**, 30h/week free P100/2×T4), writing artifacts back to Drive or syncing OOF/test predictions.
+  - **4 Mandatory L4 Speed Optimizations (`E06+`)** *(diagnosed from `E05`, where Fold 0 ran in `13 min` while Folds 1–2 slowed to `~30–35 min` due to repeated `344 MB` Drive FUSE checkpoint writes)*:
+    1. **Local-SSD Checkpoint Staging**: Save `fold{k}_best.pt` to `/tmp/fold{k}_best.pt` during epochs and copy the final winning checkpoint to Drive **once per fold** (eliminates `10–15 × 344 MB = 3.5–5 GB/fold` of Drive FUSE upload stalls).
+    2. **RAM Image Preloading**: Cache the `4,328` decoded `256×256×3 uint8` train PNGs in System RAM (`~850 MB` out of `53 GB` RAM) to eliminate per-epoch disk I/O & PNG decoding.
+    3. **Fast DataLoader & Validation Cadence**: Enable `persistent_workers=True` and `prefetch_factor=2`, evaluate `ShiftedVal` only every 2 epochs / post-warmup until the final 8 epochs, and run test inference at `batch_size=128`.
+    4. **L4-Optimal Resolutions & Backbones**: Prefer `@224–@288` for 5-fold runs (`~35–50 min` total on L4) unless higher resolution delivers a decisive validated gain, avoiding multi-hour single runs.
 - **Colab I/O Golden Rule**:
   - **Never** store or read the 19,066 unpacked PNGs directly on Google Drive FUSE.
   - Keep **only `an2dl2627.zip`** inside `01_data/` on Drive; every notebook copies and extracts it onto Colab's local SSD (`/content/an2dl_data/`) in ~15–20 seconds at session start.
@@ -100,7 +113,8 @@ AN2DL - TheRegressors/                          [ID: 17XQhOakoV8YDeira6fenDRN3BE
 │   ├── 03_E01_splits_and_baseline.ipynb        [ID: 1wgn_hrHUHkK5224Y4xLn1wiKIFaNi-_c]
 │   ├── 04_E02_data_cleaning.ipynb              [ID: 1oR53Y0cOzVbYp8ZBcIqV9_6-WXpwWCMw]
 │   ├── 05_E03_domain_augmentations.ipynb       [ID: 18Cw1ZmFJftNTxQG8tY4VSN2HJFahZeoP]
-│   └── 06_E04_explainability_and_error_audit.ipynb [ID: 17WLliE0Fqa7klGhkoMowyXT4WzuJR0_-]
+│   ├── 06_E04_explainability_and_error_audit.ipynb [ID: 17WLliE0Fqa7klGhkoMowyXT4WzuJR0_-]
+│   └── 07_E05_eva02_base_336.ipynb               [ID: 1XLPqMsTZKoJWDMbKRJWMR6Scxhd_YDER]
 ├── 04_eda_outputs/                             [ID: 1Y4TJkL2tmtCxlQncJam4n9xYexyvGDqj]
 │   ├── 01_class_distribution.png … 09_deep_dive_test_regimes.png
 │   ├── domain_shift_ks_table.csv, eda_summary.json, deep_dive_summary.json
@@ -134,6 +148,9 @@ AN2DL - TheRegressors/                          [ID: 17XQhOakoV8YDeira6fenDRN3BE
 │       ├── gpu_runtime_versions.json           [ID: 1v67bVoUYBqwtg_cF_nau_UXBP2giYfHo]
 │       ├── calibration_ablation.json, summary_E04.json, e03_high_conf_disagreements.csv
 │       └── 01_calibration_nested_cv.png … 05_e03_latent_tsne.png
+│   └── E05_eva02_base_336/                     [ID: 1hb2BXDd20bgJLU11mWNfA1csoz_3iagV]
+│       ├── gpu_runtime_versions.json, aug_preview_E05_336.png
+│       └── checkpoints/ (fold0..4_best.pt, fold{k}_cache.npz, fold{k}_history.json)
 ├── 06_submissions/                             [ID: 1Rxa5RhSBcG5Ltt3813MFPkX-HycoWMhE]
 │   ├── E01_convnext_small_baseline_cv0.8377.csv         [ID: 15A4Qeg-syP5XzDeiBo_7u3x4klMF5CZQ]
 │   ├── E02a_convnext_small_clean_cv0.8441.csv           [ID: 19QLMe6vmCJVd8KN8YWIJA85Phz5rGQ1I]
@@ -301,7 +318,7 @@ Every new experiment (`E02`, `E03`, ...) MUST save:
 | **`E02b`** | + Clean train + `1/dup_group_size` loss weighting (3,989 rows) | `0.8391 ± 0.0094` | `0.8395` | `0.8368` | `0.8274` | done (negative ablation) |
 | **`E03`** | Built on `E02a` + `domain_shift_v2` (`ReflectAffine`, `hue=0.50`, blur, noise) + `LS=0.05` + `EMA` + `8-view D4 TTA` | **`0.8549 ± 0.0088`** | **`0.8549`** | **`0.8529`** | **`0.8619`** | **done (NEW BEST CV & LB)** |
 | **`E04`** | Explainability (`D4` Aug-GradCAM `E02a` vs `E03`), Nested-CV calibration (`T=0.9762`), `{0,5,6,7}` audit, `5-NN=0.8356` t-SNE, L4 CUDA log | `0.8549 ± 0.0088` | `0.8549` | `0.8529` | `—` | done |
-| **`E05`** | `eva02_base_patch14_448.mim_in22k_ft_in22k_in1k` @336 + CLIP norm + `LLRD(0.75)` + `MixUp(0.2, p=0.35)` + `domain_shift_v2` + `EMA` + `TTA-8` + `E03+E05` blend | `—` | `—` | `—` | `—` | ready |
+| **`E05`** | `eva02_base_patch14_448.mim_in22k_ft_in22k_in1k` @336 + CLIP norm + `LLRD(0.75)` + `MixUp(0.2, p=0.35)` + `domain_shift_v2` + `EMA` + `TTA-8` + `E03+E05` blend | `—` | `—` | `—` | `—` | running (L4 — Fold 2 active; Folds 0–1 cached) |
 
 #### `E04` Visual & Diagnostic Findings (`figures_E04/` Ready for Overleaf)
 - **Clever-Hans Removal Visually Proven (`03_gradcam_e02a_vs_e03_color_shift.png`)**: On strongly cyan/magenta interacting twin galaxies (`test_02407`, `test_01047`, `test_05550`), `E02a` collapsed to `Class 0` (`0.47–0.64`) while `E03` locked directly onto the twin nuclei (`Class 1: Gemelli`, `0.97–0.98`). On pink barred spirals (`test_10750`, `test_09255`), `E02a` missed the bar (`Class 6`/`7`) while `E03` locked onto the central bar (`Class 5`, `0.97–0.98`). On `test_11839`, `E02a` drifted toward a neighboring edge object while `E03` isolated the core (`Class 2`, `0.97`).
@@ -340,12 +357,13 @@ Every new experiment (`E02`, `E03`, ...) MUST save:
    - Validated `domain_shift_v2` + `LS=0.05` + `drop_path=0.25` + `ModelEMA(0.990)` + `25 epochs` + `8-view D4 TTA` on `E02a` clean train (`3,989` uniform rows): lifted Clean OOF `+0.0108` (`0.8441 -> 0.8549`), Shifted Val OOF `+0.0386` (`0.8105 -> 0.8491`), and **Public LB `+0.0318` (`0.8301 -> 0.8619`)**. **Keep `domain_shift_v2` + `EMA` + `LS=0.05` + `8-view D4 TTA` as the standard recipe for all future models.**
 3. **`E04` — Explainability (Augmented Grad-CAM), Nested-CV Calibration Audit & Error Analysis — DONE**:
    - Completed on `NVIDIA L4` (`CUDA 13.0`, `PyTorch 2.14.1+cu130`): archived exact GPU versions, confirmed Nested-CV Temp Scaling (`T=0.9762`) & rejected single-model multipliers, visually proved Clever-Hans removal (`E02a` vs `E03`), audited `173` disagreements & `{6<->5, 0<->7, 6<->7}` pairs, measured OOF `5-NN = 0.8356`, and exported 5 Overleaf figures to `07_report_and_final_zip/figures_E04/`.
-4. **`E05` — Diverse ViT @336 (`EVA-02-Base` + `LLRD` + `MixUp` + Live `E03+E05` Ensemble) — READY TO RUN ON COLAB**:
-   - Built via [`07_E05_eva02_base_336.ipynb`](https://colab.research.google.com/drive/1XLPqMsTZKoJWDMbKRJWMR6Scxhd_YDER) (`eva02_base_patch14_448.mim_in22k_ft_in22k_in1k @336`, CLIP norm, `LLRD=0.75`, `MixUp(0.20, p=0.35)`, `domain_shift_v2`, `EMA(0.990)`, `8-view D4 TTA`, + Nested-CV `E03+E05` blend). Recommended submitter: `Luca Lorusso` or `Daria Mangia`.
-5. **`E06–E08` — Additional Diverse Model Families** *(train on frozen `02_splits/folds.csv`, save `oof_probs.npy` & `test_probs.npy`)*:
-   - `ConvNeXtV2-Base` / `ConvNeXt-Base` (@256 or @384 px)
-   - Course CNN diversity (Lectures 8–9): `EfficientNetV2-M` (MBConv + SE + compound scaling) / `SE-ResNeXt`
-   - Fine-tuned `DINOv2` (`vit_base_patch14_dinov2` / `vit_large_patch14_dinov2`) or `SwinV2` / `CAFormer-S36`
+4. **`E05` — Diverse ViT @336 (`EVA-02-Base` + `LLRD` + `MixUp` + Live `E03+E05` Ensemble) — RUNNING ON L4**:
+   - Built via [`07_E05_eva02_base_336.ipynb`](https://colab.research.google.com/drive/1XLPqMsTZKoJWDMbKRJWMR6Scxhd_YDER) (`eva02_base_patch14_448.mim_in22k_ft_in22k_in1k @336`, CLIP norm, `LLRD=0.75`, `MixUp(0.20, p=0.35)`, `domain_shift_v2`, `EMA(0.990)`, `8-view D4 TTA`, + Nested-CV `E03+E05` blend). Currently running on NVIDIA L4 (`Fold 2` active; Folds 0–1 cached: Fold 0 Clean `+TTA-8` `0.8436`, Fold 1 Clean `+TTA-8` `0.8552` / Shifted `0.8520`). Recommended submitter: `Luca Lorusso` or `Daria Mangia`.
+5. **`E06–E08` — Additional Diverse Model Families (L4-Budgeted ~35–50 min per 5-fold Run)** *(train on frozen `02_splits/folds.csv` with `/tmp/` checkpoint staging, RAM image preloading, `persistent_workers=True`, and `bs=128` inference; save `oof_probs.npy` & `test_probs.npy`)*:
+   - `ConvNeXtV2-Base @256` (FCMAE masked-autoencoder CNN complement to `E03`)
+   - `DINOv2 ViT-B/14 (reg4) @252` (self-supervised global morphology representation)
+   - Course CNN diversity (Lectures 8–9): `EfficientNetV2-M @288` (MBConv + SE + compound scaling)
+   - `SwinV2-Base @256` (hierarchical shifted-window Transformer)
 5. **`E09–E10` — Calibrated Ensembling & Semi-Supervised Pseudo-Labeling**:
    - Blend diverse model OOFs (weighted probability / logit blend + nested-CV class multipliers).
    - Test **1-round high-confidence Pseudo-Labeling** on the **14,736 test images** (strictly injected into training folds only, never validation) once domain-shift augmentations + ensemble are strong and calibrated.

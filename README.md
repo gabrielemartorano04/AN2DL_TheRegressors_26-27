@@ -164,8 +164,10 @@ import sys; sys.path.insert(0, '/content/repo')
 
 ## 5. Team Workflow Conventions
 
-1. **Never modify `02_splits/folds.csv`** once frozen: every model must be evaluated on the exact same folds.
-2. **Every experiment** gets a sequential ID (`E01`, `E02`, `E03`, ...), saves `oof_probs.npy` `(4328, 10)` and `test_probs.npy` `(14736, 10)` inside `05_experiments/<EXP_ID>/`, and is logged in the `experiment_log` Google Sheet (notebooks also append automatically to `05_experiments/auto_runs_log.csv`).
-3. **All code, comments (`#`), plots, and markdown** must be written in **English** so notebooks are immediately ready for the final `.zip` submission.
-4. **Update all 6 Living Files after every experiment or structural change** *(for teammates & any AI/LLM)*:
+1. **Check Prof. Lomurno's `Logbook`** (`https://docs.google.com/document/d/1cT5GYReh-sJcn__1TwDsN3SzjSfok1MXo9M94wS7K70/edit`) before every new experiment for host hints, data advice, or competition communications.
+2. **Optimize for NVIDIA L4 (`22.5 GB VRAM`, `53 GB RAM`, `~2.33 CU/hr`)**: A100 is rarely available on Colab Pro; for `E06+`, stage `fold{k}_best.pt` on local SSD (`/tmp/`) and copy once/fold to Drive, preload train PNGs into RAM (`~850 MB`), and enable `persistent_workers=True` with `batch_size=128` test inference.
+3. **Never modify `02_splits/folds.csv`** once frozen: every model must be evaluated on the exact same folds.
+4. **Every experiment** gets a sequential ID (`E01`, `E02`, `E03`, ...), saves `oof_probs.npy` `(4328, 10)` and `test_probs.npy` `(14736, 10)` inside `05_experiments/<EXP_ID>/`, and is logged in the `experiment_log` Google Sheet (notebooks also append automatically to `05_experiments/auto_runs_log.csv`).
+5. **All code, comments (`#`), plots, and markdown** must be written in **English** so notebooks are immediately ready for the final `.zip` submission.
+6. **Update all 6 Living Files after every experiment or structural change** *(for teammates & any AI/LLM)*:
    - `PROJECT_CONTEXT.md`, `APPENDIX_B_AI_USAGE.md`, `ORAL_STUDY_GUIDE.md` *(internal study guide — exclude from final `.zip`)*, `README.md`, `results/auto_runs_log.csv` (+ `results/<EXP>/`), and the `experiment_log` Google Sheet. Sync the 3 `.md` living docs to their native Google Docs via `pandoc` + `gdrive mutate update`, update `README.md` as `.md` on Drive, and push to `origin/main`.
