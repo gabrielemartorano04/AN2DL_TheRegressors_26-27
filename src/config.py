@@ -62,17 +62,14 @@ def seed_everything(seed: int = 42) -> None:
 def get_device_and_amp():
     """Detect compute device, preferred AMP dtype, and whether GradScaler is needed."""
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    # Prefer bfloat16 on Ampere/Ada GPUs (L4/A100) since it needs no GradScaler
-    if device.type == "cuda" and torch.cuda.is_bf16_supported():
-        amp_dtype = torch.bfloat16
-        use_grad_scaler = False
-    elif device.type == "cuda":
-        amp_dtype = torch.float16
-        use_grad_scaler = True
-    else:
-        amp_dtype = torch.float32
-        use_grad_scaler = False
-    return device, amp_dtype, use_grad_scaler
+    # Require Compute Capability >= 8.0 (Ampere/Ada L4/A100) for hardware bfloat16;
+    # older Turing GPUs like Tesla T4 (CC 7.5) emulate bf16 slowly and perform best with float16 + GradScaler.
+    if device.type == "cuda":
+        cc_major, _ = torch.cuda.get_device_capability(0)
+        if cc_major >= 8 and torch.cuda.is_bf16_supported():
+            return device, torch.bfloat16, False
+        return device, torch.float16, True
+    return device, torch.float32, False
 
 
 def ensure_local_dataset(
