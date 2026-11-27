@@ -23,7 +23,8 @@ Se all'orale vi chiedono *"Raccontatemi la vostra strategia"*, la risposta segue
    - **`E04` (Explainability & Audit)**: **8-view $D_4$ Augmented Grad-CAM** ha dimostrato visivamente la rimozione dell'effetto "Clever Hans" tra `E02a` e `E03`, e `Nested-CV` ha scartato i moltiplicatori sul modello singolo (`Shifted OOF` scendeva).
    - **`E05` & Ensemble `E03+E05` (Cross-Architecture ViT + CNN)**: **`EVA-02-Base @336`** (`0.8432` Clean OOF / `0.8533` LB) combinato in log-prob con `E03` (`0.69*E03 + 0.31*E05`) migliora **tutte e 10 le classi** e raggiunge **`0.8616` Nested Clean OOF / `0.8635` Public LB**!
    - **`E06` (`ConvNeXtV2-Base @288` + `domain_shift_v3`)**: pretraining `FCMAE+GRN` e `domain_shift_v3` (permutazioni canali `8×` + smoothing `2.3×` del test) portano **`0.8536` Clean OOF / `0.8672` Public LB (#2 su 68 team)**!
-   - **`E07` (`CAFormer-S36 @384` + `domain_shift_v3`, `0.8557` / `0.8574` LB) & Ensemble `E07_ens4` (`0.8690` Public LB, `#2 / 79`)**: `CAFormer-S36` risolve `Class 5 (+0.0277)` e `Class 6 (+0.0159)`, porta il blend puro `v3` `E06+E07` a **`0.8683` LB** e il blend a 4 architetture `E03+E05+E06+E07` al record **`0.8690` LB** (`4-Model Oracle = 91.51%`). Poi `E08` (`SwinV2-Base @384`) → `E09` → `E10–E11` Soft Pseudo-Labeling → `E12–E13`.
+   - **`E07` & `E07b` (`CAFormer-S36 @384`, `0.8557` / `0.8574` LB) & Ensemble `E07_ens4` (`0.8690` LB)**: `CAFormer-S36` risolve `Class 5 (+0.0277)` e `Class 6 (+0.0159)`, porta il blend puro `v3` `E06+E07` a `0.8683` LB e `E07_ens4` a `0.8690` LB; `E07b` scopre lo shift `48×` sulle immagini molto lisce (`lap < 398`).
+   - **`E08` (`SwinV2-Base @256` + `domain_shift_v4`, `0.8556` OOF / `0.8622` LB) & NUOVO RECORD `E08_ens3` (`0.8709` Public LB, `-0.0022` dal `#1`!)**: la 4ª famiglia pura prende il `#1` singolo su `lap [398,712) = 0.8498` e alza `C0 (+0.0290)` e `C6 (+0.0207)`. Il blend puro moderno `0.41*E06 + 0.25*E07_tta + 0.34*E08` raggiunge **`0.8709` LB** battendo il 5-modelli `E08_ens5` (`0.8699` LB) perché i modelli legacy `v2` (`E03+E05`) rubavano `50%` del peso. Prossimi passi: **`E09` (`EVA-02-B @336 v4` senza `MixUp`) → `E10–E11` (Soft Pseudo-Labeling) → `E12` (Meta-Stacker) → `E13` (Chiusura & Delivery `.zip`)**.
 
 ---
 
@@ -46,7 +47,7 @@ Se all'orale vi chiedono *"Raccontatemi la vostra strategia"*, la risposta segue
 - **Perché è fatto così**: `preload_images_to_ram()` carica tutti i `4.328` PNG di train in RAM (`~850 MB` uint8 su `53 GB` disponibili su L4) eliminando la lettura/decodifica da disco a ogni epoca; `load_frozen_folds()` esegue **3 assert di integrità** prima di ogni training (`4.328` righe esatte, `3.995` righe `is_clean_val`, `0` gruppi duplicati divisi su più fold).
 
 ### `src/augmentations.py`
-- **Cosa contiene**: `RandomRot90`, `RandomReflectAffine`, `RandomChannelPermutation` *(aggiunto in `E06`)*, `RandomChannelGain`, `RandomRGBNoise`, `DeterministicShiftedTransform`, `build_transforms(preset)` (`d4_baseline`, `domain_shift_v2`, `domain_shift_v3`), `get_d4_tta_views()`.
+- **Cosa contiene**: `RandomRot90`, `RandomReflectAffine`, `RandomChannelPermutation`, `RandomDownscaleBlur` *(aggiunto in `E08`)*, `RandomChannelGain`, `RandomRGBNoise`, `DeterministicShiftedTransform` *(`ShiftedVal_v2`)*, `build_transforms(preset)` (`d4_baseline`, `domain_shift_v2`, `domain_shift_v3`, `domain_shift_v4`), `get_d4_tta_views()`.
 - **Perché ogni pezzo è lì**:
   - **Simmetrie $D_4$ + `RandomReflectAffine`**: una galassia non ha "sopra/sotto" né un angolo privilegiato. Usiamo `cv2.warpAffine(..., borderMode=cv2.BORDER_REFLECT_101)` invece del default `fill=0` perché riempire gli angoli col nero su uno sfondo stellato (`RGB ~30–40`) crea **triangoli neri artificiali** sui bordi (*"hidden traces"*, Lez. 7).
   - **`ColorJitter(hue=0.50, p=0.40)` + `RandomChannelGain(0.70..1.30)`**: simula il 25.6% di immagini test con forti viraggi colore mantenendo però al `60%` i colori naturali.
@@ -70,7 +71,74 @@ Se all'orale vi chiedono *"Raccontatemi la vostra strategia"*, la risposta segue
 
 ---
 
-## 2. Top 12 Domande & Risposte da Esame Orale (collegate alle slide)
+## 2. Schede Esperimenti: Cosa ci aspettavamo, Perché e Cosa abbiamo ottenuto (`EDA` → `E13`)
+
+> *Questa sezione risponde alla domanda chiave dell'orale: **"Avevate un'ipotesi prima di lanciare ogni notebook? Il risultato l'ha confermata o smentita?"***
+
+### Esperimenti completati e sottomessi (`EDA` → `E08`)
+
+1. **`EDA 01 + 02` (`01_eda_forensics`, `02_eda_deep_dive`, `build_frozen_folds.py`)**
+   - **Cosa ci aspettavamo**: trovare qualche duplicato, eventuale sbilanciamento di classi e possibili artefatti cromatici.
+   - **Perché**: nelle competizioni reali con immagini telescopiche e raccolte multiple possono nascondersi fuori-distribuzione, duplicati quasi identici e shift tra train e test (`3.4×` più grande).
+   - **Cosa abbiamo ottenuto**: `332` immagini aliene (`~9.3%` label casuale, `0` nel test), `1` immagine nera, `190` gruppi di quasi-duplicati DINOv2 `cos >= 0.990` (con `3` coppie contraddittorie), shortcut del rumore (`99.7%` solo in `{2,3,5,6}`), `25.6%` color-shift nel test e shift di nitidezza (`48×` su `lap < 398`). Congelato `splits/folds.csv` blindato (`StratifiedGroupKFold`).
+2. **`E01` — Baseline `ConvNeXt-Small @256` grezza (`0.8377` Clean OOF / `0.8289` Public LB)**
+   - **Cosa ci aspettavamo**: una baseline solida intorno a `0.82–0.84` con simmetrie $D_4$ su tutto il dataset raw (`4.328` immagini).
+   - **Perché**: misurare il punto di partenza di un backbone moderno pretrained (Lez. 8–9) prima di toccare pulizia e domain-shift.
+   - **Cosa abbiamo ottenuto**: `0.8377` Clean OOF ma `0.8289` Public LB (`-0.0088` gap): i `332` alieni sporcavano il training e senza color/blur augmentation la rete soffriva sul test shifted.
+3. **`E02a` vs `E02b` — Data Cleaning (`3.989` righe) con e senza `1/dup_group_size` (`0.8441 / 0.8301` vs `0.8395 / 0.8274`)**
+   - **Cosa ci aspettavamo**: miglioramento su Clean CV eliminando gli alieni (`E02a`), e potenziale ulteriore pulizia riequilibrando i gruppi duplicati (`E02b`).
+   - **Perché**: rimuovere label casuali (`E02a`) pulisce i gradienti; `E02b` testava l'ipotesi di evitare sovra-peso dei duplicati.
+   - **Cosa abbiamo ottenuto**: `E02a` confermato in CV (`0.8441`, `+0.0064`), solo `+0.0012` su LB (`0.8301`) perché senza i `332` alieni "rumorosi" è diventato più fragile allo shift colore del test. **`E02b` smentito (`0.8395` / `0.8274`)**: i duplicati erano concentrati in `{2,3,5,6}` e abbassarne il peso ha distorto i class prior della Weighted F1!
+4. **`E03` — Domain-Shift Robustness `v2` + `EMA` + `LS=0.05` + `D4 TTA-8` (`0.8549` Clean OOF / `0.8491` Shifted OOF / `0.8619` LB)**
+   - **Cosa ci aspettavamo**: un salto deciso sia su `Shifted OOF` che su Public LB (`>= 0.855`).
+   - **Perché**: `RandomReflectAffine` (`BORDER_REFLECT_101`, no "hidden traces"), `ColorJitter(hue=0.50)`, `GaussianBlur`, `RandomRGBNoise` su tutte le 10 classi (rottura Clever Hans `{2,3,5,6}`), `EMA(0.990)` e `TTA-8`.
+   - **Cosa abbiamo ottenuto**: ipotesi **pienamente confermata**! `+0.0108` Clean OOF (`0.8549`), `+0.0386` Shifted OOF (`0.8491`) e **`+0.0318` su Public LB (`0.8619`)**, trasformando il gap negativo in bonus positivo da ensemble 5 fold × 8 viste!
+5. **`E04` — Explainability (`D4` Augmented Grad-CAM) + Nested-CV Calibration Audit (`5-NN = 0.8356`)**
+   - **Cosa ci aspettavamo**: provare che `E03` guardi la galassia e non il colore/sfondo e verificare se moltiplicatori di classe potessero alzare la W-F1.
+   - **Perché**: controllare lo shortcut Clever Hans (Lez. 9) ed evitare overfitting post-hoc (Lez. 3 Nested-CV).
+   - **Cosa abbiamo ottenuto**: Augmented Grad-CAM ha dimostrato il focus morfologico di `E03`; i moltiplicatori per classe invece **peggioravano `Shifted OOF`** (`+0.0008` rumore su Clean) e sono stati **correttamente scartati**. Identificato il cluster morfologico `{0,5,6,7}` (`6↔5 = 106` errori).
+6. **`E05` & `E05_ens` — Architettura Pura ViT `EVA-02-Base @336` (`0.8432` OOF / `0.8533` LB; `E05_ens = 0.8616` OOF / `0.8635` LB)**
+   - **Cosa ci aspettavamo**: che un Vision Transformer globale (`2D RoPE + CLIP + MIM`) ad alta risoluzione aiutasse su `{0,5,6,7}` e si combinasse bene con la CNN `E03`.
+   - **Perché**: diversità architetturale CNN vs ViT (Lez. 8–9) per errori non correlati.
+   - **Cosa abbiamo ottenuto**: da solo `E05` è risultato **sotto-convergente** (`0.8432` Clean / `0.8533` LB) per somma di `MixUp + LS=0.05 + LLRD(0.75)` in sole `20` epoche e vulnerabile alle `734` immagini train ad alto rumore speckle (`-0.0415`). **Ma l'ensemble `0.69*E03 + 0.31*E05` ha migliorato tutte e 10 le classi (`133` errori corretti, `0.8635` LB!)**, validando la diversità CNN+ViT!
+7. **`E06` & `E06_ens3` — `ConvNeXtV2-Base @288` (`FCMAE+GRN`) + `domain_shift_v3` (`0.8536` OOF / `0.8672` LB `#2/68`; `E06_ens3 = 0.8628` OOF / `0.8659` LB)**
+   - **Cosa ci aspettavamo**: superare `E03` su LB grazie a pretraining self-supervised `FCMAE+GRN` e `domain_shift_v3` (`ChannelPerm p=0.15` + blur `2.3×`).
+   - **Perché**: le permutazioni esatte `RBG/BRG` e la maggiore sfocatura colmavano due shift scoperti dopo `E05` senza lo svantaggio del `MixUp`.
+   - **Cosa abbiamo ottenuto**: `E06` da solo è volato a **`0.8672` Public LB (`#2 / 68`!)**; sorpresa però su `E06_ens3` (`0.8659` LB, `-0.0013` sotto il singolo!). Diagnosi: ottimizzare i pesi sulla CV globale ha dato **`70%` di peso ai modelli vecchi `v2` (`32% E03 + 38% E05`)** perché `E03` dominava sulle `734` immagini train speckle (`0.13%` del test!).
+8. **`E07`, `E07_ens2`, `E07_ens4` — `CAFormer-S36 @384` + `domain_shift_v3` (`0.8557` / `0.8574` LB; `E07_ens2 = 0.8683` LB; `E07_ens4 = 0.8690` LB `#2/79`)**
+   - **Cosa ci aspettavamo**: che l'ibrido `SepConv` + `Attention` a `384×384` migliorasse `Class 5/6` e spingesse il blend puro `v3` `E06+E07` molto sopra `0.8672`.
+   - **Perché**: il `384×384` risolve barre sottili (`C5/C6`) e `Normal-noise` ensemble evitava il bias speckle.
+   - **Cosa abbiamo ottenuto**: `E07` ha vinto su **`Class 5 (+0.0277)`**, **`Class 6 (+0.0159)`** e Clean OOF (`0.8557`), portando `E07_ens2` a **`0.8683`** e `E07_ens4` a **`0.8690` LB (`#2/79`)**, **MA il singolo `E07` si è fermato a `0.8574` LB (`-0.0098` sotto `E06`)** — spiegando poi lo shift `48×` sulla sfocatura!
+9. **`E07b` (`09b`) — Bonus CPU TTA Audit + NLL-Opt (`E07b_ens2 = 0.8628 / 0.8678 LB`, `E07b_ens4 = 0.8647 / 0.8674 LB`)**
+   - **Cosa ci aspettavamo**: migliorare `E07_ens2` e `E07_ens4` sostituendo `E07_notta` con `E07_tta` (`NLL` migliore, `#1` NormNoise `0.8535`) e calibrazione liscia.
+   - **Perché**: NLL smooth evita gradini di F1 e `E07_tta` ha probabilità molto più calibrate (`NLL 0.4309` vs `0.4605`).
+   - **Cosa abbiamo ottenuto**: Clean CV salita al record `0.8647`, **MA LB scesa a `0.8678 / 0.8674`!** Questa "anomalia" è stata la **svolta decisiva** del progetto: abbiamo dimostrato quantitativamente che `old_ShiftedVal` (`v2`) dimezzava il peso di `E06` (`40% → 20%`) mentre `E06` era `#1` sul `50%` test smooth (`lap < 712`), dove il `25%` test ha `lap < 398` contro `0.5%` del train (`48×`).
+10. **`E08`, `E08_ens3`, `E08_ens5` — `SwinV2-Base @256` (`v4` + `ShiftedVal_v2`, `0.8556` OOF / `0.8622` LB; `E08_ens3 = 0.8646` / `0.8709` LB NEW BEST; `E08_ens5 = 0.8661` / `0.8699` LB)**
+    - **Cosa ci aspettavamo**: che `SwinV2-B @256` con `domain_shift_v4` colmasse il regime blurry-mid (`lap [398,712)`), diversificasse i Transformer gerarchici e portasse la triade pura `v3/v4` (`E06+E07_tta+E08`) intorno a **`0.870–0.872` LB** superando `E08_ens5`.
+    - **Perché**: zero blur da upscaling (`256` nativo), attention *Shifted-Window Scaled Cosine*, `RandomDownscaleBlur` e nessun modello legacy `v2` dentro `E08_ens3`.
+    - **Cosa abbiamo ottenuto**: **previsione centrata al millimetro!** `E08` (`+0.0074` da `TTA-8`!) è diventato **`#1` singolo su `lap [398,712)` (`0.8498`)**, ha alzato **`C0 = 0.5067 (+0.0290)`** e **`C6 = 0.8004 (+0.0207)`**, correggendo `152` errori di `E06` e `131` di `E07_tta`. La triade pura moderna **`E08_ens3` (`0.41*E06 + 0.25*E07_tta + 0.34*E08`) ha infranto quota `0.87` toccando il nuovo record `0.8709` Public LB (`-0.0022` dal `#1` `0.8731`)**, battendo `E08_ens5` (`0.8699` LB nonostante CV più alta `0.8661`) perché i modelli `v2` (`E03+E05`) attiravano il `50%` del peso!
+
+### Prossimi esperimenti pianificati (`E09` → `E13`)
+
+11. **`E09` — Clean `EVA-02-Base @336` con `domain_shift_v4` SENZA `MixUp` (in attesa di ok)**
+    - **Cosa ci aspettiamo**: singolo a `~0.858–0.865` Clean OOF & `~0.864–0.869` LB, e soprattutto un **Quartetto Puro Moderno `v3/v4` (`E06 + E07_tta + E08 + E09`) a `~0.873–0.876` Public LB (puntando al `#1`!)**.
+    - **Perché**: il vecchio `E05` era **già `#1` assoluto sul quartile test più estremo `lap [0, 398)` (`0.8235`)** pur essendo penalizzato da `MixUp + 20 epoche + domain_shift_v2`! Rilanciare `EVA-02-B @336` in eager NCHW con `domain_shift_v4` (`RandomDownscaleBlur`), **zero `MixUp`**, `25` epoche e `LLRD=0.80` sostituisce l'unico anello vecchio mancante (`v2 -> v4`) sul regime più sfocato del test.
+12. **`E10` — Soft Pseudo-Labeling (Round 1, Semi-Supervised, es. `ConvNeXtV2-B` / `SwinV2-B`)**
+    - **Cosa ci aspettiamo**: `+0.003–0.006` sul modello singolo e ulteriore stabilità su `Class 0/5/6/7`.
+    - **Perché**: abbiamo **`14.736` immagini test** (di cui `9.495+`, cioè il `64.43%`, già unanimi a confidenza `>= 0.90` in `E08_ens3`). Generando **soft pseudo-label calibrate dal Teacher `E06+E07_tta+E08+E09`** SOLO sui test sample ad alta confidenza (*strictly per-fold* in training, **mai** in validation per zero leakage!), lo studente apprende la vera distribuzione ottica del test (incluso il `25%` defocus `lap < 398`).
+13. **`E11` — Soft Pseudo-Labeling (Round 2, diversa famiglia es. `CAFormer-S36 @384` / `EVA-02-B @336`)**
+    - **Cosa ci aspettiamo**: un secondo studente semi-supervised complementare che alzi l'ensemble verso **`~0.876–0.879` LB**.
+    - **Perché**: addestrare due studenti di famiglie diverse (`CNN/Window` vs `Hybrid/ViT`) sulle soft-label del quartetto Teacher massimizza la copertura della distribuzione test mantenendo alta la diversità.
+14. **`E12` — Meta-Stacking `Out-of-Fold` (Multi-Modello) + Embedding Probe (`FEN(I)`) + Calibration Finale**
+    - **Cosa ci aspettiamo**: `+0.001–0.003` puliti sopra il miglior blend geometrico senza overfitting (verificato in Nested 5-Fold CV su `NormTPr + ShiftedVal_v2`).
+    - **Perché**: confrontare **Logistic Regression Regolarizzata / MLP leggero sui log-probs OOF calibrati** dei modelli `v3/v4 + Student` ed eventuali meta-feature (`laplacian_var`, `entropy`) — tenendo il blend Test-Aligned `NLL-opt` se lo stacker non migliora *strictly out-of-fold* su entrambi i regimi!
+15. **`E13` — Model Freezing, Selezione 2 Submission Finali Kaggle & Pacchetto `.zip` / Relazione Overleaf**
+    - **Cosa ci aspettiamo**: consegna impeccabile riproducibile end-to-end (`3 pagine` main body + References & Appendici Overleaf, zero warning, codice pulito senza documenti interni).
+    - **Perché**: scegliere con razionalità le **2 submission finali su Kaggle** (**#1 miglior Public LB Test-Aligned**, e **#2 backup più robusto su `Normal-noise + ShiftedVal_v2`** per proteggersi dallo shakeup verso la Private LB), generare tutte le figure finali e congelare il tag GitHub.
+
+---
+
+## 3. Top Domande & Risposte da Esame Orale (collegate alle slide)
 
 1. **Perché avete usato `StratifiedGroupKFold` su gruppi coseno (`>= 0.990`) di DINOv2 invece di un normale `StratifiedKFold`?**
    - *Risposta*: In `01`–`02` abbiamo trovato **190 gruppi di quasi-duplicati** (`cos >= 0.990`) con `0` duplicati esatti a livello byte/MD5. Con un normale `StratifiedKFold` (o `train_test_split`, Lez. 3), immagini quasi identiche finirebbero sia in train che in val causando **data leakage** e sovrastima falsa della CV. `StratifiedGroupKFold` mantiene sia le proporzioni tra le 10 classi sia l'intero `dup_group_id` dentro un solo fold.
@@ -133,13 +201,15 @@ Se all'orale vi chiedono *"Raccontatemi la vostra strategia"*, la risposta segue
       2. **`ShiftedVal_v2` + Selezione `Normal-noise`**: aggiorna `DeterministicShiftedTransform` con `50%` defocus/blur (`25%` moderato + `25%` forte), `13%` permutazioni canale esatte (`RBG/BRG/...`), `13%` hue-shift e solo `5%` rumore, evitando lo skew del vecchio specchio `v2` e ignorando le `734` immagini train ad alto rumore speckle nel salvataggio checkpoint.
       3. **`E08` (`SwinV2-Base @256`, Opzione A)**: introduce la 4ª famiglia pura (Transformer gerarchico *Shifted-Window* con *Scaled Cosine Attention*, zero blur da upscaling, `cpb_mlp`/`logit_scale` esenti da weight decay). Gira in **eager NCHW contiguo** (`use_torch_compile=False`, `use_channels_last=False`) perché i `roll` delle finestre di SwinV2 causano hang in Inductor/Triton, mentre `get_device_and_amp()` attiva `bfloat16` nativo solo su Ampere/Ada (`CC >= 8.0`, es. L4) passando a `float16 + GradScaler` su T4.
       4. **Ensemble Test-Aligned (`run_nested_cv_test_aligned_nll_blend`)**: invece di ottimizzare pesi su un `ShiftedVal` misto tra versioni diverse, calibriamo la NLL in Nested 5-Fold CV direttamente sulle probabilità `Normal-noise Clean` pesate per `(test_prior / train_prior) × 2.5` su `VerySmooth (<712)` (e in base ai risultati di `E08` decideremo poi come impostare `E09`!).
+28. **Perché in `E08`, l'ensemble a 3 modelli `E08_ens3` (`0.8646` OOF → `0.8709` LB) ha battuto il 5-modelli `E08_ens5` (`0.8661` OOF → `0.8699` LB)?**
+    - *Risposta*: È la conferma definitiva del divario `domain_shift_v2` vs `v3/v4`. `E08` (`SwinV2-B @256 v4`) ha conquistato il `#1` singolo sul regime test blurry-mid `lap [398,712)` (`0.8498`), ha alzato `Class 0 (+0.0290)` e `Class 6 (+0.0207)`, ha guadagnato `+0.0074` da `D4 TTA-8` e ha corretto `152` errori di `E06` e `131` di `E07_tta`. Unendo **solo le 3 architetture moderne `v3/v4` (`0.41*E06 + 0.25*E07_tta + 0.34*E08`)**, `E08_ens3` ha raggiunto il nuovo record **`0.8709` Public LB** (`9.495/14.736` immagini test unanimi `>= 0.90`). In `E08_ens5`, invece, ottimizzare la NLL su tutta la Clean CV ha restituito il **`50%` del peso ai vecchi modelli `v2` (`0.30*E03 + 0.20*E05`)**, dimezzando l'influenza dei modelli moderni (`50%`) e perdendo `-0.0010` su LB! Questo dimostra perché in **`E09`** dobbiamo aggiornare `EVA-02-Base @336` a `v4` (senza `MixUp`) anziché riciclare il vecchio `E05`.
 
 ---
 
-## 3. Mini-Checklist pre-orale per ogni membro del team
+## 4. Mini-Checklist pre-orale per ogni membro del team
 
 Prima dell'esame, ognuno dei 4 componenti (`Gabriele`, `Ludovico`, `Luca`, `Daria`) deve saper rispondere senza appunti a:
 - Perché `folds.csv` raggruppa per `dup_group_id` e perché la W-F1 è pesata per classe (`E02a > E02b`).
 - Le 3 scoperte forensi di EDA (332 alieni, noise `{2,3,5,6}`, 25.6% color-shift + `48×` shift su immagini molto lisce `lap < 398`), la dimostrazione **Augmented Grad-CAM** di `E04` (`E02a` vs `E03`), e perché `Nested-CV` ci ha fatto scartare i moltiplicatori sul modello singolo.
-- Come funzionano `domain_shift_v2`/`v3`/`v4`, `BORDER_REFLECT_101`, `8-view D4 TTA`, `ModelEMA`, `label_smoothing`, `ConvNeXtV2 @288` (`FCMAE+GRN`), `CAFormer-S36 @384` (SepConv + Attention), il ruolo dello specchio `ShiftedVal_v2` / `NormTPr` / `VerySmooth (<712)` nella calibrazione ensemble e la differenza tra embedding `FEN(I)` vs PCA whitening (`09` p.6).
-- I numeri chiave dei propri esperimenti e del risultato migliore corrente (**`E07_ens4 = 0.8630 OOF / 0.8690 Public LB (#2 / 79)`**, **`E07b_ens2 = 0.8678 LB`**, **`E07b_ens4 = 0.8647 Nested OOF / 0.8674 LB`**, **`E06 = 0.8672 LB`**).
+- Come funzionano `domain_shift_v2`/`v3`/`v4`, `RandomDownscaleBlur`, `BORDER_REFLECT_101`, `8-view D4 TTA`, `ModelEMA`, `label_smoothing`, `ConvNeXtV2 @288` (`FCMAE+GRN`), `CAFormer-S36 @384`, `SwinV2-Base @256` (`cpb_mlp`, *Scaled Cosine Attention*), il ruolo di `ShiftedVal_v2` / `NormTPr` / `VerySmooth (<712)` e la differenza tra embedding `FEN(I)` vs PCA whitening (`09` p.6).
+- I numeri chiave dei propri esperimenti e del record corrente (**`E08_ens3 = 0.8646 OOF / 0.8709 Public LB (-0.0022 dal #1!)`**, **`E08_ens5 = 0.8661 OOF / 0.8699 LB`**, **`E08 = 0.8556 OOF / 0.8622 LB`**, **`E07_ens4 = 0.8690 LB`**, **`E06 = 0.8672 LB`**).

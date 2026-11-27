@@ -14,8 +14,8 @@
 > 5. **`results/auto_runs_log.csv`** *(Drive ID: `1rZHZybhNAF89aSgYKowPzaQCne_eHFjW`)* + lightweight **`results/<EXP_NAME>/{config.json, metrics.json}`** on GitHub.
 > 6. **Google Sheet `experiment_log`** *(Sheet ID: `1iuo420qgLkB0gFsDOYSCPjFGKosZVzJiOGjtTQg1jpU`, tab `experiment_log`)* — write unquoted JSON floats for Italian locale (`it_IT`).
 >
-> - **Last Updated**: `2026-11-27` (`E08` `SwinV2-Base @256` clean Option A built, verified, uploaded as native Colab & registered **`ready`**; eager NCHW + native BF16 fix + T4/L4 auto-tuner live in `src/`)
-> - **Current Status**: Ranked **`#2 / 79` teams (`0.8690` Public LB via `E07_ens4`, `-0.0041` behind `#1 The purrceptron` at `0.8731`, `+0.0019` ahead of `#3 SilkNode`)**. Following the `E07b` sharpness-mirror discovery (`25%` of real test has `laplacian_var < 398` vs `0.5%` train = `48×` shift!), implemented **`domain_shift_v4`** (`RandomDownscaleBlur`), **`ShiftedVal_v2`**, **`run_nested_cv_test_aligned_nll_blend`**, and `CC >= 8.0` native-BF16 detection in `src/config.py`. Rebuilt single clean eager-NCHW notebook **`E08` (`10_E08_swinv2_base_256.ipynb`, Option A — `SwinV2-Base @256`, Colab ID `1ph0XJxMEv8RfS7ALq3hlxnjYJT_ysg3k`)**, `ready` to run on L4 or T4; **`E09`** will be finalized right after `E08` results. *(URGENT: Kaggle still shows 3 avatars under `TheRegressors` — Gabriele, Ludovico, Daria; `Luca Lorusso` must join team & submit >=1 entry!)*
+> - **Last Updated**: `2026-11-27` (`E08` `SwinV2-Base @256` executed on L4: `0.8622` single / **`0.8709` NEW TEAM BEST LB** via pure-modern `E08_ens3` / `0.8699` via `E08_ens5`; `ORAL_STUDY_GUIDE.md` upgraded with Expected/Why/Obtained cards `E01`–`E13`)
+> - **Current Status**: **NEW ALL-TIME TEAM BEST `0.8709` Public LB via `E08_ens3` (`0.41*E06 + 0.25*E07_tta + 0.34*E08`, only `-0.0022` behind `#1` at `0.8731`!)**. `E08` (`SwinV2-B @256` + `domain_shift_v4` + `ShiftedVal_v2`, eager NCHW on L4) achieved `0.8556` Clean OOF / `0.8622` LB, took `#1` single on `lap [398, 712)` (`0.8498`), lifted `C0=0.5067 (+0.0290)` & `C6=0.8004 (+0.0207)`, and gained `+0.0074` from TTA-8. Crucially, pure-modern `E08_ens3` (`0.8709` LB) beat 5-model `E08_ens5` (`0.8699` LB, `0.8661` CV) because `E08_ens5` gave `50%` weight back to legacy `domain_shift_v2` `E03+E05`. Next step awaiting approval: **`E09` = Clean `EVA-02-Base @336 v4` WITHOUT `MixUp`** to turn `#1` (`0.8731`) with a Pure Modern 4-Family Quartet (`E06+E07_tta+E08+E09`) before `E10–E11` Soft Pseudo-Labeling (`9,495+` unanimous `>=0.90` test imgs). *(URGENT: Verify all 4 members — incl. `Luca Lorusso` — have joined Kaggle `TheRegressors` & submitted >=1 entry before Dec 8!)*
 
 ---
 
@@ -171,6 +171,11 @@ AN2DL - TheRegressors/                          [ID: 17XQhOakoV8YDeira6fenDRN3BE
 │       ├── learning_curves.png, confusion_matrix_E07.png, aug_preview_E07_384.png
 │       ├── oof_probs.npy, oof_probs_notta.npy, oof_probs_tta.npy, oof_shifted_probs.npy
 │       └── test_probs.npy, test_probs_notta.npy, test_probs_tta.npy, ensemble_v3_E06_E07_test_probs.npy, ensemble_4m_E03_E05_E06_E07_test_probs.npy
+│   └── E08_swinv2_base_256/                    [ID: 1NSaewZeie-U_FCHphTM4wOG16ETAGJxP]
+│       ├── checkpoints/fold{0..4}_best.pt
+│       ├── config.json, metrics.json, ensemble_E08_summary.json, gpu_runtime_versions.json
+│       ├── oof_probs.npy, oof_shifted_probs.npy
+│       └── test_probs.npy, ens_triad_test.npy
 ├── 06_submissions/                             [ID: 1Rxa5RhSBcG5Ltt3813MFPkX-HycoWMhE]
 │   ├── E01_convnext_small_baseline_cv0.8377.csv         [ID: 15A4Qeg-syP5XzDeiBo_7u3x4klMF5CZQ]
 │   ├── E02a_convnext_small_clean_cv0.8441.csv           [ID: 19QLMe6vmCJVd8KN8YWIJA85Phz5rGQ1I]
@@ -184,7 +189,10 @@ AN2DL - TheRegressors/                          [ID: 17XQhOakoV8YDeira6fenDRN3BE
 │   ├── E07_blend2_v3_E06_E07_cv0.8602.csv               [ID: 1nj0OEPBarAKotN6htEeZA4fmuH-bGtSi]
 │   ├── E07_blend4_normshift_E03_E05_E06_E07_cv0.8630.csv [ID: 1W3a7z4K4qSLi-IuWGcQW4AmLpPnec0-l]
 │   ├── E07_tta_blend2_v3_E06_E07_cv0.8628.csv           [ID: 1WjaoXVmHn_iJJgDZsAy5mh1KfApSNcGN]
-│   └── E07_tta_blend4_nll_E03_E05_E06_E07_cv0.8647.csv  [ID: 1S_s4MAitaPYHlsax7vRc3ql8sbhgPVNK]
+│   ├── E07_tta_blend4_nll_E03_E05_E06_E07_cv0.8647.csv  [ID: 1S_s4MAitaPYHlsax7vRc3ql8sbhgPVNK]
+│   ├── E08_swinv2_base_256_tta_cv0.8556.csv             [ID: 16HUW9Mg5Em-UMIOqbxjGfkGdBwLKUAa8]
+│   ├── E08_blend3_modern_E06_E07_E08_cv0.8646.csv       [ID: 1tGl9wHdHgnQvkvY4Y6WJYROaI9KMx-1x]
+│   └── E08_blend5_all_E03_E05_E06_E07_E08_cv0.8661.csv  [ID: 1o237ByS1zSv32HU-5lFrkk8E2aty_CfF]
 ├── 07_report_and_final_zip/                    [ID: 1eFfVi5IfYhkxX4LSWyYIVYXyDTkNFXp3]
 │   └── figures_E04/                            (5 Overleaf-ready PNG figures from E04)
 ├── experiment_log (Google Sheet, tab: experiment_log) [ID: 1iuo420qgLkB0gFsDOYSCPjFGKosZVzJiOGjtTQg1jpU]
@@ -253,7 +261,8 @@ AN2DL_TheRegressors_26-27/ (GitHub Private Repo)
     ├── E04_explainability_and_error_audit/  # summary_E04.json, calibration_ablation.json & gpu_runtime_versions.json
     ├── E05_eva02_base_336/             # config.json, metrics.json & ensemble_E03_E05_summary.json
     ├── E06_convnextv2_base_288/        # config.json, metrics.json & ensemble_E03_E05_E06_summary.json
-    └── E07_caformer_s36_384/           # config.json, metrics.json, ensemble summaries & runtime log
+    ├── E07_caformer_s36_384/           # config.json, metrics.json, ensemble summaries & runtime log
+    └── E08_swinv2_base_256/            # config.json, metrics.json, ensemble_E08_summary.json & runtime log
 ```
 
 ### Experiment Artifact Standard (`05_experiments/<EXP_NAME>/`)
@@ -357,6 +366,7 @@ Every new experiment (`E02`, `E03`, ...) MUST save:
 22. **2026-11-27 (`09_E07_caformer_s36_384.ipynb` -> `E07`, `E07_ens2`, `E07_ens4` Completed — NEW BEST `0.8690` Public LB, `#2 / 79` + `E07_tta` Catch + `ADVICE 27/11`)**: Executed all 5 folds cleanly on L4 (`~21–24m/fold`); standalone `E07` (`notta`) reached `0.8557` Clean OOF / `0.8574` Public LB (`Class 5 +0.0277`, `Class 6 +0.0159`), pure-`v3` `E06+E07` jumped to **`0.8683` LB**, and 4-model `E07_ens4` reached **`0.8630` Nested OOF / `0.8690` Public LB (`#2 / 79`, `-0.0041` behind `#1`)**. Checked `ADVICE 27/11 - Validation Split` in Logbook and audited `E07_notta` vs `E07_tta`, discovering `E07_tta` beats `E07_notta` on Normal-noise (`0.8535` vs `0.8507`, new #1 single!) and NLL (`0.4309` vs `0.4605`) and exporting 2 bonus NLL-calibrated `E07_tta` CSVs (`0.8628` pure-`v3` & **`0.8647` Clean / `0.8605` Shifted / `0.3962` NLL** 4-model). Proposed `E08` (`SwinV2-Base @384`) pending user go-ahead.
 23. **2026-11-27 (`E07b` Public LB Logged & Sharpness-Mirror Forensic Breakthrough)**: Submitted the 2 NLL-calibrated `E07_tta` blends (`E07b_ens2`: `0.8628` OOF -> **`0.8678` LB**; `E07b_ens4`: `0.8647` OOF -> **`0.8674` LB**). Deep forensic correlation audit across all 10 submitted runs revealed why `E07b_ens4` trailed `E07_ens4` (`0.8690`) and why `E06` (`0.8672`) beat `E07` (`0.8574`): **`25.0%` of real test (`3,688` imgs) has `laplacian_var < 398` vs only `0.5%` (`17` imgs) of normal-noise clean train (`48.01×` shift!)**, and `50%` has `lap < 712`. On `lap [398, 712)`, `E06` (`0.8483`) beats `E07` (`0.8209`/`0.8250`) by `+0.023–0.027`, while `Norm-TestPrior` (`NormTPr`) ranks all 4 single models identically to Public LB (`Pearson r = +0.8330`). Meanwhile, old `v2`-biased `DeterministicShiftedTransform` (`0%` ChannelPerm, `10%` blur, `15%` noise) halved `E06`'s NLL weight (`40% -> 20%`) and boosted `E03` (`26% -> 36%`) + `E07_tta` (`9% -> 24%`). Upgraded `E08` design to **`domain_shift_v4` + `ShiftedVal_v2` + `88M` orthogonal backbone** pending user approval.
 24. **2026-11-27 (`E08` Reset Cleanly to Single `SwinV2-Base @256` Option A — Native Colab MIME & Eager NCHW Stability)**: Diagnosed from initial Colab tests why `torch.compile` + `channels_last` + emulated `bfloat16` on Tesla T4 hung SwinV2 (`Inductor` window-roll/CPB issues) and why Drive showed `text/plain` without explicit `--mime-type`. Fixed `src/config.py` (`CC >= 8.0` native BF16 guard), added T4/L4 VRAM+worker auto-tuner, and rebuilt a clean single notebook [`10_E08_swinv2_base_256.ipynb`](https://colab.research.google.com/drive/1ph0XJxMEv8RfS7ALq3hlxnjYJT_ysg3k) (`Option A`, eager contiguous NCHW, `domain_shift_v4`, `ShiftedVal_v2`, `NormNoise + ShiftedVal_v2` checkpointing, always-TTA, Test-Aligned Nested-CV NLL ensembling), uploaded with `application/vnd.google.colaboratory` MIME and registered `ready` in `experiment_log`. `E09` remains cleanly `planned` post-`E08`.
+25. **2026-11-27 (`10_E08_swinv2_base_256.ipynb` -> `E08`, `E08_ens3`, `E08_ens5` Completed — NEW ALL-TIME BEST `0.8709` Public LB, `-0.0022` from `#1`!)**: Executed all 5 folds cleanly on `NVIDIA L4` (`PyTorch 2.14.1+cu130`, `timm 1.0.31`, native `bfloat16`, eager NCHW, zero stalls). Standalone `E08` (`SwinV2-Base @256 + domain_shift_v4`) reached **`0.8556` Clean OOF (`0.8482` no-TTA, `+0.0074` D4 TTA-8) / `0.8521` Shifted_v2 OOF / `0.8600` NormTPr / `0.8622` Public LB**, claimed **`#1` single on `lap [398,712)` (`0.8498`)**, boosted **`Class 0 = 0.5067 (+0.0290)`** and **`Class 6 = 0.8004 (+0.0207)`**, and fixed **`152` `E06` errors** and **`131` `E07_tta` errors**. Crucially, pure modern `v3/v4` Nested-CV Test-Aligned NLL blend **`E08_ens3` (`0.41*E06 + 0.25*E07_tta + 0.34*E08`) hit `0.8709` Public LB (`9,495/14,736` unanimous test predictions `>= 0.90`, `64.43%`)**, outperforming 5-model `E08_ens5` (`0.8699` LB, `0.8661` Clean OOF) which pulled `50%` weight back into legacy `domain_shift_v2` `E03+E05`. Upgraded `ORAL_STUDY_GUIDE.md` with complete Expected/Why/Obtained cards (`EDA`–`E13`) and prepared `E09` (`Clean EVA-02-Base @336 v4 without MixUp`) proposal.
 
 ### Experiment Results Summary
 | Exp ID | Variant / Key Changes | Offline Clean W-F1 (mean ± std) | Global Clean OOF W-F1 | Clean Unique OOF | Public LB | Status |
@@ -372,9 +382,19 @@ Every new experiment (`E02`, `E03`, ...) MUST save:
 | **`E06_ens3`** | Nested-CV temp-cal log-prob blend `0.32*E03 + 0.38*E05 + 0.30*E06` (`T=[0.9762, 0.8725, 0.9976]`) | `0.8627 ± 0.0085` | `0.8628` | `—` | `0.8659` | done |
 | **`E07`** | `caformer_s36.sail_in22k_ft_in1k_384` @384 + `domain_shift_v3` + StageLR + `LS=0.05` + `EMA(0.988)` + L4 Fast Engine v2 (`notta` selected) | `0.8559 ± 0.0066` | `0.8557` | `0.8531` | `0.8574` | done |
 | **`E07_ens2`** | Pure `v3` Nested-CV NormNoise+Shifted prob blend `0.535*E06 + 0.465*E07_notta` | `0.8599 ± 0.0079` | `0.8602` | `—` | `0.8683` | done |
-| **`E07_ens4`** | Test-aligned 4-Arch Nested-CV log-prob `0.26*E03 + 0.25*E05 + 0.40*E06 + 0.09*E07_notta` | `0.8629 ± 0.0079` | `0.8630` | `—` | **`0.8690`** | **done (BEST LB 0.8690, #2/79)** |
+| **`E07_ens4`** | Test-aligned 4-Arch Nested-CV log-prob `0.26*E03 + 0.25*E05 + 0.40*E06 + 0.09*E07_notta` | `0.8629 ± 0.0079` | `0.8630` | `—` | `0.8690` | done |
 | **`E07b_ens2`** | Pure `v3` Nested-CV temp-cal NLL-opt log-prob `0.49*E06 + 0.51*E07_tta` (`T=[1.0023, 0.9738]`) | `0.8626 ± 0.0094` | `0.8628` | `—` | `0.8678` | done |
-| **`E07b_ens4`** | 4-Arch Nested-CV temp-cal NLL-opt log-prob `0.36*E03 + 0.20*E05 + 0.20*E06 + 0.24*E07_tta` (`NLL=0.3962`) | **`0.8646 ± 0.0075`** | **`0.8647`** | `—` | `0.8674` | done |
+| **`E07b_ens4`** | 4-Arch Nested-CV temp-cal NLL-opt log-prob `0.36*E03 + 0.20*E05 + 0.20*E06 + 0.24*E07_tta` (`NLL=0.3962`) | `0.8646 ± 0.0075` | `0.8647` | `—` | `0.8674` | done |
+| **`E08`** | `swinv2_base_window12to16_192to256.ms_in22k_ft_in1k` @256 + `domain_shift_v4` + `ShiftedVal_v2` + `cpb_mlp` StageLR + eager NCHW + `D4-TTA8` | `0.8558 ± 0.0069` | `0.8556` | `0.8543` | `0.8622` | done |
+| **`E08_ens3`** | Pure modern `v3/v4` Test-Aligned Nested-CV NLL blend `0.41*E06 + 0.25*E07_tta + 0.34*E08` (`NormTPr=0.8714`, `NLL=0.4016`) | `0.8645 ± 0.0093` | `0.8646` | `—` | **`0.8709`** | **done (BEST LB 0.8709, -0.0022 from #1)** |
+| **`E08_ens5`** | All 5-Arch Nested-CV NLL blend `0.30*E03 + 0.20*E05 + 0.20*E06 + 0.10*E07_tta + 0.20*E08` (`NormTPr=0.8720`, `NLL=0.3945`) | **`0.8660 ± 0.0074`** | **`0.8661`** | `—` | `0.8699` | done |
+
+#### `E08` LB Breakthrough & Pure Modern Triad Validation (`0.8709` Public LB)
+- **Why Pure Modern `E08_ens3` (`0.8709` LB) Beat 5-Arch `E08_ens5` (`0.8699` LB)**:
+  - `E08` (`SwinV2-B @256 v4`) delivered exact orthogonal complementarity: `+0.0074` TTA-8 lift (`0.8482 -> 0.8556`), **`#1` single on blurry-mid test regime `lap [398,712)` (`0.8498`)**, strong **`Class 0 = 0.5067 (+0.0290)`** and **`Class 6 = 0.8004 (+0.0207)`**, and fixed `152` `E06` errors / `131` `E07_tta` errors (`E08 vs E06` Test agree `93.32%`).
+  - Combining only the three modern `domain_shift_v3/v4` models (`0.41*E06 + 0.25*E07_tta + 0.34*E08`) broke **`0.87`** cleanly (**`0.8709` LB**, `Oracle = 90.56%`, `9,495/14,736` unanimous test predictions `>= 0.90`). Conversely, adding legacy `domain_shift_v2` `E03+E05` in `E08_ens5` looked better on Clean CV (`0.8661` vs `0.8646`) only because `Clean-CV NLL` shifted **`50%` weight back onto `E03 (0.30) + E05 (0.20)`**, diluting `E06+E07_tta+E08` from `100%` to `50%` and dropping LB `-0.0010`.
+- **Two Remaining Gaps Defining `E09` (`EVA-02-Base @336 v4` Without `MixUp`)**:
+  - On the hardest `25%` defocused test quartile **`lap [0, 398)`**, `E08` scored `0.7431` while legacy `v2` **`E05` (`0.8235`)** and `E06` (`0.8137`) still lead — and `E06`/`E07_tta` (`0.8421`/`0.8496`) cover `Class 4` where `E08` dipped (`0.7928`). Upgrading `EVA-02-Base @336` onto **`domain_shift_v4` (`RandomDownscaleBlur p=0.30`), ZERO `MixUp`, `25` epochs, `LLRD=0.80`, eager NCHW** gives a **Pure Modern 4-Family Quartet (`E06 + E07_tta + E08 + E09`)** before `E10–E11` Semi-Supervised Soft Pseudo-Labeling.
 
 #### `E07b` LB Audit & Sharpness-Mirror Breakthrough (`ADVICE 27/11` Proof)
 - **Why `E06` (`0.8672` LB) Crushed `E07` (`0.8574` LB) — `48×` Smoothness Domain Shift**: Real test `laplacian_var` quartiles are `25% = 398`, `50% = 712`, `75% = 1,342`. In Norm-noise Clean Train (`n=3,261`), **`lap [0, 398)` is `25.0%` of Test (`3,688` imgs) vs only `0.5%` (`17` imgs) of Train (`48.01×` ratio!)**, and combined `VerySmooth (<712)` is **`50.0%` of Test** vs **`18.2%` (`729` imgs) of Clean Train**:
@@ -447,11 +467,11 @@ Every new experiment (`E02`, `E03`, ...) MUST save:
 ### Phase 1 — High-Resolution (`384×384`) Orthogonal Backbones on `domain_shift_v3` (`Nov 27 – Nov 30`)
 6. **`E07` — `CAFormer-S36 @ 384×384` (`caformer_s36.sail_in22k_ft_in1k_384`) + `domain_shift_v3` — DONE (`0.8557` / `0.8574` LB; `E07_ens2 = 0.8683` LB; `E07_ens4 = 0.8690` LB `#2/79`)**:
    - Completed all 5 folds on L4 via [`09_E07_caformer_s36_384.ipynb`](https://colab.research.google.com/drive/19zy0NMQzCIoEBMd-97-COPi9G4GgF46w); `E07_tta` forensic audit unlocked bonus NLL-calibrated blends (`0.8628` pure-`v3`, **`0.8647` Clean / `0.8605` Shifted / `0.3962` NLL** 4-model).
-7. **`E08` — `SwinV2-Base @ 256×256` (`swinv2_base_window12to16_192to256.ms_in22k_ft_in1k`) + `domain_shift_v4` + `ShiftedVal_v2` — `READY` (Option A)**:
-   - Rebuilt from scratch as [`10_E08_swinv2_base_256.ipynb`](https://colab.research.google.com/drive/1ph0XJxMEv8RfS7ALq3hlxnjYJT_ysg3k) (`88M`, Hierarchical Shifted-Window Scaled Cosine Attention, zero upscale blur, `cpb_mlp`/`logit_scale` no-decay StageLR, `~12–15m/fold` L4).
-   - Runs in **eager contiguous NCHW** (`use_torch_compile=False`, `use_channels_last=False`) with automatic L4/T4 hardware tuning, `domain_shift_v4` (`RandomDownscaleBlur p=0.30` + `GaussianBlur p=0.30` + `ChannelPerm p=0.15`), `NormNoise + ShiftedVal_v2` checkpointing, always-TTA export, and **`run_nested_cv_test_aligned_nll_blend`** (`E06+E07_tta+E08` triad & 5-model blend).
-8. **`E09` — 5th Family (`EVA-02-Base @336 v4` Clean Without `MixUp`, Option B) / Targeted Ablation — `planned`**:
-   - To be finalized right after inspecting `E08` results (`E09a`: `EVA-02-Base @336 v4` without `MixUp`; optional `EfficientNetV2-M` or `ConvNeXtV2-Base @384`), keeping the entire roadmap cleanly inside `E13`.
+7. **`E08` — `SwinV2-Base @ 256×256` (`swinv2_base_window12to16_192to256.ms_in22k_ft_in1k`) + `domain_shift_v4` + `ShiftedVal_v2` — DONE (`0.8556` OOF / `0.8622` LB; `E08_ens3 = 0.8709` NEW BEST LB!; `E08_ens5 = 0.8699` LB)**:
+   - Executed all 5 folds cleanly on L4 in eager contiguous NCHW via [`10_E08_swinv2_base_256.ipynb`](https://colab.research.google.com/drive/1ph0XJxMEv8RfS7ALq3hlxnjYJT_ysg3k): **`0.8556` Clean OOF (`+0.0074` D4 TTA-8) / `0.8521` Shifted_v2 / `0.8600` NormTPr / `0.8622` Public LB** (`#1` single on `lap [398,712)` = `0.8498`, `Class 0 = 0.5067`, `Class 6 = 0.8004`, fixes `152` `E06` & `131` `E07_tta` errors).
+   - Pure modern `v3/v4` Test-Aligned Nested-CV NLL blend **`E08_ens3` (`0.41*E06 + 0.25*E07_tta + 0.34*E08`) broke `0.87` at `0.8709` Public LB (`-0.0022` from `#1` `0.8731`!)**, beating `E08_ens5` (`0.8699` LB, `0.8661` OOF) where legacy `v2` models pulled `50%` weight back.
+8. **`E09` — Clean `EVA-02-Base @336` (`domain_shift_v4`, ZERO `MixUp`, `25` epochs, `LLRD=0.80`) — `planned` (Awaiting User Go-Ahead)**:
+   - Replaces legacy `v2` `E05` (already `#1` on extreme defocused quartile `lap [0,398)` at `0.8235`!) with a clean eager-NCHW `domain_shift_v4` `EVA-02-Base @336` to assemble the **Pure Modern 4-Family Quartet (`E06 + E07_tta + E08 + E09`)** targeting `#1` (`> 0.8731`) before `E10–E11` Soft Pseudo-Labeling (`9,495+` unanimous test imgs).
 
 ### Phase 2 — Semi-Supervised Teacher→Student Soft Pseudo-Labeling (`Dec 1 – Dec 3`)
 9. **`E10` — Teacher Ensemble Audit & Soft Pseudo-Label Pool (`14,736` Test Images) — `planned`**:

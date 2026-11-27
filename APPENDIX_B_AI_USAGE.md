@@ -12,10 +12,10 @@
   - **Usage Scope**:
     - Designing and scaffolding forensic EDA notebooks (`01_eda_forensic.ipynb`, `02_eda_deep_dive.ipynb`) and summarizing statistical domain shifts and near-duplicate diagnostics.
     - Writing reproducible frozen CV split logic (`src/build_frozen_folds.py`, `StratifiedGroupKFold` at cosine similarity `>= 0.990`).
-    - Authoring modular PyTorch package code (`src/config.py`, `src/dataset.py`, `src/augmentations.py`, `src/explainability.py`, `src/ensembling.py`, `src/metrics.py`) and experiment notebooks (`03_E01`–`09b_E07b`).
+    - Authoring modular PyTorch package code (`src/config.py`, `src/dataset.py`, `src/augmentations.py`, `src/explainability.py`, `src/ensembling.py`, `src/metrics.py`) and experiment notebooks (`03_E01`–`10_E08`).
     - Maintaining project documentation (`README.md`, `PROJECT_CONTEXT.md`, `APPENDIX_B_AI_USAGE.md`, `ORAL_STUDY_GUIDE.md`) and synchronizing artifacts across Google Drive, Google Sheets (`experiment_log`), and private GitHub (`AN2DL_TheRegressors_26-27`).
   - **Human Ownership & Verification** *(aligned with AN2DL Lecture 00 & Prof. Lomurno's Logbook `25/11` policy)*:
-    - All GPU training executions, Kaggle submissions, hyperparameter approvals, experimental decisions (`E01`–`E07b`), code understanding/oral defense readiness, and final PDF report authorship are performed and verified directly by **Team `TheRegressors`** (`Gabriele Martorano`, `Ludovico Odoardi`, `Luca Lorusso`, `Daria Mangia`).
+    - All GPU training executions, Kaggle submissions, hyperparameter approvals, experimental decisions (`E01`–`E08`), code understanding/oral defense readiness, and final PDF report authorship are performed and verified directly by **Team `TheRegressors`** (`Gabriele Martorano`, `Ludovico Odoardi`, `Luca Lorusso`, `Daria Mangia`).
 
 ---
 
@@ -34,18 +34,18 @@
 - **`caformer_s36.sail_in22k_ft_in1k_384`** *(CAFormer-S36 hybrid MetaFormer combining Depthwise Separable Convolutions in Stages 1–2 and Multi-Head Self-Attention in Stages 3–4, pretrained on ImageNet-22k and fine-tuned on ImageNet-1k at native `384 x 384` via `timm`)*:
   - **Usage**: Executed in **`E07`** (`09_E07_caformer_s36_384.ipynb`, `done`) on NVIDIA L4 (`channels_last` + `torch.compile`, L4 Fast Engine v2) using `domain_shift_v3`, stage-wise LR decay (`0.40x..2.00x`), `LS=0.05`, `EMA(0.988)`, and `D4` TTA. Achieved **`0.8557` Clean OOF / `0.8574` Public LB** standalone (`notta`), **`0.8683` LB** in pure-`v3` `E07_ens2`, and **`0.8690` LB (#2 / 79 teams)** in 4-model `E07_ens4` (plus cached `E07_tta` achieving `0.8535` Normal-noise single & `0.8647` Nested Clean in zero-retraining NLL-opt blend).
 - **`swinv2_base_window12to16_192to256.ms_in22k_ft_in1k`** *(Swin Transformer V2 Base with Hierarchical Shifted-Window Scaled Cosine Attention & Continuous Relative Position Bias `cpb_mlp`, pretrained on ImageNet-22k and fine-tuned on ImageNet-1k at native `256 x 256` via `timm`)*:
-  - **Usage**: Prepared in **`E08`** (`10_E08_swinv2_base_256.ipynb`, `ready`) using `domain_shift_v4` (`RandomDownscaleBlur` + `RandomChannelPermutation`), `ShiftedVal_v2`, `cpb_mlp`/`logit_scale` no-decay StageLR, `EMA(0.988)`, eager contiguous NCHW execution (`torch.compile=False`, `channels_last=False`), `D4-TTA8`, and Test-Aligned Weighted NLL ensembling.
+  - **Usage**: Executed in **`E08`** (`10_E08_swinv2_base_256.ipynb`, `done` on NVIDIA L4) using `domain_shift_v4` (`RandomDownscaleBlur` + `RandomChannelPermutation`), `ShiftedVal_v2`, `cpb_mlp`/`logit_scale` no-decay StageLR, `EMA(0.988)`, eager contiguous NCHW execution (`torch.compile=False`, `channels_last=False`), and `8-view D4 TTA`. Achieved **`0.8556` Clean OOF / `0.8622` Public LB** standalone (`#1` single on blurry-mid bin `lap [398,712)` = `0.8498`), and pure-modern Nested-CV NLL-opt blend **`E08_ens3` (`E06 + E07_tta + E08`)** reached **`0.8646` Nested Clean OOF / `0.8709` Public LB (NEW TEAM BEST)** while 5-model `E08_ens5` achieved **`0.8661` Clean OOF / `0.8699` LB**.
 
 ---
 
 ## 3. Open-Source Software Libraries, Infrastructure & External Tools
 
 ### Core Python & Deep Learning Stack
-> *Exact GPU runtime versions verified on Google Colab Pro (`NVIDIA L4`, CUDA `13.0`) via `src.config.log_runtime_versions()` during `E04` on `2026-11-26` (`05_experiments/E04_explainability_and_error_audit/gpu_runtime_versions.json`, Drive ID `1v67bVoUYBqwtg_cF_nau_UXBP2giYfHo`).*
+> *Exact GPU runtime versions verified on Google Colab Pro (`NVIDIA L4`, CUDA `13.0`) via `src.config.log_runtime_versions()` during `E04`–`E08` (`05_experiments/E08_swinv2_base_256/gpu_runtime_versions.json`).*
 
 - **`Python`**: `3.13.16` (Google Colab Pro GPU runtime)
 - **`PyTorch`**: `2.14.1+cu130` (`CUDA 13.0`, `torch.bfloat16` mixed precision on `NVIDIA L4` via `torch.amp.autocast`) & **`torchvision`**: `0.29.1+cu130` — model training, AdamW, cosine LR scheduling, `ColorJitter`, `GaussianBlur`, `RandomErasing`, and functional transforms.
-- **`timm`**: `1.0.31` — pretrained vision model loading (`vit_base_patch14_dinov2.lvd142m`, `convnext_small.fb_in22k_ft_in1k`, `eva02_base_patch14_448.mim_in22k_ft_in22k_in1k`, `convnextv2_base.fcmae_ft_in22k_in1k_384`, `caformer_s36.sail_in22k_ft_in1k_384`) with `drop_path_rate` and dynamic CLIP/ImageNet data-config resolution.
+- **`timm`**: `1.0.31` — pretrained vision model loading (`vit_base_patch14_dinov2.lvd142m`, `convnext_small.fb_in22k_ft_in1k`, `eva02_base_patch14_448.mim_in22k_ft_in22k_in1k`, `convnextv2_base.fcmae_ft_in22k_in1k_384`, `caformer_s36.sail_in22k_ft_in1k_384`, `swinv2_base_window12to16_192to256.ms_in22k_ft_in1k`) with `drop_path_rate` and dynamic CLIP/ImageNet data-config resolution.
 - **`OpenCV` (`cv2`)**: `4.14.0` (Colab GPU runtime; `5.0.0` on CPU probe) — reflect-padded affine transformations (`cv2.warpAffine` with `cv2.BORDER_REFLECT_101` in `RandomReflectAffine`), `COLORMAP_INFERNO` Grad-CAM overlays, and Laplacian sharpness diagnostics.
 - **`scikit-learn`**: `1.6.1` — Weighted F1 metric (`f1_score(..., average='weighted')`), `StratifiedGroupKFold`, confusion matrices, `log_loss`, `TSNE`, `NearestNeighbors`.
 - **`NumPy`**: `2.4.6` | **`pandas`**: `2.2.3` | **`SciPy`**: `1.16.3` (`scipy.optimize.minimize`) | **`Pillow` (`PIL`)**: `11.3.0`.
@@ -98,6 +98,6 @@
 - **`2026-11-27` — `E07`, `E07_ens2`, `E07_ens4` & `E07b` (`09_E07_caformer_s36_384.ipynb` & `09b_E07_tta_audit_and_nll_blend.ipynb`, `done` — Public LB = `0.8574` / `0.8683` / **`0.8690`** / `0.8678` / `0.8674`, `#2 / 79` teams)**:
   - *Executed & Submitted by*: `Gabriele Martorano` / `Team TheRegressors` | *AI Assistant*: `Google Antigravity` (`E07` L4 Fast Engine v2 notebook, `src/ensembling.py` modular Nested-CV smooth-NLL engine, standalone `09b_E07_tta_audit_and_nll_blend.ipynb` reproducible CPU audit, sharpness-regime `lap < 398` / `< 712` & `NormTPr` correlation forensic diagnosis, & upgraded `E08` `domain_shift_v4` + `ShiftedVal_v2` proposal)
   - *Models / Tools Used*: `caformer_s36.sail_in22k_ft_in1k_384` (`timm 1.0.31`, native `@384`), `PyTorch 2.14.1+cu130` (`CUDA 13.0`, `bfloat16`, `channels_last`, `torch.compile`), `SciPy 1.16.3` (`minimize_scalar`, Pearson/Spearman diagnostics), `domain_shift_v3`, `Google Colab Pro` (`NVIDIA L4`).
-- **`2026-11-27` — `E08` Prepared Cleanly (`10_E08_swinv2_base_256.ipynb`, Option A — `ready`)**:
-  - *Prepared by*: `Gabriele Martorano` / `Team TheRegressors` | *AI Assistant*: `Google Antigravity` (`RandomDownscaleBlur`, `domain_shift_v4`, `ShiftedVal_v2` in `src/augmentations.py`; `compute_test_aligned_sample_weights` & `run_nested_cv_test_aligned_nll_blend` in `src/ensembling.py`; native `CC >= 8.0` BF16 guard in `src/config.py`; eager NCHW `10_E08_swinv2_base_256.ipynb` + `pyflakes` check)
-  - *Models / Tools Used*: `swinv2_base_window12to16_192to256.ms_in22k_ft_in1k` (`timm 1.0.31`, native `@256`), `domain_shift_v4`, `ShiftedVal_v2`, `Google Colab Pro` (`NVIDIA L4` / `Tesla T4` auto-tuned).
+- **`2026-11-27` — `E08`, `E08_ens3` & `E08_ens5` (`10_E08_swinv2_base_256.ipynb`, `done` — Public LB = `0.8622` / **`0.8709`** / `0.8699`)**:
+  - *Executed & Submitted by*: `Gabriele Martorano` / `Team TheRegressors` | *AI Assistant*: `Google Antigravity` (`RandomDownscaleBlur`, `domain_shift_v4`, `ShiftedVal_v2` in `src/augmentations.py`; `compute_test_aligned_sample_weights` & `run_nested_cv_test_aligned_nll_blend` in `src/ensembling.py`; native `CC >= 8.0` BF16 guard in `src/config.py`; eager NCHW `10_E08_swinv2_base_256.ipynb`, post-run forensic audit & `ORAL_STUDY_GUIDE.md` Expected/Why/Obtained study cards)
+  - *Models / Tools Used*: `swinv2_base_window12to16_192to256.ms_in22k_ft_in1k` (`timm 1.0.31`, native `@256`), `PyTorch 2.14.1+cu130` (`CUDA 13.0`, native `bfloat16`), `SciPy 1.16.3` (`minimize_scalar`), `domain_shift_v4`, `ShiftedVal_v2`, `Google Colab Pro` (`NVIDIA L4`).
