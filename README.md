@@ -111,7 +111,8 @@ AN2DL_TheRegressors_26-27/
 │   ├── 08_E06_convnextv2_base_288.ipynb
 │   ├── 09_E07_caformer_s36_384.ipynb
 │   ├── 09b_E07_tta_audit_and_nll_blend.ipynb
-│   └── 10_E08_swinv2_base_256.ipynb
+│   ├── 10_E08_swinv2_base_256.ipynb
+│   └── 11_E09_eva02_base_336_v4.ipynb
 └── results/
     ├── auto_runs_log.csv
     ├── eda/                                    # Lightweight JSON/CSV EDA summaries

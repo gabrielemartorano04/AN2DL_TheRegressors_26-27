@@ -120,9 +120,9 @@ Se all'orale vi chiedono *"Raccontatemi la vostra strategia"*, la risposta segue
 
 ### Prossimi esperimenti pianificati (`E09` → `E13`)
 
-11. **`E09` — Clean `EVA-02-Base @336` con `domain_shift_v4` SENZA `MixUp` (in attesa di ok)**
-    - **Cosa ci aspettiamo**: singolo a `~0.858–0.865` Clean OOF & `~0.864–0.869` LB, e soprattutto un **Quartetto Puro Moderno `v3/v4` (`E06 + E07_tta + E08 + E09`) a `~0.873–0.876` Public LB (puntando al `#1`!)**.
-    - **Perché**: il vecchio `E05` era **già `#1` assoluto sul quartile test più estremo `lap [0, 398)` (`0.8235`)** pur essendo penalizzato da `MixUp + 20 epoche + domain_shift_v2`! Rilanciare `EVA-02-B @336` in eager NCHW con `domain_shift_v4` (`RandomDownscaleBlur`), **zero `MixUp`**, `25` epoche e `LLRD=0.80` sostituisce l'unico anello vecchio mancante (`v2 -> v4`) sul regime più sfocato del test.
+11. **`E09` — Clean `EVA-02-Base @336` con `domain_shift_v4` SENZA `MixUp` — `READY` (`11_E09_eva02_base_336_v4.ipynb`)**
+    - **Cosa ci aspettiamo**: singolo a `~0.858–0.865` Clean OOF & `~0.864–0.869` LB, e soprattutto un **Quartetto Puro Moderno `v3/v4` (`E06 + E07_tta + E08 + E09`, grid `step=0.05`) a `~0.873–0.876` Public LB (puntando al `#1`!)**.
+    - **Perché**: il vecchio `E05` era **già `#1` assoluto sul quartile test più estremo `lap [0, 398)` (`0.8235`)** pur essendo penalizzato da `MixUp + 20 epoche + domain_shift_v2`! Rilanciare `EVA-02-B @336` in eager NCHW con `domain_shift_v4` (`RandomDownscaleBlur`), **zero `MixUp`**, `25` epoche, `LLRD=0.80` (`lr=1e-4`, `head=2.5x`, `eval_bs=64`) e **selezione checkpoint `NormNoise` su entrambi `Clean` e `ShiftedVal_v2`** (immune alle `734` immagini speckle) sostituisce l'unico anello vecchio mancante sul regime più sfocato del test.
 12. **`E10` — Soft Pseudo-Labeling (Round 1, Semi-Supervised, es. `ConvNeXtV2-B` / `SwinV2-B`)**
     - **Cosa ci aspettiamo**: `+0.003–0.006` sul modello singolo e ulteriore stabilità su `Class 0/5/6/7`.
     - **Perché**: abbiamo **`14.736` immagini test** (di cui `9.495+`, cioè il `64.43%`, già unanimi a confidenza `>= 0.90` in `E08_ens3`). Generando **soft pseudo-label calibrate dal Teacher `E06+E07_tta+E08+E09`** SOLO sui test sample ad alta confidenza (*strictly per-fold* in training, **mai** in validation per zero leakage!), lo studente apprende la vera distribuzione ottica del test (incluso il `25%` defocus `lap < 398`).
