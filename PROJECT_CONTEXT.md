@@ -117,7 +117,8 @@ AN2DL - TheRegressors/                          [ID: 17XQhOakoV8YDeira6fenDRN3BE
 │   ├── 06_E04_explainability_and_error_audit.ipynb [ID: 17WLliE0Fqa7klGhkoMowyXT4WzuJR0_-]
 │   ├── 07_E05_eva02_base_336.ipynb               [ID: 1XLPqMsTZKoJWDMbKRJWMR6Scxhd_YDER]
 │   ├── 08_E06_convnextv2_base_288.ipynb          [ID: 11rQ-PKwyLYxawxYYrqHS101K6QXoIrqu]
-│   └── 09_E07_caformer_s36_384.ipynb             [ID: 19zy0NMQzCIoEBMd-97-COPi9G4GgF46w]
+│   ├── 09_E07_caformer_s36_384.ipynb             [ID: 19zy0NMQzCIoEBMd-97-COPi9G4GgF46w]
+│   └── 09b_E07_tta_audit_and_nll_blend.ipynb     [ID: 1UMR2C4vT2Qs8n4vxDR3SojCdL2CeW98Y]
 ├── 04_eda_outputs/                             [ID: 1Y4TJkL2tmtCxlQncJam4n9xYexyvGDqj]
 │   ├── 01_class_distribution.png … 09_deep_dive_test_regimes.png
 │   ├── domain_shift_ks_table.csv, eda_summary.json, deep_dive_summary.json
@@ -207,6 +208,7 @@ AN2DL - TheRegressors/                          [ID: 17XQhOakoV8YDeira6fenDRN3BE
 - **Colab Notebook 07 (`07_E05_eva02_base_336.ipynb`)**: `https://colab.research.google.com/drive/1XLPqMsTZKoJWDMbKRJWMR6Scxhd_YDER`
 - **Colab Notebook 08 (`08_E06_convnextv2_base_288.ipynb`)**: `https://colab.research.google.com/drive/11rQ-PKwyLYxawxYYrqHS101K6QXoIrqu`
 - **Colab Notebook 09 (`09_E07_caformer_s36_384.ipynb`)**: `https://colab.research.google.com/drive/19zy0NMQzCIoEBMd-97-COPi9G4GgF46w`
+- **Colab Notebook 09b (`09b_E07_tta_audit_and_nll_blend.ipynb`)**: `https://colab.research.google.com/drive/1UMR2C4vT2Qs8n4vxDR3SojCdL2CeW98Y`
 
 ```text
 AN2DL_TheRegressors_26-27/ (GitHub Private Repo)
@@ -222,6 +224,7 @@ AN2DL_TheRegressors_26-27/ (GitHub Private Repo)
 │   ├── dataset.py                      # RAM preloader + GalaxyDataset + frozen folds.csv & test loader
 │   ├── augmentations.py                # d4_baseline & domain_shift_v1/v2/v3 + RandomChannelPermutation + MixUp + 8-view D4 TTA
 │   ├── explainability.py               # GradCAM, D4 Augmented Grad-CAM, overlay helper & Nested-CV calibration audit
+│   ├── ensembling.py                   # Leakage-free Nested-CV temp calibration & smooth NLL simplex ensembling
 │   ├── metrics.py                      # Weighted F1, full OOF report, confusion matrix, training curves, submission check
 │   └── build_frozen_folds.py           # Reproducible StratifiedGroupKFold (cos>=0.990) generator
 ├── splits/
@@ -235,7 +238,8 @@ AN2DL_TheRegressors_26-27/ (GitHub Private Repo)
 │   ├── 06_E04_explainability_and_error_audit.ipynb
 │   ├── 07_E05_eva02_base_336.ipynb
 │   ├── 08_E06_convnextv2_base_288.ipynb
-│   └── 09_E07_caformer_s36_384.ipynb
+│   ├── 09_E07_caformer_s36_384.ipynb
+│   └── 09b_E07_tta_audit_and_nll_blend.ipynb
 └── results/
     ├── auto_runs_log.csv
     ├── eda/                            # Lightweight JSON/CSV EDA summaries

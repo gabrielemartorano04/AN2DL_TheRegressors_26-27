@@ -64,6 +64,10 @@ Se all'orale vi chiedono *"Raccontatemi la vostra strategia"*, la risposta segue
 - **Cosa contiene**: `GradCAM` (classe PyTorch con context manager e `.remove()`), `apply_d4_view()`, `invert_d4_view()`, `augmented_grad_cam_d4()`, `overlay_heatmap()`, `fit_nested_cv_calibration()`.
 - **Perché è fatto così**: implementiamo **Augmented Grad-CAM** (Lez. 9 del prof. Boracchi) calcolando la mappa Grad-CAM su tutte le `8` viste diedrali $D_4$, invertendo ogni mappa alle coordinate originali prima della media per eliminare il rumore di singola orientazione; inoltre `fit_nested_cv_calibration()` usa la **nested 5-fold CV** (Lez. 3) su `Clean + Shifted OOF` per verificare che eventuali moltiplicatori di classe non overfittino.
 
+### `src/ensembling.py` *(aggiunto in `E07b`)*
+- **Cosa contiene**: `apply_temperature()`, `fit_temperature_nll()`, `blend_probs()`, `build_simplex_grid()`, `run_nested_cv_nll_blend()`, `compute_consensus_stats()`.
+- **Perché è fatto così**: implementa in modo modulare e riproducibile l'algoritmo di **calibrazione Nested-CV + ensemble log-probabilistico su NLL liscia**. Su ogni fold esterno `k`, stima le temperature `T_m` sui soli campioni `Normal-noise Clean` dei 4 fold interni (evitando il bias dei 734 campioni train speckle) e trova i pesi sul simplesso che minimizzano `0.5 * NLL(NormNoise Clean) + 0.5 * NLL(Shifted)` — funzione convessa e molto meno rumorosa della W-F1 a gradini — producendo in `09b_E07_tta_audit_and_nll_blend.ipynb` i 2 blend `E07_tta` (`0.8628` e `0.8647`) bit-per-bit.
+
 ---
 
 ## 2. Top 12 Domande & Risposte da Esame Orale (collegate alle slide)

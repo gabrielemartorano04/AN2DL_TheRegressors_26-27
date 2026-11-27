@@ -12,7 +12,7 @@
   - **Usage Scope**:
     - Designing and scaffolding forensic EDA notebooks (`01_eda_forensic.ipynb`, `02_eda_deep_dive.ipynb`) and summarizing statistical domain shifts and near-duplicate diagnostics.
     - Writing reproducible frozen CV split logic (`src/build_frozen_folds.py`, `StratifiedGroupKFold` at cosine similarity `>= 0.990`).
-    - Authoring modular PyTorch package code (`src/config.py`, `src/dataset.py`, `src/augmentations.py`, `src/explainability.py`, `src/metrics.py`) and experiment notebooks (`03_E01`–`09_E07`).
+    - Authoring modular PyTorch package code (`src/config.py`, `src/dataset.py`, `src/augmentations.py`, `src/explainability.py`, `src/ensembling.py`, `src/metrics.py`) and experiment notebooks (`03_E01`–`09b_E07b`).
     - Maintaining project documentation (`README.md`, `PROJECT_CONTEXT.md`, `APPENDIX_B_AI_USAGE.md`, `ORAL_STUDY_GUIDE.md`) and synchronizing artifacts across Google Drive, Google Sheets (`experiment_log`), and private GitHub (`AN2DL_TheRegressors_26-27`).
   - **Human Ownership & Verification** *(aligned with AN2DL Lecture 00 & Prof. Lomurno's Logbook `25/11` policy)*:
     - All GPU training executions, Kaggle submissions, hyperparameter approvals, experimental decisions (`E01`–`E05`), code understanding/oral defense readiness, and final PDF report authorship are performed and verified directly by **Team `TheRegressors`** (`Gabriele Martorano`, `Ludovico Odoardi`, `Luca Lorusso`, `Daria Mangia`).
@@ -93,6 +93,6 @@
 - **`2026-11-26` — `E06` & `E06_ens3` (`08_E06_convnextv2_base_288.ipynb`, `done` — Public LB = **`0.8672`** / `0.8659`, `#2 / 68` teams)**:
   - *Executed by*: `Gabriele Martorano` / `Team TheRegressors` | *AI Assistant*: `Google Antigravity` (`RandomChannelPermutation` & `domain_shift_v3` in `src/augmentations.py`, `preload_images_to_ram` in `src/dataset.py`, L4 Fast Engine v2 `channels_last` + `torch.compile`, post-run audit & `E07` plan)
   - *Models / Tools Used*: `convnextv2_base.fcmae_ft_in22k_in1k_384` (`timm 1.0.31`, `@288`), `PyTorch 2.14.1+cu130` (`CUDA 13.0`, `bfloat16`, `torch.compile`), `SciPy 1.16.3` (`minimize_scalar`), `torchvision 0.29.1+cu130`, `OpenCV 4.14.0`, `Google Colab Pro` (`NVIDIA L4`).
-- **`2026-11-27` — `E07`, `E07_ens2` & `E07_ens4` (`09_E07_caformer_s36_384.ipynb`, `done` — Public LB = `0.8574` / `0.8683` / **`0.8690`**, `#2 / 79` teams)**:
-  - *Executed & Submitted by*: `Gabriele Martorano` / `Team TheRegressors` | *AI Assistant*: `Google Antigravity` (`E07` L4 Fast Engine v2 notebook, post-run `E07_notta` vs `E07_tta` calibration audit, zero-retraining NLL-optimized `E07_tta` blend CSVs & `E08` SwinV2-Base proposal)
+- **`2026-11-27` — `E07`, `E07_ens2` & `E07_ens4` (`09_E07_caformer_s36_384.ipynb` & `09b_E07_tta_audit_and_nll_blend.ipynb`, `done` — Public LB = `0.8574` / `0.8683` / **`0.8690`**, `#2 / 79` teams)**:
+  - *Executed & Submitted by*: `Gabriele Martorano` / `Team TheRegressors` | *AI Assistant*: `Google Antigravity` (`E07` L4 Fast Engine v2 notebook, `src/ensembling.py` modular Nested-CV smooth-NLL engine, standalone `09b_E07_tta_audit_and_nll_blend.ipynb` reproducible CPU audit & `E08` SwinV2-Base proposal)
   - *Models / Tools Used*: `caformer_s36.sail_in22k_ft_in1k_384` (`timm 1.0.31`, native `@384`), `PyTorch 2.14.1+cu130` (`CUDA 13.0`, `bfloat16`, `channels_last`, `torch.compile`), `SciPy 1.16.3` (`minimize_scalar`), `domain_shift_v3`, `Google Colab Pro` (`NVIDIA L4`).
