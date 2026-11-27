@@ -93,9 +93,9 @@ AN2DL_TheRegressors_26-27/
 │   ├── __init__.py
 │   ├── config.py                       # Paths, seeding, AMP/GPU helper, SSD unpack, GitHub sync, runtime version logger
 │   ├── dataset.py                      # RAM preloader + GalaxyDataset + frozen folds.csv & test loader
-│   ├── augmentations.py                # d4_baseline & domain_shift_v1/v2/v3 + RandomChannelPermutation + MixUp + 8-view D4 TTA
+│   ├── augmentations.py                # d4_baseline & domain_shift_v1/v2/v3/v4 + DownscaleBlur + ShiftedVal_v1/v2 + TTA
 │   ├── explainability.py               # GradCAM, D4 Augmented Grad-CAM, overlay helper & Nested-CV calibration audit
-│   ├── ensembling.py                   # Leakage-free Nested-CV temp calibration & smooth NLL simplex ensembling
+│   ├── ensembling.py                   # Leakage-free Nested-CV temp calibration & Test-Aligned weighted NLL ensembling
 │   ├── metrics.py                      # Weighted F1, full OOF report, confusion matrix, training curves, submission check
 │   └── build_frozen_folds.py           # Reproducible StratifiedGroupKFold (cos>=0.990) generator
 ├── splits/
@@ -110,7 +110,9 @@ AN2DL_TheRegressors_26-27/
 │   ├── 07_E05_eva02_base_336.ipynb
 │   ├── 08_E06_convnextv2_base_288.ipynb
 │   ├── 09_E07_caformer_s36_384.ipynb
-│   └── 09b_E07_tta_audit_and_nll_blend.ipynb
+│   ├── 09b_E07_tta_audit_and_nll_blend.ipynb
+│   ├── 10a_E08a_swinv2_base_256_v4.ipynb
+│   └── 10b_E08b_eva02_base_336_v4.ipynb
 └── results/
     ├── auto_runs_log.csv
     ├── eda/                                    # Lightweight JSON/CSV EDA summaries

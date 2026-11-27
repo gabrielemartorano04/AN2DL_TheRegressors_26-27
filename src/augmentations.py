@@ -121,6 +121,29 @@ class RandomChannelPermutation:
         return tensor[list(perm), :, :]
 
 
+class RandomDownscaleBlur:
+    """Apply physical optical defocus via bilinear downsampling followed by bicubic upscaling.
+
+    Unlike a fixed 5x5 Gaussian kernel alone, downsampling to 55%-88% resolution and upscaling
+    back reproduces telescope PSF / seeing softening matching the real test Laplacian variance
+    distribution (50% of test < 712, 25% < 398 vs only 18.2% and 0.5% in normal clean train).
+    """
+
+    def __init__(self, scale_range: Tuple[float, float] = (0.55, 0.88), p: float = 0.30):
+        self.scale_range = (float(scale_range[0]), float(scale_range[1]))
+        self.p = float(p)
+
+    def __call__(self, img: Image.Image) -> Image.Image:
+        if random.random() >= self.p:
+            return img
+        w, h = img.size
+        scale = random.uniform(self.scale_range[0], self.scale_range[1])
+        sw = max(16, int(round(w * scale)))
+        sh = max(16, int(round(h * scale)))
+        small = img.resize((sw, sh), Image.Resampling.BILINEAR)
+        return small.resize((w, h), Image.Resampling.BICUBIC)
+
+
 class RandomRGBNoise:
     """Inject additive per-pixel RGB Gaussian/speckle noise uniformly across all classes.
 
@@ -144,10 +167,14 @@ class RandomRGBNoise:
 class DeterministicShiftedTransform:
     """Reproducible domain-shifted validation transform keyed by image index.
 
-    Mirrors verified test-set domain-shift rates for offline stress-testing:
-    - ~26% strong color/hue + per-channel gain shifts (matching ~25.6% color-shifted test images)
-    - ~10% Gaussian blur (matching smooth test images with hotpixel_mean < 3.5)
-    - ~15% uniform RGB noise (verifying robustness against the {2, 3, 5, 6} noise shortcut)
+    Supports two evaluation regimes:
+    - version='v1': legacy E03-E07 mirror (~26% hue/gain shift, ~10% blur, ~15% RGB noise).
+    - version='v2': test-aligned ShiftedVal_v2 mirror matching real test statistics per ADVICE 27/11:
+      * 50% optical smoothness/defocus matching real test laplacian_var (<712 in 50% of test, <398 in 25%):
+        25% moderate RandomDownscaleBlur (0.72..0.88) + 25% strong defocus/blur (0.52..0.72 or GaussianBlur)
+      * 26% color domain shift split cleanly into 13% exact RandomChannelPermutation (RBG/BRG/etc.)
+        and 13% full-wheel hue/saturation/gain shift
+      * 5% mild RGB sensor noise
     """
 
     def __init__(
@@ -156,13 +183,17 @@ class DeterministicShiftedTransform:
         seed: int = 2026,
         mean: Sequence[float] = IMAGENET_MEAN,
         std: Sequence[float] = IMAGENET_STD,
+        version: str = "v1",
     ):
         self.img_size = int(img_size)
         self.seed = int(seed)
         self.mean = list(mean)
         self.std = list(std)
+        self.version = str(version)
+        if self.version not in ("v1", "v2"):
+            raise ValueError(f"Unsupported DeterministicShiftedTransform version '{self.version}'. Expected 'v1' or 'v2'.")
 
-    def __call__(self, img: Image.Image, idx: int) -> torch.Tensor:
+    def _call_v1(self, img: Image.Image, idx: int) -> torch.Tensor:
         # Derive deterministic per-sample RNGs so evaluation is identical across runs and num_workers
         rng = random.Random(self.seed + int(idx))
         torch_gen = torch.Generator().manual_seed(self.seed + int(idx) * 1009)
@@ -206,6 +237,74 @@ class DeterministicShiftedTransform:
             tensor = torch.clamp(tensor + noise, 0.0, 1.0)
 
         return TF.normalize(tensor, mean=self.mean, std=self.std)
+
+    def _call_v2(self, img: Image.Image, idx: int) -> torch.Tensor:
+        # Derive deterministic per-sample RNGs so evaluation is identical across runs and num_workers
+        rng = random.Random(self.seed + int(idx))
+        torch_gen = torch.Generator().manual_seed(self.seed + int(idx) * 1009)
+
+        # 1) Apply optical smoothness/defocus at native 256x256 BEFORE resizing to target img_size
+        u_blur = rng.random()
+        w, h = img.size
+        if u_blur < 0.25:
+            # Moderate optical softening matching test laplacian_var [398, 712)
+            scale = rng.uniform(0.72, 0.88)
+            sw, sh = max(16, int(round(w * scale))), max(16, int(round(h * scale)))
+            img = img.resize((sw, sh), Image.Resampling.BILINEAR).resize((w, h), Image.Resampling.BICUBIC)
+        elif u_blur < 0.50:
+            # Strong defocus/blur matching test laplacian_var [90, 398)
+            if rng.random() < 0.50:
+                scale = rng.uniform(0.52, 0.72)
+                sw, sh = max(16, int(round(w * scale))), max(16, int(round(h * scale)))
+                img = img.resize((sw, sh), Image.Resampling.BILINEAR).resize((w, h), Image.Resampling.BICUBIC)
+            else:
+                sigma = rng.uniform(0.55, 1.35)
+                img = TF.gaussian_blur(img, kernel_size=[5, 5], sigma=[sigma, sigma])
+
+        # 2) Resize to backbone input resolution after simulating native sensor optical blur
+        if self.img_size != w or self.img_size != h:
+            img = TF.resize(
+                img,
+                [self.img_size, self.img_size],
+                interpolation=transforms.InterpolationMode.BICUBIC,
+            )
+
+        # 3) 26% color domain shift split cleanly between exact channel swaps (13%) and hue shift (13%)
+        u_col = rng.random()
+        apply_perm = u_col < 0.13
+        apply_hue = 0.13 <= u_col < 0.26
+        if apply_hue:
+            hue_factor = rng.choice([-1.0, 1.0]) * rng.uniform(0.22, 0.50)
+            sat_factor = rng.uniform(0.85, 1.45)
+            bright_factor = rng.uniform(0.90, 1.15)
+            img = TF.adjust_hue(img, hue_factor)
+            img = TF.adjust_saturation(img, sat_factor)
+            img = TF.adjust_brightness(img, bright_factor)
+
+        tensor = TF.to_tensor(img)
+
+        if apply_perm:
+            perm = rng.choice(RandomChannelPermutation._PERMS)
+            tensor = tensor[list(perm), :, :]
+        elif apply_hue:
+            gains = torch.tensor(
+                [rng.uniform(0.72, 1.28) for _ in range(3)],
+                dtype=tensor.dtype,
+            ).view(3, 1, 1)
+            tensor = torch.clamp(tensor * gains, 0.0, 1.0)
+
+        # 4) 5% mild additive RGB sensor noise (aligned with rare noisy test galaxies)
+        if rng.random() < 0.05:
+            std = rng.uniform(0.015, 0.04)
+            noise = torch.randn(tensor.shape, generator=torch_gen, dtype=tensor.dtype) * std
+            tensor = torch.clamp(tensor + noise, 0.0, 1.0)
+
+        return TF.normalize(tensor, mean=self.mean, std=self.std)
+
+    def __call__(self, img: Image.Image, idx: int) -> torch.Tensor:
+        if self.version == "v2":
+            return self._call_v2(img, idx)
+        return self._call_v1(img, idx)
 
 
 def build_transforms(
@@ -347,10 +446,49 @@ def build_transforms(
                 transforms.RandomErasing(p=0.18, scale=(0.02, 0.10), ratio=(0.3, 3.3), value=0.0),
             ]
         )
+    elif preset == "domain_shift_v4":
+        # E08+ optical-defocus & sharpness-calibrated preset targeting the 48x test shift on lap < 398:
+        # 1) D4 symmetries + reflect-padded continuous affine warp
+        # 2) Mild photometric jitter (p=0.50) + full-wheel hue=0.50 (p=0.30) + RandomChannelPermutation (p=0.15)
+        # 3) Physical RandomDownscaleBlur (0.55..0.88x -> 256, p=0.30) + GaussianBlur (p=0.30, sigma=0.30..1.65)
+        #    covering ~51% smooth/defocused training views matching test's 50% laplacian_var < 712
+        # 4) Gentle uniform RGB noise (p=0.20, std=0.01..0.05) + mild RandomErasing (p=0.15)
+        train_tfms = transforms.Compose(
+            [
+                transforms.RandomHorizontalFlip(p=0.5),
+                transforms.RandomVerticalFlip(p=0.5),
+                RandomRot90(),
+                RandomReflectAffine(degrees=180.0, translate=0.05, scale=(0.92, 1.08), p=0.80),
+                transforms.RandomApply(
+                    [transforms.ColorJitter(brightness=0.18, contrast=0.20, saturation=0.22, hue=0.06)],
+                    p=0.50,
+                ),
+                transforms.RandomApply(
+                    [transforms.ColorJitter(brightness=0.10, contrast=0.12, saturation=0.30, hue=0.50)],
+                    p=0.30,
+                ),
+                RandomDownscaleBlur(scale_range=(0.55, 0.88), p=0.30),
+                transforms.RandomApply(
+                    [transforms.GaussianBlur(kernel_size=5, sigma=(0.30, 1.65))],
+                    p=0.30,
+                ),
+            ]
+            + resize_step
+            + [
+                transforms.ToTensor(),
+                RandomChannelPermutation(p=0.15),
+                RandomChannelGain(gain_range=(0.72, 1.28), p=0.40),
+                RandomRGBNoise(std_range=(0.01, 0.05), p=0.20),
+            ]
+            + normalize_step
+            + [
+                transforms.RandomErasing(p=0.15, scale=(0.02, 0.10), ratio=(0.3, 3.3), value=0.0),
+            ]
+        )
     else:
         raise ValueError(
             f"Unknown augmentation preset: '{preset}'. "
-            "Expected 'd4_baseline', 'domain_shift_v1', 'domain_shift_v2', or 'domain_shift_v3'."
+            "Expected 'd4_baseline', 'domain_shift_v1', 'domain_shift_v2', 'domain_shift_v3', or 'domain_shift_v4'."
         )
 
     return train_tfms, val_tfms
