@@ -14,8 +14,8 @@
 > 5. **`results/auto_runs_log.csv`** *(Drive ID: `1rZHZybhNAF89aSgYKowPzaQCne_eHFjW`)* + lightweight **`results/<EXP_NAME>/{config.json, metrics.json}`** on GitHub.
 > 6. **Google Sheet `experiment_log`** *(Sheet ID: `1iuo420qgLkB0gFsDOYSCPjFGKosZVzJiOGjtTQg1jpU`, tab `experiment_log`)* — write unquoted JSON floats for Italian locale (`it_IT`).
 >
-> - **Last Updated**: `2026-11-26` (`E07` `CAFormer-S36 @384` prepared & uploaded, Course-Aligned `E07 -> E13` Roadmap & Image Vector Decomposition audit logged)
-> - **Current Status**: Ranked **`#2 / 68` teams (`0.8672` Public LB, `-0.0051` behind `#1`)** via `E06` (`ConvNeXtV2-Base @288` + `domain_shift_v3`). Rule 0 Logbook (`26/11`, unchanged) + full AN2DL slide (`00`–`09`)/lab (`L1`–`L8`) alignment & image vector decomposition audit completed. **`09_E07_caformer_s36_384.ipynb`** (`caformer_s36.sail_in22k_ft_in1k_384 @384`, hybrid Depthwise Separable Conv Stages 1–2 + Self-Attention Stages 3–4 + `domain_shift_v3` + `Normal-noise Clean + Shifted` Nested-CV ensembles `E06+E07` & 4-model) is smoke-tested, uploaded to Colab/Drive (`19zy0NMQzCIoEBMd-97-COPi9G4GgF46w`), and **ready for execution**. Updated 4-phase master roadmap extends cleanly from `E07` through `E13` + Dec 8 delivery. *(Action item: verify 4th Kaggle team member slot!)*
+> - **Last Updated**: `2026-11-27` (`E07`, `E07_ens2`, `E07_ens4` completed — **NEW BEST Public LB = `0.8690` (#2 / 79 teams, gap `-0.0041`)**; `E07_tta` forensic audit + 2 zero-retraining corrected blend CSVs uploaded; `ADVICE 27/11` checked; `E08` `SwinV2-Base @384` proposed)
+> - **Current Status**: Ranked **`#2 / 79` teams (`0.8690` Public LB, `-0.0041` behind `#1 The purrceptron` at `0.8731`, `+0.0019` ahead of `#3 SilkNode`)**. `E07` (`CAFormer-S36 @384`) scored `0.8557` OOF / `0.8574` LB (`notta`), lifted pure-`v3` `E06+E07` to **`0.8683` LB**, and pushed 4-model `E07_ens4` to **`0.8630` Nested OOF / `0.8690` LB** (`4-model Oracle = 91.51%`). Crucially, post-run forensic audit proved cached **`E07_tta`** beats `E07_notta` on Normal-noise (`0.8535` vs `0.8507`, new #1 single!) and NLL (`0.4309` vs `0.4605`), unlocking zero-retraining NLL-calibrated **`E07_tta` blends up to `0.8647` Clean / `0.8605` Shifted / `0.3962` NLL** (CSVs ready in `06_submissions/`!). Checked `ADVICE 27/11 - Validation Split` in Logbook; **`E08` (`SwinV2-Base @384`) proposed pending user approval**. *(URGENT: Kaggle still shows 3 avatars under `TheRegressors` — Gabriele, Ludovico, Daria; `Luca Lorusso` must join team & submit >=1 entry!)*
 
 ---
 
@@ -56,7 +56,8 @@
   - **Course Logbook** *(MANDATORY check — including embedded images — before every new experiment)*: `https://docs.google.com/document/d/1cT5GYReh-sJcn__1TwDsN3SzjSfok1MXo9M94wS7K70/edit?usp=sharing` (Drive ID: `1cT5GYReh-sJcn__1TwDsN3SzjSfok1MXo9M94wS7K70`).
     - **`ADVICE 25/11 — AI Assistants`**: understand *why* every single line exists for the oral exam (addressed via `ORAL_STUDY_GUIDE.md`).
     - **`ADVICE 26/11 — Look at Your Data`**: visual inspection uncovers strange/out-of-place images that no summary table ever reveals (100% aligned with our `01`+`02` EDA uncovering 332 aliens, 1 blank, 3 conflicting dup pairs, `{2,3,5,6}` noise shortcut, 25.6% color-shift, 7.4–10.1% blur, plus `E04` Grad-CAM visual audit).
-    - **`COMMUNICATION` (`26/11` meme)**: *"My code performs well during local cross validation in Kaggle, but fails miserably in public leaderboard... — First time?"* — highlights duplicate-leakage + color/blur domain-shift traps already countered by our zero-leakage `StratifiedGroupKFold` (`0` cross-fold dups) and `domain_shift_v2` (`E03` Clean OOF `0.8549` -> Public LB `0.8619`, `+0.0070` above CV).
+    - **`ADVICE 27/11 — Validation Split`**: *"I am a mirror made by your hand. Make me unfair, and I lie on command... Did every class find its seat on both sides of the glass, even the smallest? And the new pictures, does they look like the ones in our mirror?"* — reinforces class stratification (even rare Class 4), zero dup leakage, AND matching the validation mirror to the real test regime (`Normal-noise Clean + Shifted`, which caught the `E07_notta` high-noise distortion!).
+    - **`COMMUNICATION` (`26/11` meme)**: *"My code performs well during local cross validation in Kaggle, but fails miserably in public leaderboard... — First time?"* — highlights duplicate-leakage + color/blur domain-shift traps already countered by our zero-leakage `StratifiedGroupKFold` (`0` cross-fold dups) and `domain_shift_v2`/`v3`.
 
 ---
 
@@ -162,6 +163,12 @@ AN2DL - TheRegressors/                          [ID: 17XQhOakoV8YDeira6fenDRN3BE
 │       ├── learning_curves.png, confusion_matrix_E06.png, aug_preview_E06_288.png
 │       ├── oof_probs.npy, oof_probs_notta.npy, oof_probs_tta.npy, oof_shifted_probs.npy
 │       └── test_probs.npy, test_probs_notta.npy, test_probs_tta.npy, ensemble_E03_E05_E06_test_probs.npy
+│   └── E07_caformer_s36_384/                   [ID: 1psC-PPKDIiz1-Fs6K_1q5H4gV1R2CTA0]
+│       ├── checkpoints/fold{0..4}_best.pt + fold{0..4}_cache.npz
+│       ├── config.json, metrics.json, history.json, ensemble_E07_summary.json, gpu_runtime_versions.json
+│       ├── learning_curves.png, confusion_matrix_E07.png, aug_preview_E07_384.png
+│       ├── oof_probs.npy, oof_probs_notta.npy, oof_probs_tta.npy, oof_shifted_probs.npy
+│       └── test_probs.npy, test_probs_notta.npy, test_probs_tta.npy, ensemble_v3_E06_E07_test_probs.npy, ensemble_4m_E03_E05_E06_E07_test_probs.npy
 ├── 06_submissions/                             [ID: 1Rxa5RhSBcG5Ltt3813MFPkX-HycoWMhE]
 │   ├── E01_convnext_small_baseline_cv0.8377.csv         [ID: 15A4Qeg-syP5XzDeiBo_7u3x4klMF5CZQ]
 │   ├── E02a_convnext_small_clean_cv0.8441.csv           [ID: 19QLMe6vmCJVd8KN8YWIJA85Phz5rGQ1I]
@@ -170,7 +177,12 @@ AN2DL - TheRegressors/                          [ID: 17XQhOakoV8YDeira6fenDRN3BE
 │   ├── E05_eva02_base_336_tta_cv0.8432.csv              [ID: 1pRrcjk_n6NEA0_mg9FSck3bzAyzH51FB]
 │   ├── E05_blend_E03_convnext_eva02_cv0.8616.csv        [ID: 1HKmVhpWxDcPHcx7Z529WxGqFqAvLJ3xz]
 │   ├── E06_convnextv2_base_288_tta_cv0.8536.csv         [ID: 1mXwMRTliO9Y-NpJ15wt1k7Na0YOBZSVM]
-│   └── E06_blend3_E03_E05_E06_cv0.8628.csv              [ID: 1RMogRIBmzjDhayzkRyeLRKmfmLXk28CM]
+│   ├── E06_blend3_E03_E05_E06_cv0.8628.csv              [ID: 1RMogRIBmzjDhayzkRyeLRKmfmLXk28CM]
+│   ├── E07_caformer_s36_384_notta_cv0.8557.csv          [ID: 1QCsfu8Q8gKu6-MtGFfe7bJspsfd-RNaG]
+│   ├── E07_blend2_v3_E06_E07_cv0.8602.csv               [ID: 1nj0OEPBarAKotN6htEeZA4fmuH-bGtSi]
+│   ├── E07_blend4_normshift_E03_E05_E06_E07_cv0.8630.csv [ID: 1W3a7z4K4qSLi-IuWGcQW4AmLpPnec0-l]
+│   ├── E07_tta_blend2_v3_E06_E07_cv0.8628.csv           [ID: 1WjaoXVmHn_iJJgDZsAy5mh1KfApSNcGN]
+│   └── E07_tta_blend4_nll_E03_E05_E06_E07_cv0.8647.csv  [ID: 1S_s4MAitaPYHlsax7vRc3ql8sbhgPVNK]
 ├── 07_report_and_final_zip/                    [ID: 1eFfVi5IfYhkxX4LSWyYIVYXyDTkNFXp3]
 │   └── figures_E04/                            (5 Overleaf-ready PNG figures from E04)
 ├── experiment_log (Google Sheet, tab: experiment_log) [ID: 1iuo420qgLkB0gFsDOYSCPjFGKosZVzJiOGjtTQg1jpU]
@@ -233,7 +245,8 @@ AN2DL_TheRegressors_26-27/ (GitHub Private Repo)
     ├── E03_convnext_small_domain_augs/ # config.json & metrics.json
     ├── E04_explainability_and_error_audit/  # summary_E04.json, calibration_ablation.json & gpu_runtime_versions.json
     ├── E05_eva02_base_336/             # config.json, metrics.json & ensemble_E03_E05_summary.json
-    └── E06_convnextv2_base_288/        # config.json, metrics.json & ensemble_E03_E05_E06_summary.json
+    ├── E06_convnextv2_base_288/        # config.json, metrics.json & ensemble_E03_E05_E06_summary.json
+    └── E07_caformer_s36_384/           # config.json, metrics.json, ensemble summaries & runtime log
 ```
 
 ### Experiment Artifact Standard (`05_experiments/<EXP_NAME>/`)
@@ -334,6 +347,7 @@ Every new experiment (`E02`, `E03`, ...) MUST save:
 19. **2026-11-26 (Duplicate Conflict Audit + `E06` `ConvNeXtV2-Base @288` + `domain_shift_v3` + L4 Fast Engine Prepared)**: Audited naive `8×8` `dHash` (`36` cross-label collisions, `34/36` merely distinct `cos<=0.980` `2↔3` galaxies) vs DINOv2 cosine (`cos >= 0.990`: `295/298` same-label pairs + **exact `3` true conflicting pairs / 6 rows** already marked `is_dup_conflict=1` and excluded since `E02a`). Upgraded [`src/augmentations.py`](src/augmentations.py) (`RandomChannelPermutation` + `domain_shift_v3`) and [`src/dataset.py`](src/dataset.py) (`preload_images_to_ram`), built, locally smoke-tested, and uploaded [`08_E06_convnextv2_base_288.ipynb`](https://colab.research.google.com/drive/11rQ-PKwyLYxawxYYrqHS101K6QXoIrqu) (`ConvNeXtV2-Base @288`, FCMAE+GRN, stage-wise LR, `/tmp/` staging + `850 MB` RAM cache + `bs=128` eval, live Nested-CV temp-cal `E03+E05+E06` blend) + registered `E06` (`ready`) in `experiment_log`.
 20. **2026-11-26 (`08_E06_convnextv2_base_288.ipynb` -> `E06` & `E06_ens3` Completed — NEW BEST `0.8672` Public LB, `#2 / 68` Teams!)**: After caching Fold 0 (`0.8505` Clean), upgraded `E06` to **L4 Fast Engine v2** (`channels_last` + `torch.compile`, Early Stopping, GPU bicubic resize, `4-view` test TTA), completing Folds 1–4 + Cells 5–6 in **`69.8m` (`17.4m/fold`, `3.3×` faster!)**. Standalone `E06` reached `0.8536` Clean OOF (`0.8533` normal-noise vs `E03` `0.8512`) and **`0.8672` Public LB (`#2 / 68` teams, only `-0.0051` behind `#1`)**, while Nested-CV calibrated `E06_ens3` reached **`0.8628` Nested OOF / `0.8659` Public LB**. Proposed `CAFormer-S36 @384` + `domain_shift_v3` for `E07`.
 21. **2026-11-26 (`E07` `CAFormer-S36 @384` Prepared, Course Slide/Lab Alignment & Master `E07 -> E13` Roadmap)**: Verified Logbook (`26/11`, unchanged) and audited AN2DL lecture slides (`00`–`09`) + labs (`L1`–`L8`) regarding "image vector decomposition": confirmed we already exploit `FEN(I)` latent embeddings (`DINOv2` outlier/dup clustering + `E04` t-SNE/`5-NN=0.8356`) and Depthwise Separable convolutions (`ConvNeXt`/`ConvNeXtV2` + `CAFormer` Stages 1–2), while raw pixel PCA whitening is explicitly discouraged in `09` slide 6. Built, locally AST+unit verified (`7.68s`), and uploaded [`09_E07_caformer_s36_384.ipynb`](https://colab.research.google.com/drive/19zy0NMQzCIoEBMd-97-COPi9G4GgF46w) (`caformer_s36.sail_in22k_ft_in1k_384`, Stages 1–2 Depthwise SepConv + Stages 3–4 Self-Attention, `domain_shift_v3`, L4 Fast Engine v2, and `Normal-noise Clean + Shifted` Nested-CV blending for `E06+E07` & `E03+E05+E06+E07`). Updated the master roadmap to extend cleanly through `E13` + Dec 8 delivery.
+22. **2026-11-27 (`09_E07_caformer_s36_384.ipynb` -> `E07`, `E07_ens2`, `E07_ens4` Completed — NEW BEST `0.8690` Public LB, `#2 / 79` + `E07_tta` Catch + `ADVICE 27/11`)**: Executed all 5 folds cleanly on L4 (`~21–24m/fold`); standalone `E07` (`notta`) reached `0.8557` Clean OOF / `0.8574` Public LB (`Class 5 +0.0277`, `Class 6 +0.0159`), pure-`v3` `E06+E07` jumped to **`0.8683` LB**, and 4-model `E07_ens4` reached **`0.8630` Nested OOF / `0.8690` Public LB (`#2 / 79`, `-0.0041` behind `#1`)**. Checked `ADVICE 27/11 - Validation Split` in Logbook and audited `E07_notta` vs `E07_tta`, discovering `E07_tta` beats `E07_notta` on Normal-noise (`0.8535` vs `0.8507`, new #1 single!) and NLL (`0.4309` vs `0.4605`) and exporting 2 bonus NLL-calibrated `E07_tta` CSVs (`0.8628` pure-`v3` & **`0.8647` Clean / `0.8605` Shifted / `0.3962` NLL** 4-model). Proposed `E08` (`SwinV2-Base @384`) pending user go-ahead.
 
 ### Experiment Results Summary
 | Exp ID | Variant / Key Changes | Offline Clean W-F1 (mean ± std) | Global Clean OOF W-F1 | Clean Unique OOF | Public LB | Status |
@@ -345,9 +359,16 @@ Every new experiment (`E02`, `E03`, ...) MUST save:
 | **`E04`** | Explainability (`D4` Aug-GradCAM `E02a` vs `E03`), Nested-CV calibration (`T=0.9762`), `{0,5,6,7}` audit, `5-NN=0.8356` t-SNE, L4 CUDA log | `0.8549 ± 0.0088` | `0.8549` | `0.8529` | `—` | done |
 | **`E05`** | `eva02_base_patch14_448.mim_in22k_ft_in22k_in1k` @336 + CLIP norm + `LLRD(0.75)` + `MixUp(0.2, p=0.35)` + `domain_shift_v2` + `EMA` + `TTA-8` | `0.8434 ± 0.0127` | `0.8432` | `0.8419` | `0.8533` | done |
 | **`E05_ens`** | Nested-CV geometric log-prob blend `0.69*E03 (ConvNeXt-S @256) + 0.31*E05 (EVA-02-B @336)` (`fold w=[0.30,0.30,0.30,0.35,0.30]`) | `0.8616 ± 0.0099` | `0.8616` | `0.8599` | `0.8635` | done |
-| **`E06`** | `convnextv2_base.fcmae_ft_in22k_in1k_384` @288 + `domain_shift_v3` + StageLR + `LS=0.05` + `EMA(0.988)` + L4 Fast Engine v2 | `0.8535 ± 0.0109` | `0.8536` | `0.8528` | **`0.8672`** | **done (NEW BEST LB, #2/68)** |
-| **`E06_ens3`** | Nested-CV temp-cal log-prob blend `0.32*E03 + 0.38*E05 + 0.30*E06` (`T=[0.9762, 0.8725, 0.9976]`) | **`0.8627 ± 0.0085`** | **`0.8628`** | `—` | `0.8659` | **done (NEW BEST CV)** |
-| **`E07`** | `caformer_s36.sail_in22k_ft_in1k_384` @384 + `domain_shift_v3` + StageLR + L4 Fast Engine v2 + NormNoise+Shifted Nested-CV blends (`E06+E07` & 4M) | `—` | `—` | `—` | `—` | **ready (Colab/Drive)** |
+| **`E06`** | `convnextv2_base.fcmae_ft_in22k_in1k_384` @288 + `domain_shift_v3` + StageLR + `LS=0.05` + `EMA(0.988)` + L4 Fast Engine v2 | `0.8535 ± 0.0109` | `0.8536` | `0.8528` | `0.8672` | done |
+| **`E06_ens3`** | Nested-CV temp-cal log-prob blend `0.32*E03 + 0.38*E05 + 0.30*E06` (`T=[0.9762, 0.8725, 0.9976]`) | `0.8627 ± 0.0085` | `0.8628` | `—` | `0.8659` | done |
+| **`E07`** | `caformer_s36.sail_in22k_ft_in1k_384` @384 + `domain_shift_v3` + StageLR + `LS=0.05` + `EMA(0.988)` + L4 Fast Engine v2 (`notta` selected) | `0.8559 ± 0.0066` | `0.8557` | `0.8531` | `0.8574` | done |
+| **`E07_ens2`** | Pure `v3` Nested-CV NormNoise+Shifted blend `0.535*E06 + 0.465*E07_notta` *(bonus `E07_tta` logprob `0.49/0.51`: `0.8628` Clean)* | `0.8599 ± 0.0079` | `0.8602` | `—` | `0.8683` | done |
+| **`E07_ens4`** | Test-aligned 4-Arch Nested-CV log-prob `E03+E05+E06+E07` (`w=[0.26,0.25,0.40,0.09]`) *(bonus `E07_tta` NLL-opt: **`0.8647`** Clean / `0.3962` NLL)* | **`0.8629 ± 0.0079`** | **`0.8630`** | `—` | **`0.8690`** | **done (NEW BEST LB, #2/79)** |
+
+#### `E07`, `E07_tta` Audit & Nov 27 Leaderboard Takeaways (`#2 / 79` Teams, `0.8690` LB)
+- **Live Kaggle Leaderboard (`2026-11-27 09:58 CET`, 79 teams)**: `#1 The purrceptron 0.8731 [28, 4 members]`, **`#2 TheRegressors 0.8690 [11, 3 avatars!]`**, `#3 SilkNode 0.8671 [34]`, `#4 Tired Neurons 0.8665 [17]`, `#5 Epoch-i ma buoni 0.8665 [14]`, `#6 FeetForward 0.8665 [12]`. Gap to `#1` is down to **`-0.0041`**. *(URGENT: only Gabriele, Ludovico, and Daria appear on Kaggle — `Luca Lorusso` must join team & submit >=1 entry!)*
+- **`E07` Resolved the `{5, 6}` Morphological Ceiling**: `CAFormer-S36 @384` (Depthwise SepConv + Self-Attention) lifted `Class 5 = 0.8230 (+0.0277 vs E06)` and `Class 6 = 0.7956 (+0.0159)`, taking the pure-`v3` `E06+E07` blend past `E06` (`0.8683`) and lifting the 4-model blend to **`0.8690` (`#2`, `4M Oracle = 91.51%`)**.
+- **Critical `E07_notta` vs `E07_tta` Catch (Zero Retraining Unlocked `0.8647` Clean / `0.3962` NLL)**: Cell 5 chose `notta` (`0.8557`) over `tta` (`0.8537`) solely due to an extreme high-noise fluke (`n=734`, `0.13%` of test: `0.8781 -> 0.8545`). On **`Normal-noise` (`n=3,261`, `99.87%` of test)** and calibration (`NLL`), **`E07_tta` decisively wins**: Norm-noise `0.8535` (vs `0.8507`, new #1 single!), Norm-Shifted `0.8427` (vs `0.8394`), Clean NLL `0.4309` (`-0.0296` vs `0.4605`!), `Class 4 = 0.8496 (+0.0177)`, lifting **Pure-`v3` `E06+E07_tta` -> `0.8628` Clean / `0.8624` Norm-noise** and **NLL-opt 4M -> `0.8647 ± 0.0075` Clean / `0.8605` Shifted / `0.3962` NLL** (`9,500` unanimous test consensus images at `96.76%` OOF accuracy). Both zero-retraining CSVs are saved in `06_submissions/`!
 
 #### `E06` & Leaderboard Standings Takeaways (`#2 / 68` Teams, `0.8672` LB)
 - **Live Kaggle Leaderboard Snapshot (`2026-11-26 19:20 CET`)**: `#1 The purrceptron 0.8723 [13]`, **`#2 TheRegressors 0.8672 [8]`**, `#3 Tired Neurons 0.8665 [17]`, `#4 FeetForward 0.8665 [6]`, `#5 BatchSize4 0.8654 [2]`, `#6 Epoch-i ma buoni 0.8640 [11]`. Gap to `#1` is only `0.0051`. *(Action item: Kaggle currently displays 3 avatars under `TheRegressors` — verify all 4 members are joined and have >=1 submission before Dec 8!)*
@@ -406,10 +427,10 @@ Every new experiment (`E02`, `E03`, ...) MUST save:
 5. **`E06` — `ConvNeXtV2-Base @288` + `domain_shift_v3` + L4 Fast Engine v2 — DONE (`0.8536` OOF / **`0.8672` Public LB, #2 / 68 Teams**)**:
    - Completed on L4 via [`08_E06_convnextv2_base_288.ipynb`](https://colab.research.google.com/drive/11rQ-PKwyLYxawxYYrqHS101K6QXoIrqu) (`17.4 min/fold` Folds 1–4): standalone `E06` jumped to **`0.8672` Public LB** (`0.8533` normal-noise OOF, `Class 4 = 0.8421`), while Nested-CV calibrated `E06_ens3` reached `0.8628` Nested OOF / `0.8659` LB.
 ### Phase 1 — High-Resolution (`384×384`) Orthogonal Backbones on `domain_shift_v3` (`Nov 27 – Nov 30`)
-6. **`E07` — `CAFormer-S36 @ 384×384` (`caformer_s36.sail_in22k_ft_in1k_384`) + `domain_shift_v3` — `ready`**:
-   - Built, AST+unit verified, and uploaded [`09_E07_caformer_s36_384.ipynb`](https://colab.research.google.com/drive/19zy0NMQzCIoEBMd-97-COPi9G4GgF46w) (`~17–20 min/fold` on L4 Fast Engine v2; shardable via `folds_to_run`). Hybrid Depthwise Separable Convolutions (Stages 1–2, aligned with Lecture 8 `L8_blocks.ipynb`) + Global Multi-Head Self-Attention (Stages 3–4), evaluated standalone, in pure `domain_shift_v3` `E06+E07`, and in 4-model `E03+E05+E06+E07` weighted strictly via Nested-CV on **`Normal-noise Clean (n=3,261, 99.87% of test) + Shifted OOF`**.
-7. **`E08` — `SwinV2-Base @ 384×384` (`swinv2_base_window12to24_192to384.ms_in22k_ft_in1k`) + `domain_shift_v3` — `planned`**:
-   - Hierarchical shifted-window cosine-attention Vision Transformer native at `384×384` (~`22–28 min/fold`, shardable across 2 teammates via `folds_to_run`), forming a true 3-family `domain_shift_v3` triad (`ConvNeXtV2 + CAFormer + SwinV2`).
+6. **`E07` — `CAFormer-S36 @ 384×384` (`caformer_s36.sail_in22k_ft_in1k_384`) + `domain_shift_v3` — DONE (`0.8557` / `0.8574` LB; `E07_ens2 = 0.8683` LB; `E07_ens4 = 0.8690` LB `#2/79`)**:
+   - Completed all 5 folds on L4 via [`09_E07_caformer_s36_384.ipynb`](https://colab.research.google.com/drive/19zy0NMQzCIoEBMd-97-COPi9G4GgF46w); `E07_tta` forensic audit unlocked bonus NLL-calibrated blends (`0.8628` pure-`v3`, **`0.8647` Clean / `0.8605` Shifted / `0.3962` NLL** 4-model).
+7. **`E08` — `SwinV2-Base @ 384×384` (`swinv2_base_window12to24_192to384.ms_in22k_ft_in1k`) + `domain_shift_v3` — PROPOSED PENDING USER APPROVAL**:
+   - Hierarchical shifted-window cosine-attention Vision Transformer native at `384×384` (~`22–28 min/fold`, shardable across 2 teammates via `folds_to_run`) with 5 upgrades from `E07` & `ADVICE 27/11`: (1) checkpoint selection on `0.5*NormNoise_Clean + 0.5*Shifted`, (2) always export `D4` TTA (avoiding high-noise `notta` flukes), (3) SwinV2 StageLR (`patch_embed`..`layers.3`..`head`) + `cpb_mlp`/`logit_scale`/`rpb` no-decay, (4) smooth Nested-CV NLL weight optimization pairing `E08` with `E06 + E07_tta` (`v3` triad) & 5-model blend, (5) L4 Fast Engine v2 (`batch_size=16 x grad_accum=4`).
 8. **`E09` — 4th Family & Targeted Micro-Ablations (`Nov 29 – Nov 30`) — `planned`**:
    - Based on `E06+E07+E08` residual errors, run high-leverage candidates (and keep whichever improves Nested-CV):
      - **`E09a`**: **`EVA-02-Base @ 336/448` retrained cleanly on `domain_shift_v3`** without `MixUp` over-regularization (fixing `E05`'s under-fitting while preserving ViT MIM+CLIP global diversity);

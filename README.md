@@ -118,7 +118,8 @@ AN2DL_TheRegressors_26-27/
     ├── E03_convnext_small_domain_augs/         # config.json & metrics.json
     ├── E04_explainability_and_error_audit/     # summary_E04.json, calibration_ablation.json & gpu_runtime_versions.json
     ├── E05_eva02_base_336/                     # config.json, metrics.json & ensemble_E03_E05_summary.json
-    └── E06_convnextv2_base_288/                # config.json, metrics.json & ensemble_E03_E05_E06_summary.json
+    ├── E06_convnextv2_base_288/                # config.json, metrics.json & ensemble_E03_E05_E06_summary.json
+    └── E07_caformer_s36_384/                   # config.json, metrics.json, ensemble summaries & runtime log
 ```
 
 **Colab Cell 1 boilerplate (syncs latest `src/` from Private GitHub in 3 lines)**:

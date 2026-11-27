@@ -1,0 +1,92 @@
+{
+  "exp_id": "E07_notta",
+  "exp_name": "E07_caformer_s36_384",
+  "timestamp_utc": "2026-11-26T23:16:23.861078+00:00",
+  "oof_wf1_clean": 0.85572,
+  "fold_wf1_clean_mean": 0.85587,
+  "fold_wf1_clean_std": 0.00665,
+  "oof_wf1_unique": 0.8531,
+  "oof_wf1_all": 0.80166,
+  "fold_wf1_all_mean": 0.80193,
+  "fold_wf1_all_std": 0.00662,
+  "aliens_acc": 0.0994,
+  "per_class_f1_clean": {
+    "0": 0.4639,
+    "1": 0.8971,
+    "2": 0.9394,
+    "3": 0.9438,
+    "4": 0.8319,
+    "5": 0.823,
+    "6": 0.7956,
+    "7": 0.7494,
+    "8": 0.9121,
+    "9": 0.9456
+  },
+  "per_class_f1_all": {
+    "0": 0.4241,
+    "1": 0.6457,
+    "2": 0.9139,
+    "3": 0.9153,
+    "4": 0.6714,
+    "5": 0.7979,
+    "6": 0.7687,
+    "7": 0.7227,
+    "8": 0.8385,
+    "9": 0.8918
+  },
+  "fold_metrics": [
+    {
+      "fold": 0,
+      "best_val_wf1_clean": 0.8543384365256023,
+      "best_val_wf1_all": 0.7990901782600937,
+      "best_epoch": 18
+    },
+    {
+      "fold": 1,
+      "best_val_wf1_clean": 0.8596449745422345,
+      "best_val_wf1_all": 0.806494628253782,
+      "best_epoch": 24
+    },
+    {
+      "fold": 2,
+      "best_val_wf1_clean": 0.8541247140179992,
+      "best_val_wf1_all": 0.803030821483929,
+      "best_epoch": 18
+    },
+    {
+      "fold": 3,
+      "best_val_wf1_clean": 0.8455939807959426,
+      "best_val_wf1_all": 0.7909034720615655,
+      "best_epoch": 18
+    },
+    {
+      "fold": 4,
+      "best_val_wf1_clean": 0.8656672969643572,
+      "best_val_wf1_all": 0.8101449640975317,
+      "best_epoch": 18
+    }
+  ],
+  "selected_inference_mode": "notta",
+  "oof_wf1_clean_notta": 0.85572,
+  "oof_wf1_clean_tta": 0.8537,
+  "shifted_clean_oof_wf1_notta": 0.84454,
+  "shifted_clean_oof_wf1_tta": 0.84386,
+  "oof_wf1_normal_noise": 0.85066,
+  "oof_wf1_high_noise": 0.87813,
+  "runtime_versions": {
+    "python": "3.13.16",
+    "torch": "2.14.1+cu130",
+    "cuda": "13.0",
+    "gpu": "NVIDIA L4",
+    "torchvision": "0.29.1+cu130",
+    "timm": "1.0.31",
+    "cv2": "4.14.0",
+    "sklearn": "1.6.1",
+    "numpy": "2.4.6",
+    "pandas": "2.2.3",
+    "PIL": "11.3.0",
+    "scipy": "1.16.3",
+    "matplotlib": "3.10.0",
+    "seaborn": "0.13.2"
+  }
+}
