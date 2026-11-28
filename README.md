@@ -113,7 +113,8 @@ AN2DL_TheRegressors_26-27/
 │   ├── 09b_E07_tta_audit_and_nll_blend.ipynb
 │   ├── 10_E08_swinv2_base_256.ipynb
 │   ├── 11_E09_eva02_base_336_v4.ipynb
-│   └── 11b_E09b_forensic_deep_audit_and_lab.ipynb
+│   ├── 11b_E09b_forensic_deep_audit_and_lab.ipynb
+│   └── 12_E10_multiscale_tta_and_teacher_pool.ipynb
 └── results/
     ├── auto_runs_log.csv
     ├── eda/                                    # Lightweight JSON/CSV EDA summaries
@@ -126,7 +127,8 @@ AN2DL_TheRegressors_26-27/
     ├── E06_convnextv2_base_288/                # config.json, metrics.json & ensemble_E03_E05_E06_summary.json
     ├── E07_caformer_s36_384/                   # config.json, metrics.json, ensemble summaries & runtime log
     ├── E08_swinv2_base_256/                    # config.json, metrics.json, ensemble_E08_summary.json & runtime log
-    └── E09_eva02_base_336_v4/                  # config.json, metrics.json, ensemble_E09_summary.json & runtime log
+    ├── E09_eva02_base_336_v4/                  # config.json, metrics.json, ensemble_E09_summary.json & runtime log
+    └── E09b_forensic_audit/                    # e09b_forensic_audit_summary.json, e09b_multiscale_probe.json & runtime log
 ```
 
 **Colab Cell 1 boilerplate (syncs latest `src/` from Private GitHub in 3 lines)**:
