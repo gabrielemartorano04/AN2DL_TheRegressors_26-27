@@ -1,0 +1,272 @@
+{
+  "weighting_scheme": "TestPrior_clipped[0.5,2.0]_x_VerySmooth(<712)=2.5_on_NormalNoise_Clean",
+  "exported_submissions": [
+    "E09_eva02_base_336_v4_tta_cv0.8527.csv",
+    "E09_blend4_modern_E06_E07_E08_E09_cv0.8659.csv",
+    "E09_blend5_E03_E06_E07_E08_E09_cv0.8669.csv"
+  ],
+  "modern_quartet": {
+    "models": [
+      "E06",
+      "E07_tta",
+      "E08",
+      "E09"
+    ],
+    "mode": "logprob",
+    "mean_temps": [
+      0.9823,
+      0.9694,
+      0.9325,
+      0.9483
+    ],
+    "mean_weights": [
+      0.32,
+      0.15,
+      0.26,
+      0.27
+    ],
+    "fold_temps": [
+      [
+        0.9836,
+        0.9654,
+        0.9246,
+        0.9366
+      ],
+      [
+        0.9953,
+        0.9786,
+        0.9561,
+        0.9651
+      ],
+      [
+        0.9774,
+        0.9698,
+        0.9408,
+        0.9474
+      ],
+      [
+        0.9675,
+        0.9654,
+        0.9269,
+        0.9555
+      ],
+      [
+        0.9876,
+        0.968,
+        0.9143,
+        0.9368
+      ]
+    ],
+    "fold_weights": [
+      [
+        0.3,
+        0.15,
+        0.25,
+        0.3
+      ],
+      [
+        0.35,
+        0.15,
+        0.25,
+        0.25
+      ],
+      [
+        0.3,
+        0.2,
+        0.25,
+        0.25
+      ],
+      [
+        0.35,
+        0.15,
+        0.25,
+        0.25
+      ],
+      [
+        0.3,
+        0.1,
+        0.3,
+        0.3
+      ]
+    ],
+    "fold_clean_wf1s": [
+      0.865,
+      0.87626,
+      0.85808,
+      0.84871,
+      0.88087
+    ],
+    "fold_clean_mean": 0.86578,
+    "fold_clean_std": 0.01174,
+    "fold_norm_clean_mean": 0.86488,
+    "nested_clean_oof_wf1": 0.86591,
+    "nested_normal_noise_oof_wf1": 0.86494,
+    "nested_very_smooth_oof_wf1": 0.85071,
+    "nested_norm_test_prior_wf1": 0.87273,
+    "nested_clean_nll": 0.39992,
+    "submission_file": "E09_blend4_modern_E06_E07_E08_E09_cv0.8659.csv"
+  },
+  "modern_quartet_plus_e03": {
+    "models": [
+      "E03",
+      "E06",
+      "E07_tta",
+      "E08",
+      "E09"
+    ],
+    "mode": "logprob",
+    "mean_temps": [
+      0.9663,
+      0.9823,
+      0.9694,
+      0.9325,
+      0.9483
+    ],
+    "mean_weights": [
+      0.32,
+      0.2,
+      0.08,
+      0.17,
+      0.23
+    ],
+    "fold_temps": [
+      [
+        0.951,
+        0.9836,
+        0.9654,
+        0.9246,
+        0.9366
+      ],
+      [
+        0.9846,
+        0.9953,
+        0.9786,
+        0.9561,
+        0.9651
+      ],
+      [
+        0.9819,
+        0.9774,
+        0.9698,
+        0.9408,
+        0.9474
+      ],
+      [
+        0.9629,
+        0.9675,
+        0.9654,
+        0.9269,
+        0.9555
+      ],
+      [
+        0.951,
+        0.9876,
+        0.968,
+        0.9143,
+        0.9368
+      ]
+    ],
+    "fold_weights": [
+      [
+        0.4,
+        0.15,
+        0.1,
+        0.1,
+        0.25
+      ],
+      [
+        0.3,
+        0.2,
+        0.05,
+        0.2,
+        0.25
+      ],
+      [
+        0.3,
+        0.2,
+        0.15,
+        0.15,
+        0.2
+      ],
+      [
+        0.25,
+        0.25,
+        0.1,
+        0.2,
+        0.2
+      ],
+      [
+        0.35,
+        0.2,
+        0.0,
+        0.2,
+        0.25
+      ]
+    ],
+    "fold_clean_wf1s": [
+      0.86289,
+      0.88121,
+      0.86333,
+      0.85274,
+      0.87376
+    ],
+    "fold_clean_mean": 0.86679,
+    "fold_clean_std": 0.00981,
+    "fold_norm_clean_mean": 0.86398,
+    "nested_clean_oof_wf1": 0.86694,
+    "nested_normal_noise_oof_wf1": 0.86406,
+    "nested_very_smooth_oof_wf1": 0.85169,
+    "nested_norm_test_prior_wf1": 0.87234,
+    "nested_clean_nll": 0.3955,
+    "submission_file": "E09_blend5_E03_E06_E07_E08_E09_cv0.8669.csv"
+  },
+  "quartet_sharpness_normal_noise": {
+    "[0, 398)": 0.8353,
+    "[398, 712)": 0.8515,
+    "[712, 1342)": 0.8612,
+    "[1342, 2255)": 0.8739,
+    "[2255, inf)": 0.8726
+  },
+  "pairwise_vs_e09": {
+    "E06": {
+      "oof_agree_pct": 91.39,
+      "test_agree_pct": 93.41,
+      "e09_fixes_ref_errors": 142,
+      "ref_fixes_e09_errors": 146
+    },
+    "E07_tta": {
+      "oof_agree_pct": 92.22,
+      "test_agree_pct": 93.75,
+      "e09_fixes_ref_errors": 130,
+      "ref_fixes_e09_errors": 136
+    },
+    "E08": {
+      "oof_agree_pct": 91.54,
+      "test_agree_pct": 93.06,
+      "e09_fixes_ref_errors": 138,
+      "ref_fixes_e09_errors": 152
+    },
+    "E05": {
+      "oof_agree_pct": 93.64,
+      "test_agree_pct": 95.53,
+      "e09_fixes_ref_errors": 124,
+      "ref_fixes_e09_errors": 89
+    }
+  },
+  "quartet_consensus_090": {
+    "oracle_acc": 0.91364,
+    "unanimous_threshold": 0.9,
+    "oof_pool_count": 2673,
+    "oof_pool_acc": 0.96371,
+    "test_pool_count": 9553,
+    "test_pool_pct": 64.83
+  },
+  "quartet_consensus_085": {
+    "oracle_acc": 0.91364,
+    "unanimous_threshold": 0.85,
+    "oof_pool_count": 2949,
+    "oof_pool_acc": 0.95049,
+    "test_pool_count": 10573,
+    "test_pool_pct": 71.75
+  }
+}

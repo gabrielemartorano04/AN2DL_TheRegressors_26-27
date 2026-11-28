@@ -1,0 +1,139 @@
+{
+  "exp_id": "E09",
+  "exp_name": "E09_eva02_base_336_v4",
+  "timestamp_utc": "2026-11-28T15:05:47.096036+00:00",
+  "oof_wf1_clean": 0.85271,
+  "fold_wf1_clean_mean": 0.85277,
+  "fold_wf1_clean_std": 0.01568,
+  "oof_wf1_unique": 0.85255,
+  "oof_wf1_all": 0.79856,
+  "fold_wf1_all_mean": 0.79858,
+  "fold_wf1_all_std": 0.01514,
+  "aliens_acc": 0.09337,
+  "per_class_f1_clean": {
+    "0": 0.5,
+    "1": 0.9042,
+    "2": 0.9327,
+    "3": 0.9309,
+    "4": 0.8257,
+    "5": 0.8054,
+    "6": 0.7797,
+    "7": 0.7604,
+    "8": 0.925,
+    "9": 0.9545
+  },
+  "per_class_f1_all": {
+    "0": 0.4545,
+    "1": 0.6536,
+    "2": 0.9063,
+    "3": 0.9035,
+    "4": 0.6569,
+    "5": 0.7796,
+    "6": 0.7622,
+    "7": 0.7314,
+    "8": 0.8425,
+    "9": 0.8957
+  },
+  "fold_metrics": [
+    {
+      "fold": 0,
+      "best_val_wf1_clean": 0.8398401504685208,
+      "best_val_wf1_all": 0.7848920284942091,
+      "best_val_wf1_norm": 0.8515467740585646,
+      "best_epoch": 25
+    },
+    {
+      "fold": 1,
+      "best_val_wf1_clean": 0.8728880839252441,
+      "best_val_wf1_all": 0.8198668884390716,
+      "best_val_wf1_norm": 0.8716306061186486,
+      "best_epoch": 17
+    },
+    {
+      "fold": 2,
+      "best_val_wf1_clean": 0.8525504085685492,
+      "best_val_wf1_all": 0.7995106637571449,
+      "best_val_wf1_norm": 0.8558048446927746,
+      "best_epoch": 20
+    },
+    {
+      "fold": 3,
+      "best_val_wf1_clean": 0.8314996290740128,
+      "best_val_wf1_all": 0.7790232194952906,
+      "best_val_wf1_norm": 0.8352693391546365,
+      "best_epoch": 14
+    },
+    {
+      "fold": 4,
+      "best_val_wf1_clean": 0.8670925073888684,
+      "best_val_wf1_all": 0.8096264893533124,
+      "best_val_wf1_norm": 0.8635308387748305,
+      "best_epoch": 25
+    }
+  ],
+  "selected_inference_mode": "tta",
+  "shifted_val_version": "v2",
+  "oof_wf1_clean_notta": 0.84854,
+  "oof_wf1_clean_tta": 0.85271,
+  "shifted_clean_oof_wf1_notta": 0.84576,
+  "shifted_clean_oof_wf1_tta": 0.84708,
+  "shifted_norm_oof_wf1_tta": 0.84793,
+  "oof_wf1_normal_noise": 0.85548,
+  "oof_wf1_norm_test_prior": 0.8617,
+  "oof_wf1_very_smooth_712": 0.83834,
+  "oof_wf1_high_noise": 0.84068,
+  "oof_nll_clean": 0.44874,
+  "sharpness_5bin_normal_noise": {
+    "[0, 398) [25% Test, 48x]": {
+      "E05(v2)": 0.8235,
+      "E06(v3)": 0.8137,
+      "E07tt(v3)": 0.7542,
+      "E08(v4)": 0.7431,
+      "E09(v4)": 0.8824
+    },
+    "[398, 712) [25% Test]": {
+      "E05(v2)": 0.83,
+      "E06(v3)": 0.8483,
+      "E07tt(v3)": 0.825,
+      "E08(v4)": 0.8498,
+      "E09(v4)": 0.8371
+    },
+    "[712, 1342) [25% Test]": {
+      "E05(v2)": 0.8371,
+      "E06(v3)": 0.8345,
+      "E07tt(v3)": 0.8609,
+      "E08(v4)": 0.8461,
+      "E09(v4)": 0.8457
+    },
+    "[1342, 2255) [Norm]": {
+      "E05(v2)": 0.8655,
+      "E06(v3)": 0.8646,
+      "E07tt(v3)": 0.8623,
+      "E08(v4)": 0.8521,
+      "E09(v4)": 0.8743
+    },
+    "[2255, inf) [Norm]": {
+      "E05(v2)": 0.847,
+      "E06(v3)": 0.8705,
+      "E07tt(v3)": 0.8644,
+      "E08(v4)": 0.8652,
+      "E09(v4)": 0.8569
+    }
+  },
+  "runtime_versions": {
+    "python": "3.13.16",
+    "torch": "2.14.1+cu130",
+    "cuda": "13.0",
+    "gpu": "NVIDIA L4",
+    "torchvision": "0.29.1+cu130",
+    "timm": "1.0.31",
+    "cv2": "4.14.0",
+    "sklearn": "1.6.1",
+    "numpy": "2.4.6",
+    "pandas": "2.2.3",
+    "PIL": "11.3.0",
+    "scipy": "1.16.3",
+    "matplotlib": "3.10.0",
+    "seaborn": "0.13.2"
+  }
+}
