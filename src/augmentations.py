@@ -100,7 +100,7 @@ class RandomChannelPermutation:
 
     Directly targets exact non-RGB channel orderings discovered in test_forensic_stats.csv
     where RBG (6.92% test vs 0.85% train, 8.1x) and BRG (6.27% test vs 0.78% train, 8.0x)
-    cannot be reproduced exactly by HSV hue rotation alone.
+    and GRB/GBR/BGR (40.6% of test) cannot be reproduced exactly by HSV hue rotation alone.
     """
 
     _PERMS: Tuple[Tuple[int, int, int], ...] = (
@@ -111,14 +111,76 @@ class RandomChannelPermutation:
         (2, 1, 0),  # BGR
     )
 
-    def __init__(self, p: float = 0.15):
+    def __init__(self, p: float = 0.15, grb_bias: bool = False):
         self.p = float(p)
+        self.grb_bias = bool(grb_bias)
 
     def __call__(self, tensor: torch.Tensor) -> torch.Tensor:
         if random.random() >= self.p:
             return tensor
-        perm = random.choice(self._PERMS)
+        if self.grb_bias:
+            # Weight 65% toward {GRB, GBR, BGR} (40.6% of test) and 35% toward {RBG, BRG}
+            perm = random.choices(self._PERMS, weights=[0.175, 0.25, 0.20, 0.175, 0.20], k=1)[0]
+        else:
+            perm = random.choice(self._PERMS)
         return tensor[list(perm), :, :]
+
+
+class RandomSkyPedestalGamma:
+    """Simulate dark-sky (bg_r < 28, 11.8% of test, 0% in train) and bright-sky background shifts.
+
+    Operating on [0, 1] RGB tensors, either subtracts a sky pedestal with contrast gamma > 1
+    (reproducing crisp pitch-black sky test cutouts) or adds mild sky lift with gamma < 1.
+    """
+
+    def __init__(self, p: float = 0.35, dark_prob: float = 0.58):
+        self.p = float(p)
+        self.dark_prob = float(dark_prob)
+
+    def __call__(self, tensor: torch.Tensor) -> torch.Tensor:
+        if random.random() >= self.p:
+            return tensor
+        if random.random() < self.dark_prob:
+            # Dark-sky regime: subtract sky pedestal (~8..23 uint8) + mild contrast gamma stretch
+            pedestal = random.uniform(0.03, 0.09)
+            gamma = random.uniform(1.08, 1.38)
+            out = torch.clamp((tensor - pedestal) / max(1.0 - pedestal, 0.5), 0.0, 1.0)
+            return torch.clamp(out.pow(gamma), 0.0, 1.0)
+        # Bright-sky regime: mild background lift (~5..18 uint8) + gentle gamma compression
+        lift = random.uniform(0.02, 0.07)
+        gamma = random.uniform(0.86, 0.98)
+        out = torch.clamp(tensor.pow(gamma) + lift, 0.0, 1.0)
+        return out
+
+
+class RandomMultiScaleCrop:
+    """Randomly crop a central/jittered 200..244px galaxy patch and resize back to 256px.
+
+    Directly encodes ADVICE 29/11 multi-scale invariance during training (matching the E09b/E10
+    crop_224 & crop_200 gains) while keeping full-frame context on the remaining images.
+    """
+
+    def __init__(self, min_crop: int = 200, max_crop: int = 244, p: float = 0.35):
+        self.min_crop = int(min_crop)
+        self.max_crop = int(max_crop)
+        self.p = float(p)
+
+    def __call__(self, img: Image.Image) -> Image.Image:
+        if random.random() >= self.p:
+            return img
+        w, h = img.size
+        crop_sz = random.randint(min(self.min_crop, w), min(self.max_crop, w))
+        max_off_x = max(0, w - crop_sz)
+        max_off_y = max(0, h - crop_sz)
+        # Bias crop offset near center (within +/- 50% of available margin) so galaxy core stays centered
+        cx = max_off_x // 2
+        cy = max_off_y // 2
+        jx = int(round(max_off_x * 0.25))
+        jy = int(round(max_off_y * 0.25))
+        left = max(0, min(max_off_x, cx + random.randint(-jx, jx)))
+        top = max(0, min(max_off_y, cy + random.randint(-jy, jy)))
+        cropped = img.crop((left, top, left + crop_sz, top + crop_sz))
+        return cropped.resize((w, h), Image.Resampling.BICUBIC)
 
 
 class RandomDownscaleBlur:
@@ -485,10 +547,53 @@ def build_transforms(
                 transforms.RandomErasing(p=0.15, scale=(0.02, 0.10), ratio=(0.3, 3.3), value=0.0),
             ]
         )
+    elif preset == "domain_shift_v5":
+        # E11+ forensic-complete Noisy Student preset closing ALL 4 deficits discovered in E09b/E10:
+        # 1) D4 symmetries + reflect-padded affine + RandomMultiScaleCrop (200..244px, p=0.35, ADVICE 29/11)
+        # 2) Extended physical RandomDownscaleBlur (0.35..0.88x = ~90..225px, p=0.35) covering the ~92.7px FFT cutoff
+        #    on Test Ultra-Blurry (lap < 200, 9.4% of test) + mild GaussianBlur (p=0.25)
+        # 3) GRB/GBR/BGR-biased RandomChannelPermutation (p=0.22) + hue=0.50 (p=0.30) + wider ChannelGain (0.68..1.32)
+        #    directly targeting the -4.70% GRB/GBR/BGR performance gap (40.6% of test)
+        # 4) RandomSkyPedestalGamma (p=0.35) covering Dark-Sky (bg_r < 28, 11.8% of test, 0% in train) & Bright-Sky
+        # 5) Mild uniform RGB noise (p=0.18) + RandomErasing (p=0.15)
+        train_tfms = transforms.Compose(
+            [
+                transforms.RandomHorizontalFlip(p=0.5),
+                transforms.RandomVerticalFlip(p=0.5),
+                RandomRot90(),
+                RandomReflectAffine(degrees=180.0, translate=0.05, scale=(0.92, 1.08), p=0.80),
+                RandomMultiScaleCrop(min_crop=200, max_crop=244, p=0.35),
+                transforms.RandomApply(
+                    [transforms.ColorJitter(brightness=0.18, contrast=0.20, saturation=0.24, hue=0.06)],
+                    p=0.50,
+                ),
+                transforms.RandomApply(
+                    [transforms.ColorJitter(brightness=0.10, contrast=0.12, saturation=0.32, hue=0.50)],
+                    p=0.30,
+                ),
+                RandomDownscaleBlur(scale_range=(0.35, 0.88), p=0.35),
+                transforms.RandomApply(
+                    [transforms.GaussianBlur(kernel_size=5, sigma=(0.30, 1.65))],
+                    p=0.25,
+                ),
+            ]
+            + resize_step
+            + [
+                transforms.ToTensor(),
+                RandomChannelPermutation(p=0.22, grb_bias=True),
+                RandomChannelGain(gain_range=(0.68, 1.32), p=0.45),
+                RandomSkyPedestalGamma(p=0.35, dark_prob=0.58),
+                RandomRGBNoise(std_range=(0.01, 0.05), p=0.18),
+            ]
+            + normalize_step
+            + [
+                transforms.RandomErasing(p=0.15, scale=(0.02, 0.10), ratio=(0.3, 3.3), value=0.0),
+            ]
+        )
     else:
         raise ValueError(
             f"Unknown augmentation preset: '{preset}'. "
-            "Expected 'd4_baseline', 'domain_shift_v1', 'domain_shift_v2', 'domain_shift_v3', or 'domain_shift_v4'."
+            "Expected 'd4_baseline', 'domain_shift_v1', 'domain_shift_v2', 'domain_shift_v3', 'domain_shift_v4', or 'domain_shift_v5'."
         )
 
     return train_tfms, val_tfms
