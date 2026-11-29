@@ -128,7 +128,8 @@ AN2DL_TheRegressors_26-27/
     ├── E07_caformer_s36_384/                   # config.json, metrics.json, ensemble summaries & runtime log
     ├── E08_swinv2_base_256/                    # config.json, metrics.json, ensemble_E08_summary.json & runtime log
     ├── E09_eva02_base_336_v4/                  # config.json, metrics.json, ensemble_E09_summary.json & runtime log
-    └── E09b_forensic_audit/                    # e09b_forensic_audit_summary.json, e09b_multiscale_probe.json & runtime log
+    ├── E09b_forensic_audit/                    # e09b_forensic_audit_summary.json, e09b_multiscale_probe.json & runtime log
+    └── E10_multiscale_teacher/                 # e10_multiscale_teacher_summary.json & gpu_runtime_versions.json
 ```
 
 **Colab Cell 1 boilerplate (syncs latest `src/` from Private GitHub in 3 lines)**:
