@@ -115,7 +115,7 @@ AN2DL_TheRegressors_26-27/
 │   ├── 11_E09_eva02_base_336_v4.ipynb
 │   ├── 11b_E09b_forensic_deep_audit_and_lab.ipynb
 │   ├── 12_E10_multiscale_tta_and_teacher_pool.ipynb
-│   └── 13_E11a_swinv2_large_256_student_v5.ipynb
+│   └── 13_E11a_convnext_large_clip_256_student_v5.ipynb
 └── results/
     ├── auto_runs_log.csv
     ├── eda/                                    # Lightweight JSON/CSV EDA summaries
