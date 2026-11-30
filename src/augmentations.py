@@ -160,10 +160,11 @@ class RandomMultiScaleCrop:
     crop_224 & crop_200 gains) while keeping full-frame context on the remaining images.
     """
 
-    def __init__(self, min_crop: int = 200, max_crop: int = 244, p: float = 0.35):
+    def __init__(self, min_crop: int = 200, max_crop: int = 244, p: float = 0.35, jitter_frac: float = 0.25):
         self.min_crop = int(min_crop)
         self.max_crop = int(max_crop)
         self.p = float(p)
+        self.jitter_frac = float(jitter_frac)
 
     def __call__(self, img: Image.Image) -> Image.Image:
         if random.random() >= self.p:
@@ -172,11 +173,11 @@ class RandomMultiScaleCrop:
         crop_sz = random.randint(min(self.min_crop, w), min(self.max_crop, w))
         max_off_x = max(0, w - crop_sz)
         max_off_y = max(0, h - crop_sz)
-        # Bias crop offset near center (within +/- 50% of available margin) so galaxy core stays centered
+        # Keep crop tightly centered around the target center galaxy (AIRLab Official discussion/762918)
         cx = max_off_x // 2
         cy = max_off_y // 2
-        jx = int(round(max_off_x * 0.25))
-        jy = int(round(max_off_y * 0.25))
+        jx = int(round(max_off_x * self.jitter_frac))
+        jy = int(round(max_off_y * self.jitter_frac))
         left = max(0, min(max_off_x, cx + random.randint(-jx, jx)))
         top = max(0, min(max_off_y, cy + random.randint(-jy, jy)))
         cropped = img.crop((left, top, left + crop_sz, top + crop_sz))
@@ -590,10 +591,50 @@ def build_transforms(
                 transforms.RandomErasing(p=0.15, scale=(0.02, 0.10), ratio=(0.3, 3.3), value=0.0),
             ]
         )
+    elif preset == "domain_shift_v5b":
+        # E11b upgraded Student preset combining E11a forensics + AIRLab Official 762918 + ADVICE 01/12:
+        # 1) Tighter center-galaxy alignment (translate=0.03, MultiScaleCrop jitter_frac=0.12) because host
+        #    explicitly confirmed the label ALWAYS refers to the center galaxy even with corner companions
+        # 2) Boosted GRB/GBR/BGR channel permutation (p=0.25) to close the remaining +4.0% GRB error gap
+        # 3) Lighter RandomErasing (p=0.10) per ADVICE 01/12 Regularisation alongside calibrated Gen-2 soft PLs
+        train_tfms = transforms.Compose(
+            [
+                transforms.RandomHorizontalFlip(p=0.5),
+                transforms.RandomVerticalFlip(p=0.5),
+                RandomRot90(),
+                RandomReflectAffine(degrees=180.0, translate=0.03, scale=(0.93, 1.08), p=0.80),
+                RandomMultiScaleCrop(min_crop=200, max_crop=244, p=0.35, jitter_frac=0.12),
+                transforms.RandomApply(
+                    [transforms.ColorJitter(brightness=0.18, contrast=0.20, saturation=0.24, hue=0.06)],
+                    p=0.50,
+                ),
+                transforms.RandomApply(
+                    [transforms.ColorJitter(brightness=0.10, contrast=0.12, saturation=0.32, hue=0.50)],
+                    p=0.30,
+                ),
+                RandomDownscaleBlur(scale_range=(0.35, 0.88), p=0.35),
+                transforms.RandomApply(
+                    [transforms.GaussianBlur(kernel_size=5, sigma=(0.30, 1.65))],
+                    p=0.22,
+                ),
+            ]
+            + resize_step
+            + [
+                transforms.ToTensor(),
+                RandomChannelPermutation(p=0.25, grb_bias=True),
+                RandomChannelGain(gain_range=(0.68, 1.32), p=0.45),
+                RandomSkyPedestalGamma(p=0.35, dark_prob=0.58),
+                RandomRGBNoise(std_range=(0.01, 0.045), p=0.15),
+            ]
+            + normalize_step
+            + [
+                transforms.RandomErasing(p=0.10, scale=(0.02, 0.08), ratio=(0.3, 3.3), value=0.0),
+            ]
+        )
     else:
         raise ValueError(
             f"Unknown augmentation preset: '{preset}'. "
-            "Expected 'd4_baseline', 'domain_shift_v1', 'domain_shift_v2', 'domain_shift_v3', 'domain_shift_v4', or 'domain_shift_v5'."
+            "Expected 'd4_baseline', 'domain_shift_v1', 'domain_shift_v2', 'domain_shift_v3', 'domain_shift_v4', 'domain_shift_v5', or 'domain_shift_v5b'."
         )
 
     return train_tfms, val_tfms

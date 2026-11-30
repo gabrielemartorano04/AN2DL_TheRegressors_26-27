@@ -115,7 +115,8 @@ AN2DL_TheRegressors_26-27/
 │   ├── 11_E09_eva02_base_336_v4.ipynb
 │   ├── 11b_E09b_forensic_deep_audit_and_lab.ipynb
 │   ├── 12_E10_multiscale_tta_and_teacher_pool.ipynb
-│   └── 13_E11a_convnext_large_clip_256_student_v5.ipynb
+│   ├── 13_E11a_convnext_large_clip_256_student_v5.ipynb
+│   └── 14_E11b_eva02_large_mim38m_280_student_v5b.ipynb
 └── results/
     ├── auto_runs_log.csv
     ├── eda/                                    # Lightweight JSON/CSV EDA summaries
@@ -126,6 +127,7 @@ AN2DL_TheRegressors_26-27/
     ├── E04_explainability_and_error_audit/     # summary_E04.json, calibration_ablation.json & gpu_runtime_versions.json
     ├── E05_eva02_base_336/                     # config.json, metrics.json & ensemble_E03_E05_summary.json
     ├── E06_convnextv2_base_288/                # config.json, metrics.json & ensemble_E03_E05_E06_summary.json
+    ├── E11a_convnext_large_clip_256_student_v5/# config.json, metrics.json & gpu_runtime_versions.json
     ├── E07_caformer_s36_384/                   # config.json, metrics.json, ensemble summaries & runtime log
     ├── E08_swinv2_base_256/                    # config.json, metrics.json, ensemble_E08_summary.json & runtime log
     ├── E09_eva02_base_336_v4/                  # config.json, metrics.json, ensemble_E09_summary.json & runtime log

@@ -1,0 +1,118 @@
+{
+  "timestamp_utc": "2026-11-29T23:48:30.338253+00:00",
+  "exp_name": "E11a_convnext_large_clip_256_student_v5",
+  "backbone": "convnext_large_mlp.clip_laion2b_soup_ft_in12k_in1k_320",
+  "oof_wf1_clean_ms12": 0.8621,
+  "oof_wf1_clean_full8": 0.86389,
+  "fold_wf1_clean_mean": 0.86203,
+  "fold_wf1_clean_std": 0.00796,
+  "fold_wf1_cleans": [
+    0.86256,
+    0.8719,
+    0.86177,
+    0.84781,
+    0.86613
+  ],
+  "oof_wf1_normal_noise": 0.86363,
+  "oof_wf1_norm_shifted_v2": 0.85566,
+  "oof_norm_nll": 0.37605,
+  "oof_nongrb_wf1": 0.87766,
+  "oof_grb_wf1": 0.8344,
+  "sharpness_5bin_norm": {
+    "[0,398)": 0.87428,
+    "[398,712)": 0.86463,
+    "[712,1342)": 0.85958,
+    "[1342,2255)": 0.86725,
+    "[2255,inf)": 0.86132
+  },
+  "per_class_clean_f1": {
+    "0": 0.49477,
+    "1": 0.92114,
+    "2": 0.94134,
+    "3": 0.94091,
+    "4": 0.83186,
+    "5": 0.81216,
+    "6": 0.78748,
+    "7": 0.78548,
+    "8": 0.93168,
+    "9": 0.95312
+  },
+  "ensemble_5m_static": {
+    "models": [
+      "E06_ms",
+      "E07_ms",
+      "E08_ms",
+      "E09_ms",
+      "E11a_ms"
+    ],
+    "mean_temps": [
+      0.9616,
+      0.9772,
+      0.9585,
+      0.9673,
+      0.9188
+    ],
+    "mean_weights": [
+      0.02,
+      0.0,
+      0.14,
+      0.09,
+      0.75
+    ],
+    "nested_clean_oof_wf1": 0.86978,
+    "nested_normal_noise_oof_wf1": 0.87048,
+    "nested_vsmooth_oof_wf1": 0.86894,
+    "nested_norm_nll": 0.37177,
+    "nested_nongrb_wf1": 0.88201,
+    "nested_grb_wf1": 0.84603,
+    "consensus_90": {
+      "oracle_acc": 0.9194,
+      "unanimous_threshold": 0.9,
+      "oof_pool_count": 2761,
+      "oof_pool_acc": 0.96885,
+      "test_pool_count": 10484,
+      "test_pool_pct": 71.15
+    },
+    "test_diffs_vs_E10_g2": 473
+  },
+  "ensemble_5m_gated2": {
+    "smooth_weights": [
+      0.11,
+      0.0,
+      0.1,
+      0.04,
+      0.75
+    ],
+    "sharp_weights": [
+      0.0,
+      0.05,
+      0.14,
+      0.11,
+      0.7
+    ],
+    "nested_clean_oof_wf1": 0.86903,
+    "nested_norm_nll": 0.37206,
+    "test_diffs_vs_E10_g2": 457
+  },
+  "exported_submissions": [
+    "E11a_convnext_large_clip_256_student_v5_cv0.8621.csv",
+    "E11a_blend5_static_E10quartet_E11a_cv0.8698.csv",
+    "E11a_blend5_gated2_E10quartet_E11a_cv0.8690.csv"
+  ],
+  "runtime_versions": {
+    "python": "3.13.16",
+    "torch": "2.14.1+cu130",
+    "cuda": "13.0",
+    "gpu": "NVIDIA L4",
+    "torchvision": "0.29.1+cu130",
+    "timm": "1.0.31",
+    "cv2": "4.14.0",
+    "sklearn": "1.6.1",
+    "numpy": "2.4.6",
+    "pandas": "2.2.3",
+    "PIL": "11.3.0",
+    "scipy": "1.16.3",
+    "matplotlib": "3.10.0",
+    "seaborn": "0.13.2"
+  }
+}
