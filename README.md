@@ -93,7 +93,7 @@ AN2DL_TheRegressors_26-27/
 │   ├── __init__.py
 │   ├── config.py                       # Paths, seeding, AMP/GPU helper, SSD unpack, GitHub sync, runtime version logger
 │   ├── dataset.py                      # RAM preloader + GalaxyDataset + frozen folds.csv & test loader
-│   ├── augmentations.py                # d4_baseline & domain_shift_v1/v2/v3/v4 + DownscaleBlur + ShiftedVal_v1/v2 + TTA
+│   ├── augmentations.py                # d4_baseline & domain_shift_v1..v5b + DownscaleBlur + ShiftedVal_v1/v2 + TTA
 │   ├── explainability.py               # GradCAM, D4 Augmented Grad-CAM, overlay helper & Nested-CV calibration audit
 │   ├── ensembling.py                   # Leakage-free Nested-CV temp calibration & Test-Aligned weighted NLL ensembling
 │   ├── metrics.py                      # Weighted F1, full OOF report, confusion matrix, training curves, submission check
@@ -116,7 +116,11 @@ AN2DL_TheRegressors_26-27/
 │   ├── 11b_E09b_forensic_deep_audit_and_lab.ipynb
 │   ├── 12_E10_multiscale_tta_and_teacher_pool.ipynb
 │   ├── 13_E11a_convnext_large_clip_256_student_v5.ipynb
-│   └── 14_E11b_eva02_large_mim38m_280_student_v5b.ipynb
+│   ├── 14_E11b_eva02_large_mim38m_280_student_v5b.ipynb
+│   ├── 14b_E11b_eva02_large_mim38m_280_student_v5b_fast.ipynb
+│   ├── 15_E11c_dinov2_large_reg4_252_student_v5b.ipynb
+│   └── 16_E11d_swinv2_large_256_student_v5b.ipynb
+├── L4_GPU_OPTIMIZATION_GUIDE.md        # L4 GPU Fast Engine v3/v4 throughput & VRAM playbook
 └── results/
     ├── auto_runs_log.csv
     ├── eda/                                    # Lightweight JSON/CSV EDA summaries

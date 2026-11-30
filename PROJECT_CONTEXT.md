@@ -14,7 +14,7 @@
 > 5. **`results/auto_runs_log.csv`** *(Drive ID: `1rZHZybhNAF89aSgYKowPzaQCne_eHFjW`)* + lightweight **`results/<EXP_NAME>/{config.json, metrics.json}`** on GitHub.
 > 6. **Google Sheet `experiment_log`** *(Sheet ID: `1iuo420qgLkB0gFsDOYSCPjFGKosZVzJiOGjtTQg1jpU`, tab `experiment_log`)* — write unquoted JSON floats for Italian locale (`it_IT`).
 >
-> - **Last Updated**: `2026-11-30` (`E11b` `done` via multi-account L4 team parallelism — **NEW ALL-TIME BEST `0.8769` Public LB (`#4 / 149` teams, `-0.0001` from podium `#3 0.8770`, `-0.0040` from `#1 0.8809`)** via `E11b_blend6_static` (`0.8769`) / `E11b_blend6_gated2` (`0.8767`) / `E11b` standalone (`0.8748`); `NormNLL` collapsed another `-0.0132` to **`0.3586`** (`Large-Duo 0.3575`), `GRB/GBR/BGR` jumped to **`0.8554`**, `E11a+E11b` achieved balanced **`44.2% / 48.9%`** weighting, and Ludovico's `L4_GPU_OPTIMIZATION_GUIDE.md` (`v3/v4`) validated `1.75×` L4 training speedup (`391s -> 198s/ep`) -> ready to run **`E11c` (`DINOv2-Large reg4 @252`) + `E11d` (`SwinV2-Large @256`)** IN PARALLEL overnight!)
+> - **Last Updated**: `2026-11-30` (`E11b` `done` via multi-account L4 team parallelism — **NEW ALL-TIME BEST `0.8769` Public LB (`#4 / 149` teams, `-0.0001` from podium `#3 0.8770`, `-0.0040` from `#1 0.8809`)** via `E11b_blend6_static` (`0.8769`); BOTH **`15_E11c` (`DINOv2-Large reg4 @252`, Colab `1Cto-kZ9uyjRkodg7zk64pY15SQpwa1Up`)** and **`16_E11d` (`SwinV2-Large @256`, Colab `1Tsf8FWYmDl7DUFXznrKioYDefBOG9x9b`)** are now **built, E2E-tested (`pyflakes=0`), uploaded as native Colab, and `ready`** for parallel overnight NVIDIA L4 runs!)
 > - **Current Status**: **NEW ALL-TIME TEAM BEST `0.8769` Public LB (`#4 / 149` teams on Nov 30 22:39 CET, `-0.0001` behind `#3 The purrceptron 0.8770`, `-0.0028` behind `#2 Epoch-i ma buoni 0.8797`, `-0.0040` behind `#1 Hallucinating Neural Network 0.8809`)** via `E11b_blend6_static` (`0.8751` Clean / `0.8779` Norm / **`0.3586` NormNLL** / `0.8554` GRB / `0.8708` VSmooth, `w = [0.011 E06, 0 E07, 0.058 E08, 0 E09, 0.442 E11a_opt, 0.489 E11b_opt]`). Key post-`E11b` discoveries: (1) **Orthogonal Large CNN+ViT synergy confirmed**: `E11b` (`EVA-02-Large MIM-38M @280`, `304M`) crushed Clean/Sharp/Non-GRB (`0.8936`, `Class 0 = 0.5619`, `Class 7 = 0.8057`, `std = 0.0037`!) and fixed **`133` `E11a` errors**, while `E11a` (`ConvNeXt-Large CLIP @256`) led Smooth `[398,712)` (`0.8646`) and fixed `89` `E11b` errors -> together they jumped `+0.0017/+0.0021` LB over either single model (`Oracle = 92.69%`, `Unan>=0.90 = 72.18%`); (2) **`E08 (SwinV2)` is the ONLY legacy Base model that retained meaningful weight (`5.8%`) against BOTH `E11a` and `E11b`** — directly proving SwinV2's shifted-window cosine attention adds unique orthogonal signal!; (3) **Ludovico's `L4_GPU_OPTIMIZATION_GUIDE.md` (`v3` measured on Folds 3–4 of `E11b`)** proved **`1.75×` training speedup (`391s -> 198s/ep`)** with 100% mathematical parity (`std = 0.0037` across F0–2 vs F3–4!). **Next parallel overnight move**: complete a **4-Family `Large` Super-Quartet** by running **`E11c` (`DINOv2-Large reg4 @252`, `304M`, `LVD-142M` pure self-supervised)** + **`E11d` (`SwinV2-Large @256`, `197M`, shifted-window cosine attention)** in parallel overnight using **L4 Fast Engine v4** + Gen-3 balanced Teacher (`0.8769` / `0.3586 NLL`), then combine all 8 models in `E12`!
 
 ---
@@ -129,7 +129,9 @@ AN2DL - TheRegressors/                          [ID: 17XQhOakoV8YDeira6fenDRN3BE
 │   ├── 11b_E09b_forensic_deep_audit_and_lab.ipynb [ID: 1ftC7pVZ8jNXIM0LfxBrd43GolNFEw8OZ]
 │   ├── 12_E10_multiscale_tta_and_teacher_pool.ipynb [ID: 1kECLFH5DhhJIswpnwpjz-71kxkFGwbj1]
 │   ├── 13_E11a_convnext_large_clip_256_student_v5.ipynb [ID: 1xeTTZUHXLmvs5CcBjYR07QRDZ2NflE2F]
-│   └── 14_E11b_eva02_large_mim38m_280_student_v5b.ipynb [ID: 1OYxbju8KbxQttFLXDbLBq7arUCbeLuar]
+│   ├── 14_E11b_eva02_large_mim38m_280_student_v5b.ipynb [ID: 1OYxbju8KbxQttFLXDbLBq7arUCbeLuar]
+│   ├── 15_E11c_dinov2_large_reg4_252_student_v5b.ipynb [ID: 1Cto-kZ9uyjRkodg7zk64pY15SQpwa1Up]
+│   └── 16_E11d_swinv2_large_256_student_v5b.ipynb [ID: 1Tsf8FWYmDl7DUFXznrKioYDefBOG9x9b]
 ├── 04_eda_outputs/                             [ID: 1Y4TJkL2tmtCxlQncJam4n9xYexyvGDqj]
 │   ├── 01_class_distribution.png … 09_deep_dive_test_regimes.png
 │   ├── domain_shift_ks_table.csv, eda_summary.json, deep_dive_summary.json
@@ -270,6 +272,8 @@ AN2DL - TheRegressors/                          [ID: 17XQhOakoV8YDeira6fenDRN3BE
 - **Colab Notebook 12 (`12_E10_multiscale_tta_and_teacher_pool.ipynb`)**: `https://colab.research.google.com/drive/1kECLFH5DhhJIswpnwpjz-71kxkFGwbj1`
 - **Colab Notebook 13 (`13_E11a_convnext_large_clip_256_student_v5.ipynb`)**: `https://colab.research.google.com/drive/1xeTTZUHXLmvs5CcBjYR07QRDZ2NflE2F`
 - **Colab Notebook 14 (`14_E11b_eva02_large_mim38m_280_student_v5b.ipynb`)**: `https://colab.research.google.com/drive/1OYxbju8KbxQttFLXDbLBq7arUCbeLuar`
+- **Colab Notebook 15 (`15_E11c_dinov2_large_reg4_252_student_v5b.ipynb`)**: `https://colab.research.google.com/drive/1Cto-kZ9uyjRkodg7zk64pY15SQpwa1Up`
+- **Colab Notebook 16 (`16_E11d_swinv2_large_256_student_v5b.ipynb`)**: `https://colab.research.google.com/drive/1Tsf8FWYmDl7DUFXznrKioYDefBOG9x9b`
 
 ```text
 AN2DL_TheRegressors_26-27/ (GitHub Private Repo)
@@ -306,7 +310,10 @@ AN2DL_TheRegressors_26-27/ (GitHub Private Repo)
 │   ├── 11b_E09b_forensic_deep_audit_and_lab.ipynb
 │   ├── 12_E10_multiscale_tta_and_teacher_pool.ipynb
 │   ├── 13_E11a_convnext_large_clip_256_student_v5.ipynb
-│   └── 14_E11b_eva02_large_mim38m_280_student_v5b.ipynb
+│   ├── 14_E11b_eva02_large_mim38m_280_student_v5b.ipynb
+│   ├── 14b_E11b_eva02_large_mim38m_280_student_v5b_fast.ipynb
+│   ├── 15_E11c_dinov2_large_reg4_252_student_v5b.ipynb
+│   └── 16_E11d_swinv2_large_256_student_v5b.ipynb
 └── results/
     ├── auto_runs_log.csv
     ├── eda/                            # Lightweight JSON/CSV EDA summaries
@@ -468,6 +475,8 @@ Every new experiment (`E02`, `E03`, ...) MUST save:
 | **`E11b`** | **`eva02_large_patch14_448.mim_m38m...` (`304M`, `@280`) Gen-2 ViT Student (`domain_shift_v5b`, 14ep 26-tier `LLRD=0.90`, `Opt-MS12`)** | **`0.8745 ± 0.0037`** | `0.8746` (`Full-8v 0.8651`) | `—` | `0.8748` | done (`#1` Clean/Norm/NLL single!) |
 | **`E11b_s6`** | **6-Model Static Continuous-NLL Blend (`44.2% E11a_opt + 48.9% E11b_opt + 5.8% E08 + 1.1% E06`, `NormNLL=0.3586`)** | `—` | **`0.8751`** | `—` | **`0.8769`** | **done (NEW ALL-TIME BEST LB `#4/149`, `-0.0001` from `#3`!)** |
 | **`E11b_g26`** | **6-Model 2-Regime Sharpness-Gated Blend (`Smooth 44%/45%`, `Sharp 43%/52%`, `NormNLL=0.3594`)** | `—` | `0.8751` | `—` | `0.8767` | done |
+| **`E11c`** | **`vit_large_patch14_reg4_dinov2.lvd142m` (`304M`, `@252`) Gen-3 Pure SSL Register-ViT (`domain_shift_v5b`, `T=1.05`, `L4 Fast Engine v4` + `Static7`)** | `TBD` | `TBD` | `TBD` | `TBD` | **ready (Colab `1Cto-kZ9uyjRkodg7zk64pY15SQpwa1Up`, E2E verified!)** |
+| **`E11d`** | **`swinv2_large_window12to16_192to256.ms_in22k_ft_in1k` (`197M`, `@256`) Gen-3 SwinV2 Student (`domain_shift_v5b`, `T=1.05`, `L4 Fast Engine v4` eager + `Static7`)** | `TBD` | `TBD` | `TBD` | `TBD` | **ready (Colab `1Tsf8FWYmDl7DUFXznrKioYDefBOG9x9b`, E2E verified!)** |
 
 #### `E11b` Forensics & `L4 Fast Engine v3/v4` Validation (`0.8769` `#4/149`, Nov 30)
 - **Balanced 2-Family Large Synergy (`44.2% CNN-CLIP + 48.9% ViT-MIM38M -> 0.8769` LB)**: `E11b` dominated Clean/Sharp/Non-GRB (`0.8936`, `Class 0 = 0.5619`, `Class 4 = 0.8440`, `Class 7 = 0.8057`, `Class 9 = 0.9604`, `NormNLL = 0.3707`) and fixed **`133` `E11a` errors**, while `E11a` led smooth `[398, 712)` (`0.8646` vs `0.8625`) and fixed `89` `E11b` errors. Together in `Static6` they gained **`+0.0017` over `E11a` and `+0.0021` over `E11b`** (`NormNLL 0.3586`, `GRB 0.8554`, `Oracle 92.69%`, `Static6 > Gated2-6` on both `NormNLL` & LB!).
@@ -585,8 +594,8 @@ Every new experiment (`E02`, `E03`, ...) MUST save:
 10. **`E11` — 4-Family `Large` Semi-Supervised Super-Quartet (`E11a` `DONE 0.8757` + `E11b` `DONE 0.8769 #4/149` + `E11c` & `E11d` `proposed parallel overnight`)**:
     - **`E11a` (`DONE — 0.8752` single / `0.8757` `Gated2-5`)**: `ConvNeXt-Large CLIP LAION-2B @256` (`200.1M`).
     - **`E11b` (`DONE — 0.8748` single / `0.8769` `Static6` NEW BEST `#4 / 149`, `-0.0001` from `#3`!)**: [`14_E11b_eva02_large_mim38m_280_student_v5b.ipynb`](https://colab.research.google.com/drive/1OYxbju8KbxQttFLXDbLBq7arUCbeLuar) — `EVA-02-Large MIM-38M @280` (`304M`, `std=0.0037`, `NormNLL=0.3586`, `44.2% E11a + 48.9% E11b + 5.8% E08`).
-    - **`E11c` (`PROPOSED OVERNIGHT #1 — Teammate A`)**: `vit_large_patch14_reg4_dinov2.lvd142m` (`304M`, `@252` near-native `18×18`, Meta `LVD-142M` pure self-supervised + 4 register tokens) + **L4 Fast Engine v4** (`~3.0–3.5h` total!) + Gen-3 Balanced Teacher (`0.3586 NLL`, `T=1.05` soft calibration) + exact multiple-of-64 sampler + pilot guard.
-    - **`E11d` (`PROPOSED OVERNIGHT #2 — Teammate B`)**: `swinv2_large_window12to16_192to256.ms_in22k_ft_in1k` (`197M`, native `@256`, upgrading `E08` which kept `5.8%` weight!) + **L4 Fast Engine v4 (SwinV2-safe eager)** (`~3.8–4.5h` total!) + Gen-3 Balanced Teacher + exact multiple-of-64 sampler + pilot guard. Target with 4-Family Large Super-Quartet + `E12` Meta-Stacking: **`0.881+` Public LB (`#1` contention!)**.
+    - **`E11c` (`READY OVERNIGHT #1 — Teammate A`)**: [`15_E11c_dinov2_large_reg4_252_student_v5b.ipynb`](https://colab.research.google.com/drive/1Cto-kZ9uyjRkodg7zk64pY15SQpwa1Up) — `vit_large_patch14_reg4_dinov2.lvd142m` (`304M`, `@252` near-native `18×18`, Meta `LVD-142M` pure self-supervised + 4 register tokens) + **L4 Fast Engine v4** (`torch.compile`, `fused AdamW`, `_foreach_` EMA, `CyclicSemiSupervisedSampler` padded to `64`, `BF16` super-batch TTA) + Gen-3 Balanced Teacher (`T=1.05`) + Pilot Guard + 2 CSVs (`E11c` standalone & `Static7`).
+    - **`E11d` (`READY OVERNIGHT #2 — Teammate B`)**: [`16_E11d_swinv2_large_256_student_v5b.ipynb`](https://colab.research.google.com/drive/1Tsf8FWYmDl7DUFXznrKioYDefBOG9x9b) — `swinv2_large_window12to16_192to256.ms_in22k_ft_in1k` (`197M`, native `@256`, upgrading `E08` which kept `5.8%` weight!) + **L4 Fast Engine v4 (SwinV2-safe eager + `cpb_mlp` FP32 guard)** + Gen-3 Balanced Teacher (`T=1.05`) + Pilot Guard + 2 CSVs (`E11d` standalone & `Static7`). Target with 4-Family Large Super-Quartet + `E12` Meta-Stacking: **`0.881+` Public LB (`#1` contention!)**.
 
 ### Phase 3 — Final Inference Upgrade, Meta-Ensemble, Post-Processing & Explainability (`Dec 4 – Dec 5`)
 11. **`E12` — Full `TTA-8` + Meta-Ensemble, Post-Processing & Latent Vector Audit — `planned`**:
