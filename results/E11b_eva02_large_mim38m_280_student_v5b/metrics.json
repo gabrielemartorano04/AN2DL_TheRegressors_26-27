@@ -1,0 +1,146 @@
+{
+  "timestamp_utc": "2026-11-30T18:29:00.218775+00:00",
+  "exp_name": "E11b_eva02_large_mim38m_280_student_v5b",
+  "backbone": "eva02_large_patch14_448.mim_m38m_ft_in22k_in1k",
+  "img_size": 280,
+  "learned_ms_weights_e11b": [
+    0.36,
+    0.2276,
+    0.4124
+  ],
+  "learned_ms_weights_e11a": [
+    0.6271,
+    0.0618,
+    0.3111
+  ],
+  "oof_wf1_clean_opt_ms12": 0.8746,
+  "oof_wf1_clean_full8": 0.86506,
+  "fold_wf1_clean_mean": 0.8745,
+  "fold_wf1_clean_std": 0.00366,
+  "fold_wf1_cleans": [
+    0.87181,
+    0.87449,
+    0.88153,
+    0.87171,
+    0.87294
+  ],
+  "oof_wf1_normal_noise": 0.87815,
+  "oof_wf1_norm_shifted_v2": 0.86509,
+  "oof_norm_nll": 0.37065,
+  "oof_nongrb_wf1": 0.89358,
+  "oof_grb_wf1": 0.84654,
+  "fixes_e11a_errors": 133,
+  "e11a_fixes_e11b_errors": 89,
+  "test_agreement_with_e11a_pct": 96.17,
+  "sharpness_5bin_norm": {
+    "[0,398)": 0.94118,
+    "[398,712)": 0.86246,
+    "[712,1342)": 0.87145,
+    "[1342,2255)": 0.88672,
+    "[2255,inf)": 0.88977
+  },
+  "per_class_clean_f1": {
+    "0": 0.56187,
+    "1": 0.92381,
+    "2": 0.94598,
+    "3": 0.94479,
+    "4": 0.84404,
+    "5": 0.82765,
+    "6": 0.8049,
+    "7": 0.80571,
+    "8": 0.93634,
+    "9": 0.96038
+  },
+  "large_duo_E11a_E11b": {
+    "mean_weights": [
+      0.4707,
+      0.5293
+    ],
+    "nested_clean_oof_wf1": 0.87356,
+    "nested_norm_nll": 0.35751
+  },
+  "ensemble_6m_static": {
+    "models": [
+      "E06_ms",
+      "E07_ms",
+      "E08_ms",
+      "E09_ms",
+      "E11a_opt",
+      "E11b_opt"
+    ],
+    "mean_temps": [
+      0.9612,
+      0.9768,
+      0.958,
+      0.9669,
+      0.9188,
+      0.9581
+    ],
+    "mean_weights": [
+      0.0108,
+      0.0,
+      0.058,
+      0.0,
+      0.4423,
+      0.4888
+    ],
+    "nested_clean_oof_wf1": 0.87506,
+    "nested_normal_noise_oof_wf1": 0.87792,
+    "nested_vsmooth_oof_wf1": 0.87078,
+    "nested_norm_nll": 0.35856,
+    "nested_nongrb_wf1": 0.88844,
+    "nested_grb_wf1": 0.85542,
+    "consensus_90": {
+      "oracle_acc": 0.92691,
+      "unanimous_threshold": 0.9,
+      "oof_pool_count": 2784,
+      "oof_pool_acc": 0.96803,
+      "test_pool_count": 10636,
+      "test_pool_pct": 72.18
+    },
+    "test_diffs_vs_E11a_g25": 259
+  },
+  "ensemble_6m_gated2": {
+    "smooth_weights": [
+      0.0766,
+      0.0,
+      0.0349,
+      0.0,
+      0.4399,
+      0.4486
+    ],
+    "sharp_weights": [
+      0.0,
+      0.0,
+      0.0442,
+      0.0016,
+      0.4315,
+      0.5227
+    ],
+    "nested_clean_oof_wf1": 0.8751,
+    "nested_normal_noise_oof_wf1": 0.87766,
+    "nested_norm_nll": 0.35935,
+    "test_diffs_vs_E11a_g25": 254
+  },
+  "exported_submissions": [
+    "E11b_eva02_large_mim38m_280_student_v5b_cv0.8746.csv",
+    "E11b_blend6_static_E10_E11a_E11b_cv0.8751.csv",
+    "E11b_blend6_gated2_E10_E11a_E11b_cv0.8751.csv"
+  ],
+  "runtime_versions": {
+    "python": "3.13.16",
+    "torch": "2.14.1+cu130",
+    "cuda": "13.0",
+    "gpu": "NVIDIA L4",
+    "torchvision": "0.29.1+cu130",
+    "timm": "1.0.31",
+    "cv2": "4.14.0",
+    "sklearn": "1.6.1",
+    "numpy": "2.4.6",
+    "pandas": "2.2.3",
+    "PIL": "11.3.0",
+    "scipy": "1.16.3",
+    "matplotlib": "3.10.0",
+    "seaborn": "0.13.2"
+  }
+}

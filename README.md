@@ -128,6 +128,7 @@ AN2DL_TheRegressors_26-27/
     ├── E05_eva02_base_336/                     # config.json, metrics.json & ensemble_E03_E05_summary.json
     ├── E06_convnextv2_base_288/                # config.json, metrics.json & ensemble_E03_E05_E06_summary.json
     ├── E11a_convnext_large_clip_256_student_v5/# config.json, metrics.json & gpu_runtime_versions.json
+    ├── E11b_eva02_large_mim38m_280_student_v5b/# config.json, metrics.json & gpu_runtime_versions.json
     ├── E07_caformer_s36_384/                   # config.json, metrics.json, ensemble summaries & runtime log
     ├── E08_swinv2_base_256/                    # config.json, metrics.json, ensemble_E08_summary.json & runtime log
     ├── E09_eva02_base_336_v4/                  # config.json, metrics.json, ensemble_E09_summary.json & runtime log
