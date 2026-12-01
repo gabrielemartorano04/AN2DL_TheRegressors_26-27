@@ -14,8 +14,8 @@
 > 5. **`results/auto_runs_log.csv`** *(Drive ID: `1rZHZybhNAF89aSgYKowPzaQCne_eHFjW`)* + lightweight **`results/<EXP_NAME>/{config.json, metrics.json}`** on GitHub.
 > 6. **Google Sheet `experiment_log`** *(Sheet ID: `1iuo420qgLkB0gFsDOYSCPjFGKosZVzJiOGjtTQg1jpU`, tab `experiment_log`)* — write unquoted JSON floats for Italian locale (`it_IT`).
 >
-> - **Last Updated**: `2026-12-01` (`E11c` & `E11d` overnight parallel runs `done` — **NEW ALL-TIME TEAM BEST `0.8785` Public LB (`#3 / 154` PODIUM!, `-0.0012` behind `#2 0.8797`, `-0.0026` behind `#1 0.8811`)** via `E11c_blend7_static`; all 4 Kaggle team avatars live; full repository/Drive cleanup completed: `18` canonical notebooks cleaned for `.zip` delivery and given human-readable names, internal docs organized under `docs/`, obsolete scratch archived into Drive `_archive_internal`, `README.md` redesigned with visual diagrams & architecture specs, and `docs/ORAL_STUDY_GUIDE.md` rewritten end-to-end in plain Italian!)
-> - **Current Status**: **PODIUM `#3 / 154` TEAMS AT `0.8785` PUBLIC LB (`2026-12-01`)** via 7-model Continuous-NLL **`E11c_blend7_static`** (`0.8758` Clean / `0.8783` Norm / **`0.3557` NormNLL** / `Oracle = 93.04%`, `w = [0.0066 E06, 0.0315 E08, 0.3143 E11a, 0.3999 E11b, 0.2477 E11c]`). Meanwhile, overnight **`E11d` (`SwinV2-Large @256`)** is complete (`0.8621` Opt-MS12 OOF, `#1` on sharp `[2255,inf)` = `0.8770`, fixing `66` `E11b_s6` errors; `E11d_s7` = `0.8732` Clean / `0.8763` Norm / `0.3583` NormNLL) with `E11d_blend7_static_E10_E11ab_E11d_cv0.8732.csv` ready on Drive for **Daria Mangia's** first Kaggle submission (or `E12` 8-model ensemble). **Next**: integrate all 4 `Large` families (`E11a` ConvNeXt-CLIP + `E11b` EVA02-MIM38M + `E11c` DINOv2-reg4 + `E11d` SwinV2) + Base models in **`E12` Meta-Stacking & Saerens Audit**, followed by `E13` final Overleaf visual explainability & Dec 8 delivery!
+> - **Last Updated**: `2026-12-01` (`E11d` (`0.8689` solo / **`0.8775` `E11d_s7`**, `+0.0006` above `E11b_s6`) & `E11c` (**`0.8785` `#3 / 154`**) submissions verified; all 4 Kaggle team avatars have active submissions; **`17_E12a_super_ensemble_gating_and_calibration.ipynb` (`Colab 19OdD5uJ9dvQFY8FCwXE2AQyVzTFjfhKH`) built, E2E-verified locally in both `src/` & fallback modes, uploaded as native Colab, and `ready`**!)
+> - **Current Status**: **PODIUM `#3 / 154` TEAMS AT `0.8785` PUBLIC LB (`2026-12-01`)** via `E11c_blend7_static`, while Daria's `E11d` submissions scored **`0.8689` solo (`+0.0067` over `E08 0.8622`) and `0.8775` (`E11d_s7`, beating `E11b_s6 0.8769` despite lower Clean OOF — proving SwinV2-L adds real `GRB` orthogonality & lower `NormNLL 0.3583`!)**. Deep pre-`E12a` Nested-CV + `ShiftedVal_v2` forensics uncovered **two clean mechanisms**: (1) **`GRB/Non-GRB` specialization** (`40.6%` of test is `GRB/GBR/BGR`, where `ConvNeXt-L + SwinV2-L` take **`62%`** weight vs `EVA02-L + DINOv2-L` taking **`75%`** on natural colors); (2) **Zero-Bias Per-Class `W`-only Calibration (`L2 lam=0.35`)**, slashing `NormNLL` to **`0.3532`** (`-0.0028` vs `0.8785`) and improving `ShiftedVal_v2` without any logit bias overfitting. **`E12a`** exports 3 CSVs (`E12a_4large_grb_perclass` `Norm=0.8784 / NormNLL=0.3535`, `E12a_8model_grb_perclass` `Oracle=93.2% / Norm=0.8787`, & `E12a_4large_static` Anti-Shakeup Anchor) + **Gen-4 Super-Teacher (`NormNLL=0.3542`)**. Next after `E12a` execution: optional targeted **`E12b`/`E12c`** (`ConvNeXt-L v5b` / 5th Large family `SigLIP`/`ConvNeXtV2-L`) + **`E13` Final Delivery**.
 
 ---
 
@@ -113,7 +113,7 @@ AN2DL - TheRegressors/                          [ID: 17XQhOakoV8YDeira6fenDRN3BE
 │   └── an2dl2627.zip                           [ID: 1Onlq0ikg2yCsLYf9jNI8N4F4OaaCqmi6] (2.5 GB)
 ├── 02_splits/                                  [ID: 1UA9DBGNkUs-KS21yttNBKR-9jNWv8yKb]
 │   └── folds.csv                               [ID: 1sgHdGrcQ7c7L8NIQC-ucRqzZz3ejEa9j] (FROZEN 5-fold CV)
-├── 03_notebooks/                               [ID: 1KiTRWIhjMNuATNFq2F-k8_JKigWZEoWN] (All 18 cleaned & renamed)
+├── 03_notebooks/                               [ID: 1KiTRWIhjMNuATNFq2F-k8_JKigWZEoWN] (All 19 cleaned & renamed)
 │   ├── 01_exploratory_data_analysis.ipynb               [ID: 1UE2oS0LWqE4K85MZnLk6XwfnbnBg9-Gy]
 │   ├── 02_data_forensics_outliers_and_duplicates.ipynb  [ID: 1gMPn3bHqngA7U56nY9pXAr4Qp_ZGA2wp]
 │   ├── 03_E01_cross_validation_and_baseline_convnext.ipynb [ID: 1wgn_hrHUHkK5224Y4xLn1wiKIFaNi-_c]
@@ -131,7 +131,8 @@ AN2DL - TheRegressors/                          [ID: 17XQhOakoV8YDeira6fenDRN3BE
 │   ├── 13_E11a_convnext_large_clip_noisy_student.ipynb  [ID: 1xeTTZUHXLmvs5CcBjYR07QRDZ2NflE2F]
 │   ├── 14_E11b_eva02_large_noisy_student.ipynb          [ID: 1OYxbju8KbxQttFLXDbLBq7arUCbeLuar]
 │   ├── 15_E11c_dinov2_large_noisy_student.ipynb         [ID: 1Cto-kZ9uyjRkodg7zk64pY15SQpwa1Up]
-│   └── 16_E11d_swinv2_large_noisy_student.ipynb         [ID: 1Tsf8FWYmDl7DUFXznrKioYDefBOG9x9b]
+│   ├── 16_E11d_swinv2_large_noisy_student.ipynb         [ID: 1Tsf8FWYmDl7DUFXznrKioYDefBOG9x9b]
+│   └── 17_E12a_super_ensemble_gating_and_calibration.ipynb [ID: 19OdD5uJ9dvQFY8FCwXE2AQyVzTFjfhKH]
 ├── 04_eda_outputs/                             [ID: 1Y4TJkL2tmtCxlQncJam4n9xYexyvGDqj]
 │   ├── 01_class_distribution.png … 09_deep_dive_test_regimes.png
 │   ├── domain_shift_ks_table.csv, eda_summary.json, deep_dive_summary.json
@@ -245,8 +246,9 @@ AN2DL - TheRegressors/                          [ID: 17XQhOakoV8YDeira6fenDRN3BE
 │   ├── E11b_blend6_gated2_E10_E11a_E11b_cv0.8751.csv [ID: 1gG7DDgUVcBPiQYRBrXgsj8Zq-HATj7-c]
 │   ├── E11c_dinov2_large_reg4_252_student_v5b_cv0.8663.csv (LB 0.8720)
 │   ├── E11c_blend7_static_E10_E11ab_E11c_cv0.8758.csv (BEST LB 0.8785, #3/154!)
-│   ├── E11d_swinv2_large_256_student_v5b_cv0.8621.csv  [ID: 11DVU7ozi1UtP7JERJ1loP6YGpD7lvfPz]
-│   └── E11d_blend7_static_E10_E11ab_E11d_cv0.8732.csv  [ID: 1va3nUfyoKooKxhU9x4HDqh_U759kdtTY]
+│   ├── E11d_swinv2_large_256_student_v5b_cv0.8621.csv  [ID: 11DVU7ozi1UtP7JERJ1loP6YGpD7lvfPz] (LB 0.8689)
+│   ├── E11d_blend7_static_E10_E11ab_E11d_cv0.8732.csv  [ID: 1va3nUfyoKooKxhU9x4HDqh_U759kdtTY] (LB 0.8775)
+│   └── E12a_{4large_grb_perclass,8model_grb_perclass,4large_static}_cv*.csv (ready upon E12a execution)
 ├── 07_report_and_final_zip/                    [ID: 1eFfVi5IfYhkxX4LSWyYIVYXyDTkNFXp3]
 │   ├── figures_E04/                            (5 Overleaf-ready PNG figures from E04)
 │   └── figures_overview/                       [ID: 1FYZu7vbqGnEYiRgfoZbPlLHBfUGIjk0F] (4 README/Report architecture & progression PNGs)
@@ -282,6 +284,7 @@ AN2DL - TheRegressors/                          [ID: 17XQhOakoV8YDeira6fenDRN3BE
 - **Colab Notebook 14 (`14_E11b_eva02_large_noisy_student.ipynb`)**: `https://colab.research.google.com/drive/1OYxbju8KbxQttFLXDbLBq7arUCbeLuar`
 - **Colab Notebook 15 (`15_E11c_dinov2_large_noisy_student.ipynb`)**: `https://colab.research.google.com/drive/1Cto-kZ9uyjRkodg7zk64pY15SQpwa1Up`
 - **Colab Notebook 16 (`16_E11d_swinv2_large_noisy_student.ipynb`)**: `https://colab.research.google.com/drive/1Tsf8FWYmDl7DUFXznrKioYDefBOG9x9b`
+- **Colab Notebook 17 (`17_E12a_super_ensemble_gating_and_calibration.ipynb`)**: `https://colab.research.google.com/drive/19OdD5uJ9dvQFY8FCwXE2AQyVzTFjfhKH`
 
 ```text
 AN2DL_TheRegressors_26-27/ (GitHub Private Repo)
@@ -305,7 +308,7 @@ AN2DL_TheRegressors_26-27/ (GitHub Private Repo)
 │   └── build_frozen_folds.py           # Reproducible StratifiedGroupKFold (cos>=0.990) generator
 ├── splits/
 │   └── folds.csv                       # Frozen 5-fold CV split (zero duplicate leakage)
-├── notebooks/                          # 18 cleaned, delivery-ready notebooks with human-readable filenames
+├── notebooks/                          # 19 cleaned, delivery-ready notebooks with human-readable filenames
 │   ├── 01_exploratory_data_analysis.ipynb
 │   ├── 02_data_forensics_outliers_and_duplicates.ipynb
 │   ├── 03_E01_cross_validation_and_baseline_convnext.ipynb
@@ -323,7 +326,8 @@ AN2DL_TheRegressors_26-27/ (GitHub Private Repo)
 │   ├── 13_E11a_convnext_large_clip_noisy_student.ipynb
 │   ├── 14_E11b_eva02_large_noisy_student.ipynb
 │   ├── 15_E11c_dinov2_large_noisy_student.ipynb
-│   └── 16_E11d_swinv2_large_noisy_student.ipynb
+│   ├── 16_E11d_swinv2_large_noisy_student.ipynb
+│   └── 17_E12a_super_ensemble_gating_and_calibration.ipynb
 └── results/
     ├── auto_runs_log.csv
     ├── eda/                            # Lightweight JSON/CSV EDA summaries
@@ -456,8 +460,9 @@ Every new experiment (`E02`, `E03`, ...) MUST save:
 32. **2026-11-30 (`14_E11b_eva02_large_noisy_student.ipynb` -> `E11b`, `E11b_s6`, `E11b_g26` Completed — NEW ALL-TIME BEST `0.8769` Public LB, `#4 / 149`, `-0.0001` from Podium!)**: Executed via multi-account L4 parallelism (Folds 0–2 Gabriele; Folds 3–4 Ludovico using **`L4 Fast Engine v3`** in `L4_GPU_OPTIMIZATION_GUIDE.md` cutting epoch time **`391s -> 198s/ep`** with 100% mathematical parity, lowest cross-fold std **`0.0037`**!). Standalone `E11b` (`EVA-02-Large MIM-38M @280`, `304M`, Gen-2 Teacher `0.3717 NLL`, `domain_shift_v5b`, 14 eps, 26-tier `LLRD=0.90`) reached **`0.8746` Opt-MS12 Clean OOF (`0.8782` Norm / `0.3707` NormNLL / `0.8936` Non-GRB / `Class 0 = 0.5619` / `Class 7 = 0.8057` / `0.8748` Public LB)** and fixed **`133` `E11a` errors**. Live 6-model continuous-NLL **`E11b_blend6_static` (`44.2% E11a_opt + 48.9% E11b_opt + 5.8% E08 + 1.1% E06`) jumped `+0.0012` LB to `0.8769` (`#4 / 149`, `-0.0001` behind `#3 0.8770`, `-0.0040` behind `#1 0.8809`)**, slashing `NormNLL` to **`0.3586`** (`Large-Duo 0.3575`), lifting `GRB` to **`0.8554` (`+0.0094`)**, `Oracle = 92.69%`, and proving `E08` (`SwinV2`) is the ONLY legacy family that kept weight (`5.8%`) -> motivates parallel overnight **`E11c` (`DINOv2-Large reg4 @252`) + `E11d` (`SwinV2-Large @256`)** with **L4 Fast Engine v4**!
 33. **2026-12-01 (`E11c` & `E11d` Overnight Runs Completed — PODIUM `#3 / 154` `0.8785` Public LB! + Full Delivery Cleanup, Notebook Renaming & Visual `README` / Italian `ORAL_STUDY_GUIDE` Overhaul)**:
     - **`E11c` (`DINOv2-Large reg4 @252`, `15_E11c_dinov2_large_noisy_student.ipynb`)** finished cleanly via Ludovico Odoardi (`0.8663` Opt-MS12 Clean OOF / `0.8695` Norm / `0.3810` NormNLL / `0.9020` on `[0,398)` / `0.8496` `C4` / `0.8720` Public LB) and pushed **`E11c_blend7_static`** (`0.8758` Clean / `0.8783` Norm / `0.8752` VSmooth / **`0.3557` NormNLL**, `Oracle = 93.04%`, `24.77%` `E11c` weight) to **`0.8785` Public LB (`#3 / 154` PODIUM!, `-0.0012` behind `#2 0.8797`, `-0.0026` behind `#1 0.8811`)**!
-    - **`E11d` (`SwinV2-Large @256`, `16_E11d_swinv2_large_noisy_student.ipynb`)** finished cleanly (`0.8621` Opt-MS12 Clean OOF / `0.8630` Norm / `0.3887` NormNLL / `#1` on `[2255,inf)` = `0.8770`, fixing `66` `E11b_s6` errors; `E11d_s7` = `0.8732` Clean / `0.8763` Norm / `0.3583` NormNLL, `15.82%` `E11d` weight) with CSVs saved on Drive (`1va3nUfyoKooKxhU9x4HDqh_U759kdtTY` ready for Daria's first Kaggle submission).
-    - Re-verified Dec 1 Logbook (`ADVICE 01/12`) & Kaggle discussions/leaderboard (`4/4` avatars live); removed scratch scripts, moved internal docs into `docs/`, archived obsolete Gabriele-owned Drive items into `_archive_internal/`, cleaned all comments & gave all 18 canonical notebooks human-readable filenames across GitHub & Drive (preserving 100% executed outputs on Drive + Colab MIME type), redesigned `README.md` with 4 new diagrams/tables, and rewrote `docs/ORAL_STUDY_GUIDE.md` in simple, intuitive Italian!
+    - **`E11d` (`SwinV2-Large @256`, `16_E11d_swinv2_large_noisy_student.ipynb`)** finished cleanly (`0.8621` Opt-MS12 Clean OOF / `0.8630` Norm / `0.3887` NormNLL / `#1` on `[2255,inf)` = `0.8770`, fixing `66` `E11b_s6` errors) and scored **`0.8689` Public LB** solo (`+0.0067` over `E08 0.8622`) while **`E11d_s7`** jumped to **`0.8775` Public LB (`+0.0006` over `E11b_s6 0.8769`)** via Daria Mangia's submissions!
+    - Re-verified Dec 1 Logbook (`ADVICE 01/12`) & Kaggle discussions/leaderboard (`4/4` avatars live); removed scratch scripts, moved internal docs into `docs/`, archived obsolete Gabriele-owned Drive items into `_archive_internal/`, cleaned all comments & gave all canonical notebooks human-readable filenames across GitHub & Drive (preserving 100% executed outputs on Drive + Colab MIME type), redesigned `README.md` with 4 new diagrams/tables, and rewrote `docs/ORAL_STUDY_GUIDE.md` in simple, intuitive Italian!
+34. **2026-12-01 (`E12a` 4-Family Large Super-Ensemble, `GRB/Non-GRB` Routing & Per-Class `W` Calibration Lab Prepared — `ready`)**: Built, E2E-tested locally in both `src/` & standalone fallback modes (`pyflakes=0`, zero runtime errors), and uploaded as native Colab [`17_E12a_super_ensemble_gating_and_calibration.ipynb`](https://colab.research.google.com/drive/19OdD5uJ9dvQFY8FCwXE2AQyVzTFjfhKH) (`~1–2 min` CPU/GPU, zero retraining). Key pre-`E12a` forensics: (1) `40.6%` of test is `GRB/GBR/BGR`, where `ConvNeXt-L + SwinV2-L` earn `62%` weight (`0.4152 + 0.2039`) vs `EVA02-L + DINOv2-L` earning `75%` on natural colors (`0.4119 + 0.3400`), raising `Norm` W-F1 to **`0.8790`** and `ShiftedVal_v2` to **`0.8725`**; (2) Zero-Bias Per-Class `W`-only calibration (`L2 lam=0.35`, **zero logit-bias overfitting**) slashes `NormNLL` to **`0.3532`** (`-0.0028` below `E11c_s7`); (3) Fused **`E12a_4large_grb_perclass`** (`Norm=0.8784`, `NormNLL=0.3535`, `57` diffs vs `0.8785`), **`E12a_8model_grb_perclass`** (`Oracle=93.2%`, `Norm=0.8787`, `VSm=0.8775`, `64` diffs), and **`E12a_4large_static`** (`NormNLL=0.3552`, Anti-Shakeup Anchor) + **Gen-4 Super-Teacher Pool (`NormNLL=0.3542`)**. Rejected `LogisticRegression` stacking (`NormNLL=0.3685`) & `SharpnessGated_4L`.
 
 ### Experiment Results Summary
 | Exp ID | Variant / Key Changes | Offline Clean W-F1 (mean ± std) | Global Clean OOF W-F1 | Clean Unique OOF | Public LB | Status |
@@ -495,12 +500,13 @@ Every new experiment (`E02`, `E03`, ...) MUST save:
 | **`E11b_g26`** | **6-Model 2-Regime Sharpness-Gated Blend (`Smooth 44%/45%`, `Sharp 43%/52%`, `NormNLL=0.3594`)** | `—` | `0.8751` | `—` | `0.8767` | done |
 | **`E11c`** | **`vit_large_patch14_reg4_dinov2.lvd142m` (`304M`, `@252`) Gen-3 Pure SSL Register-ViT (`domain_shift_v5b`, `T=1.05`, `L4 Fast Engine v4`, `Opt-MS12`)** | `0.8662 ± 0.0039` | `0.8663` (`Norm 0.8695`) | `—` | `0.8720` | done (`0.9020` on `[0,398)`, `C4 0.8496`) |
 | **`E11c_s7`** | **7-Model Static Continuous-NLL Blend (`31.4% E11a + 40.0% E11b + 24.8% E11c + 3.2% E08 + 0.7% E06`, `NormNLL=0.3557`)** | `—` | **`0.8758`** (`Norm 0.8783`) | `—` | **`0.8785`** | **done (NEW ALL-TIME BEST LB `#3/154` PODIUM!)** |
-| **`E11d`** | **`swinv2_large_window12to16_192to256.ms_in22k_ft_in1k` (`197M`, `@256`) Gen-3 SwinV2 Student (`domain_shift_v5b`, `T=1.05`, `L4 Fast Engine v4` eager)** | `0.8620 ± 0.0085` | `0.8621` (`Norm 0.8630`) | `—` | `TBD` | done (`#1` sharp `[2255,inf)` = `0.8770`, fixes `66` `E11b_s6` errors) |
-| **`E11d_s7`** | **7-Model Static Continuous-NLL Blend (`38.2% E11a + 43.1% E11b + 15.8% E11d + 2.2% E08 + 0.8% E06`, `NormNLL=0.3583`)** | `—` | `0.8732` (`Norm 0.8763`) | `—` | `TBD` | done (CSV `1va3nUfyo...` ready for Daria / `E12` merge) |
+| **`E11d`** | **`swinv2_large_window12to16_192to256.ms_in22k_ft_in1k` (`197M`, `@256`) Gen-3 SwinV2 Student (`domain_shift_v5b`, `T=1.05`, `L4 Fast Engine v4` eager)** | `0.8620 ± 0.0085` | `0.8621` (`Norm 0.8630`) | `—` | `0.8689` | done (`+0.0067` vs `E08`; `#1` sharp `[2255,inf)=0.8770`, fixes `66` `E11b_s6` errs) |
+| **`E11d_s7`** | **7-Model Static Continuous-NLL Blend (`38.2% E11a + 43.1% E11b + 15.8% E11d + 2.2% E08 + 0.8% E06`, `NormNLL=0.3583`)** | `—` | `0.8732` (`Norm 0.8763`) | `—` | **`0.8775`** | done (`+0.0006` above `E11b_s6 0.8769`! Proves `SwinV2-L` `GRB` orthogonality) |
+| **`E12a`** | **4-Large & 8-Model Super-Ensemble (`GRB/Non-GRB` Gating + Zero-Bias Per-Class `W` + `Static4` Anchor + Gen-4 Teacher)** | `—` | `0.8757` (`8M 0.8762`, `NormNLL 0.3535`) | `—` | `TBD` | **ready (`Colab 19OdD5uJ9dvQFY8FCwXE2AQyVzTFjfhKH`, E2E-verified, 3 CSVs)** |
 
-#### `E11c` & `E11d` Overnight Parallel Forensics (`0.8785` `#3/154` Podium, Dec 1)
-- **3-Family Large SSL+MIM+CLIP Synergy (`E11c_s7 -> 0.8785` `#3/154`)**: `E11c` (`DINOv2-Large reg4 @252`, pure self-supervised on `LVD-142M`) took **`24.77%` continuous NLL weight** right alongside `E11a` (`31.43%`) and `E11b` (`39.99%`), crushing the hardest blurry bin `[0, 398)` at **`0.9020`** and rare `Class 4` (`0.8496`), dropping `NormNLL` to **`0.3557`**, lifting `VSmooth` to **`0.8752`**, and raising `Oracle = 93.04%` (`+0.35%`)!
-- **4th Independent Signal from `E11d` (`SwinV2-Large @256`)**: Although standalone `E11d` scored `0.8621` Opt-MS12 (`NormNLL = 0.3887`), it claimed **`#1` on sharp galaxies `[2255, inf)` (`0.8770`)**, fixed **`66` `E11b_s6` errors**, and earned **`15.82%` weight** in `E11d_s7` (`NormNLL 0.3583`), providing our 4th distinct Large family for `E12`!
+#### `E11c` & `E11d` Final Forensics & Why `E12a` (`GRB/Non-GRB` + Per-Class `W`) Works (`0.8785` `#3/154`, Dec 1)
+- **Why `E11d_s7` (`0.8775`) Beat `E11b_s6` (`0.8769`) Despite Lower Clean OOF (`0.8732 < 0.8751`)**: Just like `E06`/`E08`, `E11d` (`SwinV2-Large`) lowered `NormNLL` (`0.3586 -> 0.3583`), raised `VerySmooth` (`0.8708 -> 0.8735`), and added genuine orthogonality (`E11c vs E11d` test agreement is **`94.29%`**, lowest among all 6 pairs!).
+- **Major Discovery Powering `E12a` — Domain-Regime Specialization (`GRB` vs `Non-GRB`)**: `40.6%` of test is `GRB/GBR/BGR` vs `27.4%` of Normal-Noise train. On `GRB`, Nested-CV automatically shifts **`62%` (`0.4152 E11a + 0.2039 E11d`)** onto ConvNeXt-L + SwinV2-L; on natural RGB it shifts **`75%` (`0.4119 E11b + 0.3400 E11c`)** onto EVA02-L + DINOv2-L — lifting `Norm` W-F1 to **`0.8790`** and `ShiftedVal_v2` to **`0.8725`** (`+0.0010`)! Combined 50/50 with **Zero-Bias Per-Class `W` Calibration (`lam=0.35`, `NormNLL = 0.3532`)**, **`E12a_4large_grb_perclass`** (`NormNLL=0.3535`) and **`E12a_8model_grb_perclass`** (`Oracle=93.2%`, `Norm=0.8787`) strictly dominate both `E11c_s7` (`0.8785`) and unconstrained `LogisticRegression` stacking (`NormNLL=0.3685`, rejected).
 
 #### `E11b` Forensics & `L4 Fast Engine v3/v4` Validation (`0.8769` `#4/149`, Nov 30)
 - **Balanced 2-Family Large Synergy (`44.2% CNN-CLIP + 48.9% ViT-MIM38M -> 0.8769` LB)**: `E11b` dominated Clean/Sharp/Non-GRB (`0.8936`, `Class 0 = 0.5619`, `Class 4 = 0.8440`, `Class 7 = 0.8057`, `Class 9 = 0.9604`, `NormNLL = 0.3707`) and fixed **`133` `E11a` errors**, while `E11a` led smooth `[398, 712)` (`0.8646` vs `0.8625`) and fixed `89` `E11b` errors. Together in `Static6` they gained **`+0.0017` over `E11a` and `+0.0021` over `E11b`** (`NormNLL 0.3586`, `GRB 0.8554`, `Oracle 92.69%`, `Static6 > Gated2-6` on both `NormNLL` & LB!).
@@ -619,12 +625,13 @@ Every new experiment (`E02`, `E03`, ...) MUST save:
     - **`E11a` (`DONE — 0.8752` single / `0.8757` `Gated2-5`)**: [`13_E11a_convnext_large_clip_noisy_student.ipynb`](https://colab.research.google.com/drive/1xeTTZUHXLmvs5CcBjYR07QRDZ2NflE2F) — `ConvNeXt-Large CLIP LAION-2B @256` (`200.1M`).
     - **`E11b` (`DONE — 0.8748` single / `0.8769` `Static6`)**: [`14_E11b_eva02_large_noisy_student.ipynb`](https://colab.research.google.com/drive/1OYxbju8KbxQttFLXDbLBq7arUCbeLuar) — `EVA-02-Large MIM-38M @280` (`304M`, `std=0.0037`, `NormNLL=0.3586`).
     - **`E11c` (`DONE — 0.8720` single / `0.8785` `Static7` NEW BEST `#3 / 154`!)**: [`15_E11c_dinov2_large_noisy_student.ipynb`](https://colab.research.google.com/drive/1Cto-kZ9uyjRkodg7zk64pY15SQpwa1Up) — `vit_large_patch14_reg4_dinov2.lvd142m` (`304M`, `@252` near-native `18×18`, `L4 Fast Engine v4`, `NormNLL = 0.3557`, `Oracle = 93.04%`, `[0,398) = 0.9020`).
-    - **`E11d` (`DONE — 0.8621` Opt-MS12 / `0.8732` `E11d_s7`, CSV ready)**: [`16_E11d_swinv2_large_noisy_student.ipynb`](https://colab.research.google.com/drive/1Tsf8FWYmDl7DUFXznrKioYDefBOG9x9b) — `swinv2_large_window12to16_192to256.ms_in22k_ft_in1k` (`197M`, native `@256`, `#1` on `[2255,inf)` = `0.8770`, fixes `66` `E11b_s6` errors). Ready for **`E12` 8-Model + 4-Large Ensemble & Meta-Stacking (`0.881+` `#1` contention!)**.
+    - **`E11d` (`DONE — 0.8689` single / `0.8775` `E11d_s7`)**: [`16_E11d_swinv2_large_noisy_student.ipynb`](https://colab.research.google.com/drive/1Tsf8FWYmDl7DUFXznrKioYDefBOG9x9b) — `swinv2_large_window12to16_192to256.ms_in22k_ft_in1k` (`197M`, native `@256`, `#1` on `[2255,inf)` = `0.8770`, fixes `66` `E11b_s6` errors).
 
-### Phase 3 — Final Inference Upgrade, Meta-Ensemble, Post-Processing & Explainability (`Dec 4 – Dec 5`)
-11. **`E12` — Full `TTA-8` + Meta-Ensemble, Post-Processing & Latent Vector Audit — `planned`**:
-    - Re-run full `8-view D4 TTA` on top blend contributors; compare linear probability blend vs temp-calibrated log-prob blend vs regularized Stacking (`LogisticRegression`/`Ridge` on calibrated logits + optional multi-model concatenated `FEN(I)` embedding probe per Lecture 6–7) strictly in Nested 5-Fold CV (`Normal-noise Clean + Shifted`).
-    - Rigorous **Saerens / EM Prior Shift** & heavily regularized class-multiplier audit (accepted ONLY if improving BOTH Clean & Shifted Nested-CV AND Public LB) + blank-frame sanity check (`test_13385`, `test_13646`).
+### Phase 3 — Super-Ensembling, Optional Gen-4 Upgrade & Explainability (`Dec 1 – Dec 5`)
+11. **`E12a` — 4-Family Large & 8-Model Super-Ensemble + Calibration Lab (`READY` — Colab `19OdD5uJ9dvQFY8FCwXE2AQyVzTFjfhKH`)**:
+    - Zero-retraining Nested 5-Fold CV + `ShiftedVal_v2` meta-ensemble (`~1–2 min` CPU/GPU) implementing `GRB/Non-GRB` regime gating, Zero-Bias Per-Class `W`-only calibration (`NormNLL=0.3532`), and exporting 3 verified CSVs (`E12a_4large_grb_perclass`, `E12a_8model_grb_perclass`, `E12a_4large_static`) + **Gen-4 Super-Teacher (`NormNLL=0.3542`)**.
+11b. **`E12b` / `E12c` — Post-`E12a` Upgrade & Targeted Audit — `planned` (conditional on `E12a` LB & team review)**:
+    - After executing & inspecting `E12a` results/LB: evaluate (a) upgrading `E11a` (`ConvNeXt-Large CLIP @288`) on **`domain_shift_v5b` + Gen-4 Teacher + Full-8v + crops** (`E12b`), and/or (b) adding an orthogonal 5th Large family (`SigLIP-SO400M` or `ConvNeXtV2-Large`) or full `8v + MS` TTA upgrade (`E12c`) + blank-frame check.
 12. **`E13` — Final Explainability (`D4` Augmented Grad-CAM) & Overleaf Figure Export — `planned`**:
     - Compare `E02a -> E03 -> Final` via 8-view `D4` Augmented Grad-CAM on hardest morphological/domain-shifted cases (`5<->6`, `0<->7`) and generate publication figures (`07_report_and_final_zip/`).
 

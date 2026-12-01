@@ -26,7 +26,8 @@ Se all'orale vi chiedono *"Raccontatemi cosa avete fatto dall'inizio alla fine"*
      - **`E11a` (`ConvNeXt-Large CLIP @256`)** → **`0.8757` LB** (`#5/142`)
      - **`E11b` (`EVA-02-Large MIM-38M @280`)** → **`0.8769` LB** (`#4/149`)
      - **`E11c` (`DINOv2-Large reg4 @252`)** → **`0.8785` LB** (`#3 / 154` su Kaggle, `Oracle = 93.04%`!)
-     - **`E11d` (`SwinV2-Large @256`)** → `0.8732` OOF (`15.8%` di peso nell'ensemble a 7 modelli, pronto per Daria + super-ensemble finale `E12` ad 8 modelli!)
+     - **`E11d` (`SwinV2-Large @256`)** → `0.8689` solo / **`0.8775` LB** (`E11d_s7`, `+0.0006` su `E11b_s6` grazie all'ortogonalità sui canali `GRB`!)
+     - **`E12a` (Super-Ensemble a 4 Famiglie `Large` & 8 Modelli)** → unisce tutte le architetture con *Gating `GRB/Non-GRB`* + calibrazione *Per-Class `W`-only* (`NormNLL = 0.3535` in Nested-CV!).
 
 ---
 
@@ -134,7 +135,8 @@ Perché non abbiamo fatto 4 copie dello stesso modello? Perché **fare ensemble 
 | **`E11a` / `E11a_g25`** | `ConvNeXt-L CLIP @256` Student | `0.8621` / `0.8690` | `0.3721` | `0.8752` / **`0.8757`** | Singolo batte l'intero vecchio ensemble! |
 | **`E11b` / `E11b_s6`** | `EVA-02-L MIM-38M @280` + 6M | **`0.8746`** / `0.8751` | `0.3586` | `0.8748` / **`0.8769`** | `44% E11a + 49% E11b + 6% E08`: salto `NormNLL -0.0132`! |
 | **`E11c` / `E11c_s7`** | `DINOv2-L reg4 @252` + 7M Static | `0.8663` / **`0.8758`** | **`0.3557`** | `0.8720` / **`0.8785`** | **`#3 / 154`!** DINOv2 prende `24.8%` peso, `Oracle 93.04%`! |
-| **`E11d` / `E11d_s7`** | `SwinV2-L @256` + 7M Static | `0.8621` / `0.8732` | `0.3583` | *Pending* | `15.8%` peso sostituendo `E08`; pronto per `E12` ad 8 modelli! |
+| **`E11d` / `E11d_s7`** | `SwinV2-L @256` + 7M Static | `0.8621` / `0.8732` | `0.3583` | `0.8689` / **`0.8775`** | `+0.0006` sopra `E11b_s6` nonostante OOF minore: dimostra il valore su `GRB` + `NormNLL`! |
+| **`E12a`** | Super-Ensemble 4-Large + 8M (`GRB` Gating + `PerClass W`) | **`0.8757`** (`8M 0.8762`) | **`0.3535`** | *Ready* | `ConvNeXt-L+SwinV2-L = 62%` su `GRB`; `EVA02-L+DINOv2-L = 75%` su `Non-GRB`! |
 
 ### Come leggere e spiegare i grafici salvati all'esame orale
 1. **`learning_curves.png`**: curva *Train Loss* (scende liscia grazie a `LLRD` e `Cosine Warmup`) + curva *Clean/NormNoise W-F1* dei 5 fold (mostrano stabilità con `std = 0.0037–0.0039` su `EVA-02-L` e `DINOv2-L`, nessuna divergenza).
@@ -160,7 +162,7 @@ Perché non abbiamo fatto 4 copie dello stesso modello? Perché **fare ensemble 
 - `01_exploratory_data_analysis.ipynb` → `02_data_forensics_outliers_and_duplicates.ipynb` (Analisi dati & embedding DINOv2)
 - `03_E01_cross_validation_and_baseline_convnext.ipynb` → `04_E02_data_cleaning_ablation.ipynb` → `05_E03_domain_shift_augmentations_and_tta.ipynb` → `06_E04_gradcam_explainability_and_error_analysis.ipynb`
 - `07_E05_vision_transformer_eva02_base.ipynb` → `08_E06_convnextv2_base_domain_v3.ipynb` → `09_E07_hybrid_caformer_s36_high_res.ipynb` → `09b_E07_tta_calibration_and_ensemble_audit.ipynb` → `10_E08_swinv2_base_optical_blur_v4.ipynb` → `11_E09_eva02_base_clean_no_mixup.ipynb` → `11b_E09b_error_forensics_fft_and_gating_lab.ipynb` → `12_E10_multiscale_tta_and_pseudo_label_teacher.ipynb`
-- `13_E11a_convnext_large_clip_noisy_student.ipynb` → `14_E11b_eva02_large_noisy_student.ipynb` → `15_E11c_dinov2_large_noisy_student.ipynb` → `16_E11d_swinv2_large_noisy_student.ipynb`
+- `13_E11a_convnext_large_clip_noisy_student.ipynb` → `14_E11b_eva02_large_noisy_student.ipynb` → `15_E11c_dinov2_large_noisy_student.ipynb` → `16_E11d_swinv2_large_noisy_student.ipynb` → `17_E12a_super_ensemble_gating_and_calibration.ipynb` (Meta-Ensemble `GRB` Gating + Per-Class `W` Calibration + Gen-4 Teacher)
 
 ---
 

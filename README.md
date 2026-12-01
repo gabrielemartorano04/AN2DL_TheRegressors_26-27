@@ -59,7 +59,7 @@ Exploratory visual inspection and DINOv2 embedding forensics (`01`–`02` notebo
 | **`E11a`** | `convnext_large_mlp.clip_laion2b_soup_ft_in12k_in1k_320` | Pure CNN (`Large`) | `LAION-2B` CLIP (`IN12k → IN1k`) | `256` | `200.1M` | `4` stages `[3, 3, 27, 3]` (`36` blocks) | `0.8621` | **`0.8752`** |
 | **`E11b`** | `eva02_large_patch14_448.mim_m38m_ft_in22k_in1k` | Global ViT (`Large`) | `MIM-38M` + CLIP (`IN22k → IN1k`) | `280` | `304.2M` | `24` global `RoPE+SwiGLU` blocks (`dim=1024`) | **`0.8746`** | `0.8748` |
 | **`E11c`** | `vit_large_patch14_reg4_dinov2.lvd142m` | Register ViT (`SSL`) | Pure Self-Sup (`Meta LVD-142M`) | `252` | `304.4M` | `24` global blocks + `4` register tokens | `0.8663` | `0.8720` |
-| **`E11d`** | `swinv2_large_window12to16_192to256.ms_in22k_ft_in1k` | Hierarchical ViT (`Large`) | Scaled-Cosine `cpb_mlp` (`IN22k → 1k`) | `256` | `196.7M` | `4` stages `[2, 2, 18, 2]` (`24` blocks) | `0.8621` | `Pending` |
+| **`E11d`** | `swinv2_large_window12to16_192to256.ms_in22k_ft_in1k` | Hierarchical ViT (`Large`) | Scaled-Cosine `cpb_mlp` (`IN22k → 1k`) | `256` | `196.7M` | `4` stages `[2, 2, 18, 2]` (`24` blocks) | `0.8621` | `0.8689` |
 
 ![Model Comparison](docs/figures/architectures_comparison.png)
 
@@ -81,7 +81,8 @@ Exploratory visual inspection and DINOv2 embedding forensics (`01`–`02` notebo
 | **`E11a_g25`** | Gen-1 `ConvNeXt-Large CLIP @256` Noisy Student (`0.8752` solo) + 5M Gated | `0.8690` | `0.3721` | `0.8757` |
 | **`E11b_s6`** | Gen-2 `EVA-02-Large MIM-38M @280` Student (`44% E11a + 49% E11b + 6% E08`) | `0.8751` | `0.3586` | `0.8769` |
 | **`E11c_s7`** | Gen-3 `DINOv2-Large reg4 @252` Student (`24.8%` blend weight, **Oracle `93.04%`**) | **`0.8758`** | **`0.3557`** | **`0.8785`** |
-| **`E11d_s7`** | Gen-3 `SwinV2-Large @256` Student (`15.8%` blend weight, `0.3583` NLL) | `0.8732` | `0.3583` | `Pending` |
+| **`E11d_s7`** | Gen-3 `SwinV2-Large @256` Student (`15.8%` blend weight, `0.3583` NLL) | `0.8732` | `0.3583` | `0.8775` |
+| **`E12a`** | 4-Large & 8-Model `GRB/Non-GRB` Gating + Per-Class `W` + Gen-4 Teacher | `0.8757` | **`0.3535`** | `Ready` |
 
 ![Experiment Progression](docs/figures/experiment_progression.png)
 
@@ -132,7 +133,8 @@ Exploratory visual inspection and DINOv2 embedding forensics (`01`–`02` notebo
     ├── 13_E11a_convnext_large_clip_noisy_student.ipynb
     ├── 14_E11b_eva02_large_noisy_student.ipynb
     ├── 15_E11c_dinov2_large_noisy_student.ipynb
-    └── 16_E11d_swinv2_large_noisy_student.ipynb
+    ├── 16_E11d_swinv2_large_noisy_student.ipynb
+    └── 17_E12a_super_ensemble_gating_and_calibration.ipynb
 ```
 
 ---
