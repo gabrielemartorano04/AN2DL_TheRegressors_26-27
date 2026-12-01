@@ -2,7 +2,7 @@
 
 > **Documento Interno di Studio (DA NON INCLUDERE nello `.zip` della consegna finale!)**
 >
-> Questa guida spiega **in linguaggio semplice, chiaro e completo** tutto il lavoro svolto dalla prima ispezione dei dati fino all'ensemble finale a **`0.8785` Public LB (`#3 / 154` team)**: il quadro generale, il collegamento con le lezioni di teoria, come funzionano i modelli pre-trained, la struttura e il confronto tra le architetture testate, come leggere i grafici all'orale, e **35 domande tipiche con risposta pronta**.
+> Questa guida spiega **in linguaggio semplice, chiaro e completo** tutto il lavoro svolto dalla prima ispezione dei dati fino all'ensemble finale a **`0.8789` Public LB (`#3 / 154` team)**: il quadro generale, il collegamento con le lezioni di teoria, come funzionano i modelli pre-trained, la struttura e il confronto tra le architetture testate, come leggere i grafici all'orale, e **38 domande tipiche con risposta pronta**.
 > - **Regola d'oro del Logbook (`25/11`)**: *"At the exam they ask 'why?', and the machine isn't in the room... If we can't say why every line is there, it isn't our treasure."*
 
 ---
@@ -28,7 +28,8 @@ Se all'orale vi chiedono *"Raccontatemi cosa avete fatto dall'inizio alla fine"*
      - **`E11c` (`DINOv2-Large reg4 @252`)** → **`0.8785` LB** (`#3 / 154` su Kaggle, `Oracle = 93.04%`!)
      - **`E11d` (`SwinV2-Large @256`)** → `0.8689` solo / **`0.8775` LB** (`E11d_s7`, `+0.0006` su `E11b_s6` grazie all'ortogonalità sui canali `GRB`!)
      - **`E12a` (`Super-Ensemble 4-Large GRB+PerClass`)** → **`0.8789` LB** (nuovo record team, `#3 / 154`! Anche il blend statico puro tocca **`0.8787`** battendo l'8-modelli `0.8786`!).
-     - **`E12b` (`ConvNeXtV2-Large FCMAE @288` Gen-4)** → 5ª famiglia `Large` e 2ª CNN pura (con `GRN` + `FCMAE`) distillata dal Super-Teacher Gen-4 (`0.3542`)!
+     - **`E12b` (`ConvNeXtV2-Large FCMAE @288` Gen-4)** → **`0.8730` LB** solo (`#3` singolo assoluto, girato su **A100 40 GB** `bs=32×2`) e `0.8785` in 5-Large, confermando la legge `NormNLL` e l'importanza di corpus web-scale diversi.
+     - **`E12c` (`SigLIP 2 SO400M @256`, `WebLI-10B`)** → 6ª famiglia & 5º corpus completamente disgiunto (`MAP` Attention Pooling), eseguita con **`Auto-GPU Engine v5`** adattivo su T4/L4/A100/H100!
 
 ---
 
@@ -99,6 +100,7 @@ Perché non abbiamo fatto 4 copie dello stesso modello? Perché **fare ensemble 
 | **`SwinV2-Base` / `SwinV2-Large`** (`E08`, `E11d`) | **Transformer Gerarchico a Finestre Traslate**: calcola la *Self-Attention* dentro finestre `16×16` che si spostano tra un layer e il successivo (`torch.roll`). Usa **Scaled Cosine Attention** + **`cpb_mlp`** (bias posizionale continuo) per non esplodere su risoluzioni diverse. | `4` stadi `[2, 2, 18, 2]` = **`24` blocchi** (**`18` nello Stadio 3**!). `87.9M` (`Base`) / **`196.7M` (`Large`)**, nativo `@256`. | Microsoft `IN22k → IN1k` (Masked Image Modeling + FT). | L'**UNICO** modello `Base` (`E08`) ad aver tenuto il **`5.8%` di peso** nell'ensemble `0.8769`! Da `Large` (`E11d`) porta **`15.8%` di peso**, brilla su **Classe 6 (`0.7952`)** e sulle galassie nitide (`>=2255`: `0.8770`). *Nota: niente `torch.compile`, `cpb_mlp` in `FP32`.* |
 | **`EVA-02-Base` / `EVA-02-Large`** (`E05`, `E09`, `E11b`) | **ViT Globale Avanzato**: divide l'immagine in patch `14×14` che dialogano tutte con tutte da subito, con **2D RoPE** (*Rotary Position Embedding*, codifica le distanze relative tra i due lati della galassia!), **`SwiGLU`** e `Sub-LN`. | **Isotropo**: `12` (`Base`, `85.8M`, `@336`) o **`24` blocchi (`Large`, `304.2M`, `@280`)**, `20×20` token + `1` `[CLS]`. | **`MIM-38M` + CLIP distillation**: ricostruisce feature semantiche di CLIP da immagini mascherate su 38M immagini! | **`#1` assoluto in Clean OOF (`0.8746` singolo!)**, **Non-GRB (`0.8936`)**, **Classe 0 (`0.5619`)**, **Classe 9 (`0.9604`)** e **`NormNLL 0.3707`**. Corregge **`133` errori di `E11a`**, formando con esso la spina dorsale del punteggio. |
 | **`DINOv2-Large reg4`** (`E11c`) | **ViT Auto-Supervisionato con Register**: stessa griglia globale `14×14` ma con **`4` register tokens aggiuntivi** che catturano gli artefatti di sfondo vuoto tenendo puliti i token della galassia. | **Isotropo**: **`24` blocchi**, `304.4M` param., `@252×252` (`18×18` patch + `1 CLS` + **`4 reg`**). | **Meta `LVD-142M` puro SSL**: impara **zero etichette** umane/testuali, solo confrontando viste locali e globali! | **Sorpresa enorme**: **`#1` assoluto sul quartile test più sfocato `lap [0,398)` (`0.9020`!!)** e **`Class 4 = 0.8496`**, con **`std` bassissima (`0.0039`)**! Prende il **`24.8%` di peso** nell'ensemble `Static7` lanciando il team al **`#3` (`0.8785` Public LB)**! |
+| **`SigLIP 2 SO400M`** (`E12c`) | **ViT Contrastivo Sigmoide con `MAP` Attention Pool**: `16×16` patch senza `[CLS]` fisso, riassume i token con `AttentionPoolLatent` multi-head (ideale per bloccarsi sulla galassia centrale). | **Isotropo**: **`27` blocchi**, `412.9M` param., `dim=1152`, nativo `@256×256` (`16×16` token). | **Google `WebLI-10B`** (sigmoid loss + self-distillation + captioning, zero dataset spaziali). | Aggiunge un **5º corpus web-scale disgiunto** rispetto a LAION-2B/MIM-38M/LVD-142M/IN22k a risoluzione nativa `256 px`. |
 
 ---
 
@@ -110,14 +112,15 @@ Perché non abbiamo fatto 4 copie dello stesso modello? Perché **fare ensemble 
 - **Calibrazione NLL + `log-prob blend` (`ensembling.py`)**:
   - Invece di fare una semplice media aritmetica delle probabilità, facciamo una **media geometrica nello spazio dei log-logit** ($\text{softmax}(\sum_m w_m \frac{\log p_m}{T_m})$). Perché? Se 6 modelli danno `0.001` a una classe sbagliata e 1 solo modello dà `0.80` per sbaglio, la media aritmetica si lascia ingannare; la media logaritmica invece punisce severamente l'errore isolato!
   - I parametri `T_m` e i pesi `w_m` vengono trovati ottimizzando la **Log-Loss continua (convessa e liscia)** dentro la **Nested 5-Fold CV**, invece della F1 a gradini.
-- **Motore `L4 Fast Engine v4` (`docs/L4_GPU_OPTIMIZATION_GUIDE.md`)**:
-  - Su NVIDIA L4 (`22.5 GB` VRAM, `300 GB/s` banda memoria, TDP `72W`), tenere attivo `grad_ckpt=True` ovunque con soli `7 GB` di VRAM occupata sprecava il `~30%` del tempo a ricalcolare tutto. Disattivandolo (dentro un tetto sicuro `<= 18 GB` verificato da un probe iniziale) + **`torch.compile`** (solo su CNN/EVA-02/DINOv2, **mai su SwinV2**!) + **`AdamW(fused=True)`** + **`FastModelEMA` (`_foreach_`)** + campionatore **a multiplo esatto di `64` (`CyclicSemiSupervisedSampler`, 0 esempi scartati)** + **TTA super-batched `.contiguous()` in `BF16`**, i tempi per epoca su modelli `304M` si sono quasi **dimezzati (`391s -> 198s`)** con parità matematica al `100%`!
+- **Motore `Auto-GPU Engine v5` (`L4 Fast Engine v4`, `docs/L4_GPU_OPTIMIZATION_GUIDE.md`)**:
+  - Su NVIDIA L4 (`22.5 GB` VRAM, `300 GB/s` banda memoria, TDP `72W`), tenere attivo `grad_ckpt=True` ovunque con soli `7 GB` di VRAM occupata sprecava il `~30%` del tempo a ricalcolare tutto. Disattivandolo (dentro un tetto sicuro verificato dal probe) + **`torch.compile`** (solo su CNN/EVA-02/DINOv2/SigLIP2, **mai su SwinV2**!) + **`AdamW(fused=True)`** + **`FastModelEMA` (`_foreach_`)** + campionatore **a multiplo esatto di `64` (`CyclicSemiSupervisedSampler`, 0 esempi scartati)** + **TTA super-batched `.contiguous()` in `BF16`**, i tempi per epoca su modelli `304M` si sono quasi **dimezzati (`391s -> 198s`)** con parità matematica al `100%`!
+  - Con **`detect_gpu_profile()` (`v5` in `src/config.py`)**, se Colab assegna una **A100 (40/80 GB)** o **H100** al posto di una **L4** o **T4**, il Pre-Flight Probe sceglie automaticamente il `batch_size` più alto (`64` o `32` vs `16`/`8`) che mantiene `ckpt_blocks = 0` + `torch.compile=True` dentro il budget VRAM della scheda, lasciando invariato `eff_bs = batch_size × grad_accum = 64`!
 
 ---
 
 ## 7. Studio dei Risultati, Guida ai Grafici e Lezioni dagli Esperimenti Negativi
 
-### Tabella Riassuntiva dell'Evoluzione (`E01 → E11d`)
+### Tabella Riassuntiva dell'Evoluzione (`E01 → E12c`)
 
 | Exp | Idea Principale | Clean OOF | OOF / NormNLL | Public LB | Risultato & Lezione |
 | :--- | :--- | :---: | :---: | :---: | :--- |
@@ -138,7 +141,8 @@ Perché non abbiamo fatto 4 copie dello stesso modello? Perché **fare ensemble 
 | **`E11c` / `E11c_s7`** | `DINOv2-L reg4 @252` + 7M Static | `0.8663` / **`0.8758`** | **`0.3557`** | `0.8720` / **`0.8785`** | **`#3 / 154`!** DINOv2 prende `24.8%` peso, `Oracle 93.04%`! |
 | **`E11d` / `E11d_s7`** | `SwinV2-L @256` + 7M Static | `0.8621` / `0.8732` | `0.3583` | `0.8689` / **`0.8775`** | `+0.0006` sopra `E11b_s6` nonostante OOF minore: dimostra il valore su `GRB` + `NormNLL`! |
 | **`E12a`** | Super-Ensemble 4-Large (`GRB` Gating + `PerClass W`, Anchor `0.8787`) | `0.8757` | **`0.3535`** | **`0.8789`** | **`#3 / 154`!** `ConvNeXt-L+SwinV2-L = 62%` su `GRB`; `EVA02-L+DINOv2-L = 75%` su `Non-GRB`! |
-| **`E12b`** | `ConvNeXtV2-L FCMAE @288` Gen-4 + 5-Large | *TBD* | *TBD* | *Ready* | 2ª CNN `Large` (pretraining `FCMAE + GRN`) sul Super-Teacher Gen-4 (`0.3542`)! |
+| **`E12b` / `E12b_5l`** | `ConvNeXtV2-L FCMAE @288` Gen-4 (`A100`) | `0.8648` / `0.8762` | `0.3855` / `0.3541` | `0.8730` / `0.8785` | `#3` singolo assoluto! Con `NormNLL=0.3541 > 0.3535` conferma ancora il ranking LB! |
+| **`E12c`** | `SigLIP 2 SO400M @256` (`WebLI-10B`, `Auto-GPU v5`) | *TBD* | *TBD* | *Ready* | 6ª famiglia & 5º corpus web disgiunto (`MAP` pooling + gate su `NormNLL`)! |
 
 ### Come leggere e spiegare i grafici salvati all'esame orale
 1. **`learning_curves.png`**: curva *Train Loss* (scende liscia grazie a `LLRD` e `Cosine Warmup`) + curva *Clean/NormNoise W-F1* dei 5 fold (mostrano stabilità con `std = 0.0037–0.0039` su `EVA-02-L` e `DINOv2-L`, nessuna divergenza).
@@ -149,10 +153,10 @@ Perché non abbiamo fatto 4 copie dello stesso modello? Perché **fare ensemble 
 
 ---
 
-## 8. Mappa del Codice (`src/`) e dei 18 Notebook Rinominati
+## 8. Mappa del Codice (`src/`) e dei 21 Notebook Rinominati
 
 ### Moduli Condivisi (`src/`)
-- `src/config.py`: costanti, seeding deterministico, selezione automatica `bfloat16` su L4 (`CC >= 8.0`) o `float16 + GradScaler`, decompressione locale `/content/an2dl_data/`, `log_runtime_versions()`.
+- `src/config.py`: costanti, seeding deterministico, selezione automatica `bfloat16` (`CC >= 8.0`) o `float16 + GradScaler`, **`detect_gpu_profile()` (`Auto-GPU Engine v5`)**, decompressione locale `/content/an2dl_data/`, `log_runtime_versions()`.
 - `src/build_frozen_folds.py`: genera `splits/folds.csv` con `StratifiedGroupKFold` su `dup_group_id` (`cos >= 0.990`).
 - `src/dataset.py`: `preload_images_to_ram()`, `GalaxyDataset`, `load_frozen_folds()` (3 assert anti-leakage) e `load_test_df()`.
 - `src/augmentations.py`: tutte le augmentation `d4_baseline` e `domain_shift_v1..v5b`, `RandomReflectAffine` (`BORDER_REFLECT_101`), `RandomMultiScaleCrop`, `RandomDownscaleBlur`, `RandomChannelPermutation`, `RandomSkyPedestalGamma`, `DeterministicShiftedTransform`, `get_d4_tta_views()`.
@@ -160,15 +164,15 @@ Perché non abbiamo fatto 4 copie dello stesso modello? Perché **fare ensemble 
 - `src/ensembling.py`: `apply_temperature()`, `fit_temperature_nll()`, `blend_probs()`, `compute_test_aligned_sample_weights()`, `compute_consensus_stats()`.
 - `src/metrics.py`: `compute_weighted_f1()`, `compute_full_oof_report()`, `plot_confusion_matrix()`, `plot_training_curves()`, `save_and_verify_submission()` (assert rigorosi su `14.736` righe).
 
-### Sequenza dei 18 Notebook (`notebooks/` su GitHub e `03_notebooks/` su Drive)
+### Sequenza dei 21 Notebook (`notebooks/` su GitHub e `03_notebooks/` su Drive)
 - `01_exploratory_data_analysis.ipynb` → `02_data_forensics_outliers_and_duplicates.ipynb` (Analisi dati & embedding DINOv2)
 - `03_E01_cross_validation_and_baseline_convnext.ipynb` → `04_E02_data_cleaning_ablation.ipynb` → `05_E03_domain_shift_augmentations_and_tta.ipynb` → `06_E04_gradcam_explainability_and_error_analysis.ipynb`
 - `07_E05_vision_transformer_eva02_base.ipynb` → `08_E06_convnextv2_base_domain_v3.ipynb` → `09_E07_hybrid_caformer_s36_high_res.ipynb` → `09b_E07_tta_calibration_and_ensemble_audit.ipynb` → `10_E08_swinv2_base_optical_blur_v4.ipynb` → `11_E09_eva02_base_clean_no_mixup.ipynb` → `11b_E09b_error_forensics_fft_and_gating_lab.ipynb` → `12_E10_multiscale_tta_and_pseudo_label_teacher.ipynb`
-- `13_E11a_convnext_large_clip_noisy_student.ipynb` → `14_E11b_eva02_large_noisy_student.ipynb` → `15_E11c_dinov2_large_noisy_student.ipynb` → `16_E11d_swinv2_large_noisy_student.ipynb` → `17_E12a_super_ensemble_gating_and_calibration.ipynb` → `18_E12b_convnextv2_large_fcmae_noisy_student.ipynb` (5ª Famiglia `Large` `FCMAE+GRN` Gen-4)
+- `13_E11a_convnext_large_clip_noisy_student.ipynb` → `14_E11b_eva02_large_noisy_student.ipynb` → `15_E11c_dinov2_large_noisy_student.ipynb` → `16_E11d_swinv2_large_noisy_student.ipynb` → `17_E12a_super_ensemble_gating_and_calibration.ipynb` → `18_E12b_convnextv2_large_fcmae_noisy_student.ipynb` (`0.8730` solo) → `19_E12c_siglip2_so400m_noisy_student.ipynb` (`SigLIP 2 SO400M @256`, `Auto-GPU v5`)
 
 ---
 
-## 9. Top 35 Domande & Risposte Tipiche da Esame Orale
+## 9. Top 38 Domande & Risposte Tipiche da Esame Orale
 
 1. **Perché avete usato `StratifiedGroupKFold` su gruppi coseno (`>= 0.990`) di DINOv2 invece di un normale `StratifiedKFold`?**
    - *Risposta*: In `01`–`02` abbiamo trovato **190 gruppi di quasi-duplicati** (`cos >= 0.990`) con `0` duplicati esatti byte/MD5. Con `StratifiedKFold` (Lez. 3), copie quasi identiche finirebbero metà in train e metà in val (**data leakage**). `StratifiedGroupKFold` mantiene sia la distribuzione stratificata delle 10 classi sia l'intero `dup_group_id` in un solo fold.
@@ -240,10 +244,12 @@ Perché non abbiamo fatto 4 copie dello stesso modello? Perché **fare ensemble 
     - *Risposta*: Probe automatico della VRAM (`grad_ckpt_blocks=0` se `<18 GB`, altrimenti checkpointing selettivo a zero cambio chiavi), `torch.compile(raw_model)`, `AdamW(fused=True)`, `FastModelEMA` (`torch._foreach_`), loss accumulata su GPU senza `.item()` a ogni batch, `CyclicSemiSupervisedSampler` nel processo principale paddato al multiplo esatto di `64` (0 esempi persi!), e TTA super-batched in `BF16` con `.contiguous()` prima dei passaggi compilati (risolvendo le ricompilazioni Dynamo di `torch.rot90`).
 35. **Perché in `E12a` il solo `4-Large` (`0.8789` / `0.8787`) ha battuto il blend completo ad `8` modelli (`0.8786`)?**
     - *Risposta*: I `4` modelli `Base` (`E06–E09`, `~0.435` `NormNLL`) sono più deboli e peggio calibrati dei `4` Student `Large` (`~0.371–0.389` `NormNLL`). Escluderli abbatte la `NormNLL` dell'ensemble (`0.3546 -> 0.3535`) evitando diluizioni sul test.
-36. **Si possono modificare "a mano" i pesi interni di una rete neurale saltando il training per guadagnare accuracy?**
-    - *Risposta*: No sui pesi interni (`200–304M` parametri non lineari accoppiati: toccarli a mano distrugge l'equilibrio delle feature, tranne tecniche statistiche automatiche sullo stesso bacino di perdita come `EMA` / *Model Soups*). È invece utilissimo ottimizzare i pochi **pesi esterni** dell'ensemble (`w_m`, temperatura `T`, matrice `W` di calibrazione), **mai a mano sulla Public LB (`40%`)** (rischio shake-up sul Private `60%`), ma sempre con ottimizzazione matematica (`BFGS`/`L-BFGS-B`) regolarizzata in **Nested 5-Fold CV**.
-37. **Perché `E12b` (`ConvNeXtV2-Large FCMAE @288`) è il miglior 5° Student prima della chiusura?**
-    - *Risposta*: I nostri 4 `Large` avevano `3` Transformer e solo `1` CNN (`E11a`), nonostante CNN+SwinV2 pesino il `62%` sul regime `GRB` (`40.6%` del test). `ConvNeXtV2-Large` aggiunge una 2ª CNN pura con pretraining auto-supervisionato `FCMAE` e normalizzazione globale `GRN`, distillata dal nuovo Super-Teacher Gen-4 (`0.3542`).
+36. **Si possono modificare "a mano" o tramite LLM i pesi interni di una rete neurale saltando il training (*Weight-Space Programming*) per guadagnare accuracy?**
+    - *Risposta*: La ricerca recente (**MIT CSAIL**, *Sparks of Weight-Space Programming*) mostra che un LLM può ispezionare e ritoccare chirurgicamente pochi pesi di piccole reti giocattolo (*MinAtar*) o di piccoli modelli linguistici (es. disattivando loop simbolici in `Qwen3.5-0.8B`), ma su backbone vision da `200–412M` parametri continui non può inventare nuovi filtri visivi né sostituire il fine-tuning su immagini astronomiche — rischierebbe solo di distruggere la calibrazione (`NormNLL`). In Vision le vere operazioni *weight-space* efficaci e matematicamente sicure sono invece **`ModelEMA`** (attiva in tutti i nostri run) e **Model Soups / SWA** nello stesso bacino di perdita, oltre alla calibrazione regolarizzata (`BFGS`/`L-BFGS-B`) dei pochi pesi esterni dell'ensemble in **Nested 5-Fold CV**.
+37. **Cosa ci ha insegnato `E12b` (`0.8730` solo, ma `0.8785` in 5-Large vs `0.8789` di `E12a`)?**
+    - *Risposta*: Che un modello molto forte da solo non migliora automaticamente l'ensemble se è molto correlato a un compagno già presente (`E11a`, altra CNN ConvNeXt) e usa un pretraining meno ricco (`IN-22k FCMAE` vs `LAION-2B` / `MIM-38M` / `LVD-142M`). E soprattutto conferma per l'8ª e 9ª volta consecutiva la legge della **`NormNLL`** (`0.3535 < 0.3541 < 0.3552`), perciò in `E12c` adottiamo un **gate automatico sulla `NormNLL`** tra `5-Large Core` e `6-Large All`.
+38. **Perché `E12c` usa **`SigLIP 2 SO400M @256`** (`AttentionPoolLatent` `MAP` pooling) e **`Auto-GPU Engine v5`**?**
+    - *Risposta*: Porta un **5º corpus web completamente disgiunto (`Google WebLI-10B`)**, allena con perdita sigmoide + auto-distillazione a risoluzione nativa `256 px` e usa `AttentionPoolLatent` (`MAP`) per concentrarsi sulle patch della galassia centrale (mantenuto in `FP32` durante TTA e congelato in Stage 1). Inoltre `Auto-GPU Engine v5` (`detect_gpu_profile`) regola `batch_size`, `vram_budget_gb` ed `eval_chunk` da T4 fino ad A100/H100 lasciando sempre invariato `eff_bs = 64` e scegliendo in Pre-Flight il `batch_size` massimo con `ckpt_blocks = 0`.
 
 ---
 

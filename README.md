@@ -7,7 +7,7 @@ Deep learning pipeline for multi-class astronomical image classification (**10 g
 - **Professors:** Prof. Giacomo Boracchi, Prof. Matteo Matteucci, Eugenio Lomurno, Alberto Archetti
 - **Team (`TheRegressors`):** [Gabriele Martorano](https://github.com/gabrielemartorano04), Ludovico Odoardi, Luca Lorusso, Daria Mangia
 - **Competition Standing:** `#3 / 154` teams — **`0.8789` Public LB** (`0.8757` Nested Clean OOF, `0.8784` Normal-Noise, `0.3535` NormNLL)
-- **Main Technologies:** PyTorch, `timm`, `torchvision`, OpenCV, scikit-learn, SciPy, Google Colab Pro (`NVIDIA L4`)
+- **Main Technologies:** PyTorch, `timm`, `torchvision`, OpenCV, scikit-learn, SciPy, Google Colab Pro (`NVIDIA L4` / `A100`)
 
 ---
 
@@ -60,7 +60,8 @@ Exploratory visual inspection and DINOv2 embedding forensics (`01`–`02` notebo
 | **`E11b`** | `eva02_large_patch14_448.mim_m38m_ft_in22k_in1k` | Global ViT (`Large`) | `MIM-38M` + CLIP (`IN22k → IN1k`) | `280` | `304.2M` | `24` global `RoPE+SwiGLU` blocks (`dim=1024`) | **`0.8746`** | `0.8748` |
 | **`E11c`** | `vit_large_patch14_reg4_dinov2.lvd142m` | Register ViT (`SSL`) | Pure Self-Sup (`Meta LVD-142M`) | `252` | `304.4M` | `24` global blocks + `4` register tokens | `0.8663` | `0.8720` |
 | **`E11d`** | `swinv2_large_window12to16_192to256.ms_in22k_ft_in1k` | Hierarchical ViT (`Large`) | Scaled-Cosine `cpb_mlp` (`IN22k → 1k`) | `256` | `196.7M` | `4` stages `[2, 2, 18, 2]` (`24` blocks) | `0.8621` | `0.8689` |
-| **`E12b`** | `convnextv2_large.fcmae_ft_in22k_in1k_384` | Pure CNN + `GRN` (`Large`) | Self-Sup `FCMAE` (`IN22k → IN1k`) | `288` | `198.0M` | `4` stages `[3, 3, 27, 3]` (`36` blocks) | `TBD` | `Ready` |
+| **`E12b`** | `convnextv2_large.fcmae_ft_in22k_in1k_384` | Pure CNN + `GRN` (`Large`) | Self-Sup `FCMAE` (`IN22k → IN1k`) | `288` | `198.0M` | `4` stages `[3, 3, 27, 3]` (`36` blocks) | `0.8648` | **`0.8730`** |
+| **`E12c`** | `vit_so400m_patch16_siglip_256.v2_webli` | SigLIP 2 ViT + `MAP` Pool | Sigmoid Contrastive (`WebLI-10B`) | `256` | `412.9M` | `27` global blocks (`embed=1152`) + `attn_pool` | `TBD` | `Ready` |
 
 ![Model Comparison](docs/figures/architectures_comparison.png)
 
@@ -84,7 +85,8 @@ Exploratory visual inspection and DINOv2 embedding forensics (`01`–`02` notebo
 | **`E11c_s7`** | Gen-3 `DINOv2-Large reg4 @252` Student (`24.8%` blend weight, **Oracle `93.04%`**) | **`0.8758`** | **`0.3557`** | **`0.8785`** |
 | **`E11d_s7`** | Gen-3 `SwinV2-Large @256` Student (`15.8%` blend weight, `0.3583` NLL) | `0.8732` | `0.3583` | `0.8775` |
 | **`E12a`** | 4-Large `GRB/Non-GRB` Gating + Per-Class `W` Calibration (`0.8787` Static Anchor) | `0.8757` | **`0.3535`** | **`0.8789`** |
-| **`E12b`** | Gen-4 `ConvNeXtV2-Large FCMAE @288` Student + 5-Family Large Super-Ensemble | `TBD` | `TBD` | `Ready` |
+| **`E12b`** | Gen-4 `ConvNeXtV2-Large FCMAE @288` (`0.8730` solo `#3`!) + 5-Large Blend | `0.8648` / `0.8762` | `0.3855` / `0.3541` | `0.8785` |
+| **`E12c`** | Gen-4 `SigLIP 2 SO400M @256` (`WebLI-10B`, `Auto-GPU Engine v5`) + `NormNLL` Gate | `TBD` | `TBD` | `Ready` |
 
 ![Experiment Progression](docs/figures/experiment_progression.png)
 
@@ -137,17 +139,18 @@ Exploratory visual inspection and DINOv2 embedding forensics (`01`–`02` notebo
     ├── 15_E11c_dinov2_large_noisy_student.ipynb
     ├── 16_E11d_swinv2_large_noisy_student.ipynb
     ├── 17_E12a_super_ensemble_gating_and_calibration.ipynb
-    └── 18_E12b_convnextv2_large_fcmae_noisy_student.ipynb
+    ├── 18_E12b_convnextv2_large_fcmae_noisy_student.ipynb
+    └── 19_E12c_siglip2_so400m_noisy_student.ipynb
 ```
 
 ---
 
 ## 🚀 Getting Started
 
-### Option A: Google Colab Pro (`NVIDIA L4` — Recommended)
+### Option A: Google Colab Pro (`NVIDIA L4` / `A100` — Auto-GPU Engine v5)
 1. Mount Google Drive containing the shared competition archive at `01_data/` (`an2dl2627.zip`).
 2. *(Optional)* Add a GitHub Personal Access Token to Colab Secrets under `GITHUB_TOKEN` to auto-sync the latest `src/` modules on startup; all notebooks also include self-contained utility fallbacks.
-3. Open any numbered notebook in `notebooks/` (executed versions live on Google Drive `03_notebooks/`), select `GPU (L4)`, and run all cells top-to-bottom.
+3. Open any numbered notebook in `notebooks/` (executed versions live on Google Drive `03_notebooks/`), select `GPU (L4 or A100)`, and run all cells top-to-bottom (`E12c` auto-tunes batch size, eval chunks, and VRAM budgets cleanly for T4, L4, A100, and H100).
 
 ### Option B: Local Environment (CPU / GPU Analysis & Testing)
 ```bash

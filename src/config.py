@@ -10,7 +10,7 @@ import subprocess
 import sys
 import zipfile
 from pathlib import Path
-from typing import Dict, Optional
+from typing import Any, Dict, List, Optional
 
 import numpy as np
 import torch
@@ -207,3 +207,89 @@ def log_runtime_versions(
         print(f"[Runtime Versions for Appendix B] {summary}")
 
     return versions
+
+
+def detect_gpu_profile(
+    eff_bs: int = 64,
+    vram_gb: Optional[float] = None,
+    cpu_count: Optional[int] = None,
+    gpu_name: Optional[str] = None,
+) -> Dict[str, Any]:
+    """Detect available GPU VRAM/CPU hardware and return an optimal training/eval profile.
+
+    Keeps effective batch size (`batch_size * grad_accum == eff_bs`) invariant while scaling
+    batch size, VRAM budget, eval chunk size, and DataLoader worker count automatically across
+    Colab/Kaggle GPUs (H100 / A100-80GB / A100-40GB / L4-24GB / T4-16GB / low-VRAM or CPU).
+    """
+    eff_bs = max(1, int(eff_bs))
+    has_cuda = torch.cuda.is_available()
+
+    if vram_gb is None:
+        vram = float(torch.cuda.get_device_properties(0).total_memory / (1024 ** 3)) if has_cuda else 0.0
+    else:
+        vram = float(vram_gb)
+
+    if gpu_name is None:
+        detected_name = torch.cuda.get_device_name(0) if has_cuda else "CPU"
+    else:
+        detected_name = str(gpu_name)
+
+    cpus = max(2, int(cpu_count if cpu_count is not None else (os.cpu_count() or 2)))
+
+    if vram >= 70.0:
+        tier = "A100_80GB_OR_H100"
+        batch_size = min(eff_bs, 64)
+        probe_candidates: List[int] = [64, 32, 16]
+        eval_chunk = 256
+        vram_budget = round(min(vram - 10.0, 68.0), 1)
+        num_workers = min(10, max(2, cpus - 1))
+    elif vram >= 35.0:
+        tier = "A100_40GB"
+        batch_size = min(eff_bs, 32)
+        probe_candidates = [64, 32, 16, 8]
+        eval_chunk = 128
+        vram_budget = round(min(vram - 8.0, 31.5), 1)
+        num_workers = min(10, max(2, cpus - 1))
+    elif vram >= 20.0:
+        tier = "L4_24GB"
+        batch_size = min(eff_bs, 16)
+        probe_candidates = [32, 16, 8]
+        eval_chunk = 64
+        vram_budget = round(min(vram - 4.2, 18.0), 1)
+        num_workers = min(8, max(2, cpus - 1))
+    elif vram >= 12.0:
+        tier = "T4_16GB"
+        batch_size = min(eff_bs, 8)
+        probe_candidates = [16, 8, 4]
+        eval_chunk = 32
+        vram_budget = round(min(vram - 2.5, 12.5), 1)
+        num_workers = min(4, max(2, cpus - 1))
+    else:
+        tier = "LOW_VRAM_OR_CPU"
+        batch_size = min(eff_bs, 4)
+        probe_candidates = [8, 4]
+        eval_chunk = 16
+        vram_budget = round(max(4.0, vram - 2.0), 1)
+        num_workers = 0
+
+    probe_candidates = [c for c in probe_candidates if c <= eff_bs and eff_bs % c == 0]
+    if batch_size not in probe_candidates:
+        divisors = [d for d in [64, 32, 16, 8, 4, 2, 1] if d <= eff_bs and eff_bs % d == 0]
+        batch_size = min(divisors, key=lambda d: abs(d - batch_size))
+        probe_candidates = [d for d in divisors if d >= batch_size] or [batch_size]
+
+    grad_accum = max(1, eff_bs // max(1, batch_size))
+    assert batch_size * grad_accum == eff_bs, f"Invalid eff_bs={eff_bs} vs bs={batch_size}*accum={grad_accum}"
+
+    return {
+        "tier": tier,
+        "gpu_name": detected_name,
+        "vram_gb": round(vram, 2),
+        "eff_bs": eff_bs,
+        "batch_size": int(batch_size),
+        "grad_accum": int(grad_accum),
+        "probe_bs_candidates": probe_candidates,
+        "eval_img_chunk": int(eval_chunk),
+        "vram_budget_gb": float(vram_budget),
+        "num_workers": int(num_workers),
+    }
