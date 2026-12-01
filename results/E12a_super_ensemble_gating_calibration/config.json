@@ -1,0 +1,24 @@
+{
+  "exp_name": "E12a_super_ensemble_gating_calibration",
+  "protocol": "Nested 5-Fold CV (StratifiedGroupKFold) + ShiftedVal_v2 Generalization Audit",
+  "base_models": [
+    "E06_ms",
+    "E07_ms",
+    "E08_ms",
+    "E09_ms"
+  ],
+  "large_models": [
+    "E11a_opt",
+    "E11b_opt",
+    "E11c_opt",
+    "E11d_opt"
+  ],
+  "lam_grb": 0.01,
+  "lam_perclass": 0.35,
+  "seed": 42,
+  "e11a_learned_ms_weights": [
+    0.4334,
+    0.219,
+    0.3476
+  ]
+}

@@ -1,12 +1,12 @@
 # 🌌 Galaxy Morphology Classification — AN2DL Challenge (A.Y. 2026-2027)
 
-Deep learning pipeline for multi-class astronomical image classification (**10 galaxy morphology classes**, `256 × 256` RGB PNGs) built for the **AN2DL [2026-2027] Kaggle Challenge**. Starting from forensic data cleaning and domain-shift modeling up to **4-family semi-supervised `Large` backbones** and **Nested-CV NLL-calibrated ensembling**, our solution reached **#3 / 154 teams (`0.8785` Public LB)**.
+Deep learning pipeline for multi-class astronomical image classification (**10 galaxy morphology classes**, `256 × 256` RGB PNGs) built for the **AN2DL [2026-2027] Kaggle Challenge**. Starting from forensic data cleaning and domain-shift modeling up to **5-family semi-supervised `Large` backbones** and **Nested-CV NLL-calibrated ensembling**, our solution reached **#3 / 154 teams (`0.8789` Public LB)**.
 
 - **University:** Politecnico di Milano — Department of Electronics, Information and Bioengineering (DEIB)
 - **Course:** Artificial Neural Networks and Deep Learning (AN2DL)
 - **Professors:** Prof. Giacomo Boracchi, Prof. Matteo Matteucci, Eugenio Lomurno, Alberto Archetti
 - **Team (`TheRegressors`):** [Gabriele Martorano](https://github.com/gabrielemartorano04), Ludovico Odoardi, Luca Lorusso, Daria Mangia
-- **Competition Standing:** `#3 / 154` teams — **`0.8785` Public LB** (`0.8758` Nested Clean OOF, `0.3557` Normal-Noise NLL)
+- **Competition Standing:** `#3 / 154` teams — **`0.8789` Public LB** (`0.8757` Nested Clean OOF, `0.8784` Normal-Noise, `0.3535` NormNLL)
 - **Main Technologies:** PyTorch, `timm`, `torchvision`, OpenCV, scikit-learn, SciPy, Google Colab Pro (`NVIDIA L4`)
 
 ---
@@ -60,6 +60,7 @@ Exploratory visual inspection and DINOv2 embedding forensics (`01`–`02` notebo
 | **`E11b`** | `eva02_large_patch14_448.mim_m38m_ft_in22k_in1k` | Global ViT (`Large`) | `MIM-38M` + CLIP (`IN22k → IN1k`) | `280` | `304.2M` | `24` global `RoPE+SwiGLU` blocks (`dim=1024`) | **`0.8746`** | `0.8748` |
 | **`E11c`** | `vit_large_patch14_reg4_dinov2.lvd142m` | Register ViT (`SSL`) | Pure Self-Sup (`Meta LVD-142M`) | `252` | `304.4M` | `24` global blocks + `4` register tokens | `0.8663` | `0.8720` |
 | **`E11d`** | `swinv2_large_window12to16_192to256.ms_in22k_ft_in1k` | Hierarchical ViT (`Large`) | Scaled-Cosine `cpb_mlp` (`IN22k → 1k`) | `256` | `196.7M` | `4` stages `[2, 2, 18, 2]` (`24` blocks) | `0.8621` | `0.8689` |
+| **`E12b`** | `convnextv2_large.fcmae_ft_in22k_in1k_384` | Pure CNN + `GRN` (`Large`) | Self-Sup `FCMAE` (`IN22k → IN1k`) | `288` | `198.0M` | `4` stages `[3, 3, 27, 3]` (`36` blocks) | `TBD` | `Ready` |
 
 ![Model Comparison](docs/figures/architectures_comparison.png)
 
@@ -82,7 +83,8 @@ Exploratory visual inspection and DINOv2 embedding forensics (`01`–`02` notebo
 | **`E11b_s6`** | Gen-2 `EVA-02-Large MIM-38M @280` Student (`44% E11a + 49% E11b + 6% E08`) | `0.8751` | `0.3586` | `0.8769` |
 | **`E11c_s7`** | Gen-3 `DINOv2-Large reg4 @252` Student (`24.8%` blend weight, **Oracle `93.04%`**) | **`0.8758`** | **`0.3557`** | **`0.8785`** |
 | **`E11d_s7`** | Gen-3 `SwinV2-Large @256` Student (`15.8%` blend weight, `0.3583` NLL) | `0.8732` | `0.3583` | `0.8775` |
-| **`E12a`** | 4-Large & 8-Model `GRB/Non-GRB` Gating + Per-Class `W` + Gen-4 Teacher | `0.8757` | **`0.3535`** | `Ready` |
+| **`E12a`** | 4-Large `GRB/Non-GRB` Gating + Per-Class `W` Calibration (`0.8787` Static Anchor) | `0.8757` | **`0.3535`** | **`0.8789`** |
+| **`E12b`** | Gen-4 `ConvNeXtV2-Large FCMAE @288` Student + 5-Family Large Super-Ensemble | `TBD` | `TBD` | `Ready` |
 
 ![Experiment Progression](docs/figures/experiment_progression.png)
 
@@ -134,7 +136,8 @@ Exploratory visual inspection and DINOv2 embedding forensics (`01`–`02` notebo
     ├── 14_E11b_eva02_large_noisy_student.ipynb
     ├── 15_E11c_dinov2_large_noisy_student.ipynb
     ├── 16_E11d_swinv2_large_noisy_student.ipynb
-    └── 17_E12a_super_ensemble_gating_and_calibration.ipynb
+    ├── 17_E12a_super_ensemble_gating_and_calibration.ipynb
+    └── 18_E12b_convnextv2_large_fcmae_noisy_student.ipynb
 ```
 
 ---

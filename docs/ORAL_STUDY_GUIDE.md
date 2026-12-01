@@ -27,7 +27,8 @@ Se all'orale vi chiedono *"Raccontatemi cosa avete fatto dall'inizio alla fine"*
      - **`E11b` (`EVA-02-Large MIM-38M @280`)** → **`0.8769` LB** (`#4/149`)
      - **`E11c` (`DINOv2-Large reg4 @252`)** → **`0.8785` LB** (`#3 / 154` su Kaggle, `Oracle = 93.04%`!)
      - **`E11d` (`SwinV2-Large @256`)** → `0.8689` solo / **`0.8775` LB** (`E11d_s7`, `+0.0006` su `E11b_s6` grazie all'ortogonalità sui canali `GRB`!)
-     - **`E12a` (Super-Ensemble a 4 Famiglie `Large` & 8 Modelli)** → unisce tutte le architetture con *Gating `GRB/Non-GRB`* + calibrazione *Per-Class `W`-only* (`NormNLL = 0.3535` in Nested-CV!).
+     - **`E12a` (`Super-Ensemble 4-Large GRB+PerClass`)** → **`0.8789` LB** (nuovo record team, `#3 / 154`! Anche il blend statico puro tocca **`0.8787`** battendo l'8-modelli `0.8786`!).
+     - **`E12b` (`ConvNeXtV2-Large FCMAE @288` Gen-4)** → 5ª famiglia `Large` e 2ª CNN pura (con `GRN` + `FCMAE`) distillata dal Super-Teacher Gen-4 (`0.3542`)!
 
 ---
 
@@ -136,7 +137,8 @@ Perché non abbiamo fatto 4 copie dello stesso modello? Perché **fare ensemble 
 | **`E11b` / `E11b_s6`** | `EVA-02-L MIM-38M @280` + 6M | **`0.8746`** / `0.8751` | `0.3586` | `0.8748` / **`0.8769`** | `44% E11a + 49% E11b + 6% E08`: salto `NormNLL -0.0132`! |
 | **`E11c` / `E11c_s7`** | `DINOv2-L reg4 @252` + 7M Static | `0.8663` / **`0.8758`** | **`0.3557`** | `0.8720` / **`0.8785`** | **`#3 / 154`!** DINOv2 prende `24.8%` peso, `Oracle 93.04%`! |
 | **`E11d` / `E11d_s7`** | `SwinV2-L @256` + 7M Static | `0.8621` / `0.8732` | `0.3583` | `0.8689` / **`0.8775`** | `+0.0006` sopra `E11b_s6` nonostante OOF minore: dimostra il valore su `GRB` + `NormNLL`! |
-| **`E12a`** | Super-Ensemble 4-Large + 8M (`GRB` Gating + `PerClass W`) | **`0.8757`** (`8M 0.8762`) | **`0.3535`** | *Ready* | `ConvNeXt-L+SwinV2-L = 62%` su `GRB`; `EVA02-L+DINOv2-L = 75%` su `Non-GRB`! |
+| **`E12a`** | Super-Ensemble 4-Large (`GRB` Gating + `PerClass W`, Anchor `0.8787`) | `0.8757` | **`0.3535`** | **`0.8789`** | **`#3 / 154`!** `ConvNeXt-L+SwinV2-L = 62%` su `GRB`; `EVA02-L+DINOv2-L = 75%` su `Non-GRB`! |
+| **`E12b`** | `ConvNeXtV2-L FCMAE @288` Gen-4 + 5-Large | *TBD* | *TBD* | *Ready* | 2ª CNN `Large` (pretraining `FCMAE + GRN`) sul Super-Teacher Gen-4 (`0.3542`)! |
 
 ### Come leggere e spiegare i grafici salvati all'esame orale
 1. **`learning_curves.png`**: curva *Train Loss* (scende liscia grazie a `LLRD` e `Cosine Warmup`) + curva *Clean/NormNoise W-F1* dei 5 fold (mostrano stabilità con `std = 0.0037–0.0039` su `EVA-02-L` e `DINOv2-L`, nessuna divergenza).
@@ -162,7 +164,7 @@ Perché non abbiamo fatto 4 copie dello stesso modello? Perché **fare ensemble 
 - `01_exploratory_data_analysis.ipynb` → `02_data_forensics_outliers_and_duplicates.ipynb` (Analisi dati & embedding DINOv2)
 - `03_E01_cross_validation_and_baseline_convnext.ipynb` → `04_E02_data_cleaning_ablation.ipynb` → `05_E03_domain_shift_augmentations_and_tta.ipynb` → `06_E04_gradcam_explainability_and_error_analysis.ipynb`
 - `07_E05_vision_transformer_eva02_base.ipynb` → `08_E06_convnextv2_base_domain_v3.ipynb` → `09_E07_hybrid_caformer_s36_high_res.ipynb` → `09b_E07_tta_calibration_and_ensemble_audit.ipynb` → `10_E08_swinv2_base_optical_blur_v4.ipynb` → `11_E09_eva02_base_clean_no_mixup.ipynb` → `11b_E09b_error_forensics_fft_and_gating_lab.ipynb` → `12_E10_multiscale_tta_and_pseudo_label_teacher.ipynb`
-- `13_E11a_convnext_large_clip_noisy_student.ipynb` → `14_E11b_eva02_large_noisy_student.ipynb` → `15_E11c_dinov2_large_noisy_student.ipynb` → `16_E11d_swinv2_large_noisy_student.ipynb` → `17_E12a_super_ensemble_gating_and_calibration.ipynb` (Meta-Ensemble `GRB` Gating + Per-Class `W` Calibration + Gen-4 Teacher)
+- `13_E11a_convnext_large_clip_noisy_student.ipynb` → `14_E11b_eva02_large_noisy_student.ipynb` → `15_E11c_dinov2_large_noisy_student.ipynb` → `16_E11d_swinv2_large_noisy_student.ipynb` → `17_E12a_super_ensemble_gating_and_calibration.ipynb` → `18_E12b_convnextv2_large_fcmae_noisy_student.ipynb` (5ª Famiglia `Large` `FCMAE+GRN` Gen-4)
 
 ---
 
@@ -236,8 +238,12 @@ Perché non abbiamo fatto 4 copie dello stesso modello? Perché **fare ensemble 
     - *Risposta*: È un ViT con **4 register tokens** addestrato in modo puramente self-supervised su `Meta LVD-142M` (zero bias umano/testuale). Ha conquistato **`0.9020` sul quartile test più sfocato `lap [0,398)`** e **`0.8496` sulla rara Classe 4**, correggendo **`69` errori dell'intero ensemble precedente** e guadagnandosi subito il **`24.8%`** di peso nel blend `Static7` (`Oracle = 93.04%`!).
 34. **Come gestisce la velocità su Colab `L4 Fast Engine v4` senza cambiare i risultati matematici?**
     - *Risposta*: Probe automatico della VRAM (`grad_ckpt_blocks=0` se `<18 GB`, altrimenti checkpointing selettivo a zero cambio chiavi), `torch.compile(raw_model)`, `AdamW(fused=True)`, `FastModelEMA` (`torch._foreach_`), loss accumulata su GPU senza `.item()` a ogni batch, `CyclicSemiSupervisedSampler` nel processo principale paddato al multiplo esatto di `64` (0 esempi persi!), e TTA super-batched in `BF16` con `.contiguous()` prima dei passaggi compilati (risolvendo le ricompilazioni Dynamo di `torch.rot90`).
-35. **Qual è il prossimo e ultimo step sperimentale prima della consegna finale (`E12`)?**
-    - *Risposta*: Unire **tutti e 4 i modelli `Large` (`ConvNeXt-L + EVA-02-L + DINOv2-L + SwinV2-L`) + i 4 modelli `Base`** in un unico **Super-Ensemble `E12` a 8 modelli** confrontando `Static8`, `2-Regime Gated` e eventuale *Regularized Stacking / Embedding Probe* strettamente in Nested 5-Fold CV (`<= NormNLL`), fare il controllo sui 2 blank test (`test_13385`, `test_13646`) e poi congelare i 2 CSV finali Kaggle, le figure Overleaf (max 3 pagine) e lo `.zip` di consegna (senza questa guida).
+35. **Perché in `E12a` il solo `4-Large` (`0.8789` / `0.8787`) ha battuto il blend completo ad `8` modelli (`0.8786`)?**
+    - *Risposta*: I `4` modelli `Base` (`E06–E09`, `~0.435` `NormNLL`) sono più deboli e peggio calibrati dei `4` Student `Large` (`~0.371–0.389` `NormNLL`). Escluderli abbatte la `NormNLL` dell'ensemble (`0.3546 -> 0.3535`) evitando diluizioni sul test.
+36. **Si possono modificare "a mano" i pesi interni di una rete neurale saltando il training per guadagnare accuracy?**
+    - *Risposta*: No sui pesi interni (`200–304M` parametri non lineari accoppiati: toccarli a mano distrugge l'equilibrio delle feature, tranne tecniche statistiche automatiche sullo stesso bacino di perdita come `EMA` / *Model Soups*). È invece utilissimo ottimizzare i pochi **pesi esterni** dell'ensemble (`w_m`, temperatura `T`, matrice `W` di calibrazione), **mai a mano sulla Public LB (`40%`)** (rischio shake-up sul Private `60%`), ma sempre con ottimizzazione matematica (`BFGS`/`L-BFGS-B`) regolarizzata in **Nested 5-Fold CV**.
+37. **Perché `E12b` (`ConvNeXtV2-Large FCMAE @288`) è il miglior 5° Student prima della chiusura?**
+    - *Risposta*: I nostri 4 `Large` avevano `3` Transformer e solo `1` CNN (`E11a`), nonostante CNN+SwinV2 pesino il `62%` sul regime `GRB` (`40.6%` del test). `ConvNeXtV2-Large` aggiunge una 2ª CNN pura con pretraining auto-supervisionato `FCMAE` e normalizzazione globale `GRN`, distillata dal nuovo Super-Teacher Gen-4 (`0.3542`).
 
 ---
 
@@ -248,5 +254,5 @@ Prima dell'orale, assicurati di saper spiegare **senza appunti**:
 - [ ] I `3` domain shift reali verso il test (`25.6% / 40.6%` colore/canali, `48×` sfocatura `lap < 398`, `bg_r < 28`) e come `domain_shift_v5b` + `ShiftedVal_v2` li affrontano.
 - [ ] Cosa dimostra `Augmented Grad-CAM` (`E04`) e cosa significa effetto *Clever Hans*.
 - [ ] Che modelli pre-trained usiamo (`timm` general-purpose: `ConvNeXt`, `ConvNeXtV2`, `CAFormer`, `SwinV2`, `EVA-02`, `DINOv2`), perché `0` space-trained, e come li adattiamo (*2-Stage + LLRD*, *Regularisation* `ADVICE 01/12`).
-- [ ] Come funzionano in parole semplici *Soft Noisy Student* (`T=1.05`), *12v Multi-Scale TTA*, *log-prob blend + Temperature Scaling* in Nested-CV e `L4 Fast Engine v4`.
-- [ ] I numeri record chiave: **`E01 (0.8289)` → `E03 (0.8619)` → `E09_ens4 (0.8713)` → `E10 (0.8721)` → `E11a (0.8757)` → `E11b (0.8769)` → `E11c_s7 (0.8785, #3 / 154, NormNLL 0.3557, Oracle 93.04%)`**.
+- [ ] Come funzionano in parole semplici *Soft Noisy Student* (`T=1.05`), *12v Multi-Scale TTA*, *log-prob blend + Temperature Scaling + GRB Gating* in Nested-CV e `L4 Fast Engine v4`.
+- [ ] I numeri record chiave: **`E01 (0.8289)` → `E03 (0.8619)` → `E09_ens4 (0.8713)` → `E10 (0.8721)` → `E11a (0.8757)` → `E11b (0.8769)` → `E11c_s7 (0.8785)` → `E12a (0.8789, #3 / 154, NormNLL 0.3535)`**.

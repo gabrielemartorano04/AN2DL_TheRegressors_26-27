@@ -1,0 +1,297 @@
+{
+  "exp_name": "E12a_super_ensemble_gating_calibration",
+  "weights_4large": {
+    "static": [
+      0.2829,
+      0.3684,
+      0.232,
+      0.1166
+    ],
+    "grb": [
+      0.4152,
+      0.3338,
+      0.0889,
+      0.2039
+    ],
+    "nongrb": [
+      0.2077,
+      0.4119,
+      0.34,
+      0.0578
+    ],
+    "temps": [
+      0.934,
+      0.9713,
+      0.9886,
+      0.9632
+    ],
+    "perclass_W": [
+      [
+        0.2674,
+        0.285,
+        0.2894,
+        0.2941,
+        0.2906,
+        0.289,
+        0.2929,
+        0.2729,
+        0.2851,
+        0.2909
+      ],
+      [
+        0.3551,
+        0.3747,
+        0.374,
+        0.3784,
+        0.3769,
+        0.3721,
+        0.3799,
+        0.3532,
+        0.3721,
+        0.3753
+      ],
+      [
+        0.2153,
+        0.2375,
+        0.2383,
+        0.243,
+        0.2416,
+        0.2342,
+        0.2431,
+        0.2209,
+        0.2343,
+        0.2373
+      ],
+      [
+        0.1054,
+        0.1203,
+        0.1214,
+        0.1277,
+        0.1241,
+        0.118,
+        0.1282,
+        0.1046,
+        0.1238,
+        0.1216
+      ]
+    ]
+  },
+  "weights_8model": {
+    "static": [
+      0.0057,
+      0.0001,
+      0.0215,
+      0.0001,
+      0.2741,
+      0.3675,
+      0.2322,
+      0.0987
+    ],
+    "grb": [
+      0.0104,
+      0.0,
+      0.0,
+      0.0,
+      0.409,
+      0.3333,
+      0.0896,
+      0.1996
+    ],
+    "nongrb": [
+      0.0131,
+      0.0,
+      0.0601,
+      0.0,
+      0.1785,
+      0.3987,
+      0.3349,
+      0.0384
+    ],
+    "temps": [
+      0.9726,
+      0.9878,
+      0.9701,
+      0.9769,
+      0.934,
+      0.9713,
+      0.9886,
+      0.9632
+    ]
+  },
+  "benchmark_table": [
+    {
+      "label": "Ref_6M_E11b (LB 0.8769)",
+      "clean_wf1": 0.87427,
+      "norm_wf1": 0.87668,
+      "vsmooth_wf1": 0.8694,
+      "norm_nll": 0.35915,
+      "grb_wf1": 0.85362,
+      "nongrb_wf1": 0.8875,
+      "shifted_wf1": null,
+      "shifted_nll": null,
+      "oracle_acc": 92.67,
+      "diff_vs_08785": 132
+    },
+    {
+      "label": "Ref_7M_E11d (LB 0.8775)",
+      "clean_wf1": 0.87373,
+      "norm_wf1": 0.87691,
+      "vsmooth_wf1": 0.87353,
+      "norm_nll": 0.35837,
+      "grb_wf1": 0.85253,
+      "nongrb_wf1": 0.88849,
+      "shifted_wf1": null,
+      "shifted_nll": null,
+      "oracle_acc": 92.87,
+      "diff_vs_08785": 140
+    },
+    {
+      "label": "Ref_7M_E11c (LB 0.8785)",
+      "clean_wf1": 0.87584,
+      "norm_wf1": 0.87796,
+      "vsmooth_wf1": 0.87524,
+      "norm_nll": 0.35604,
+      "grb_wf1": 0.85525,
+      "nongrb_wf1": 0.88872,
+      "shifted_wf1": null,
+      "shifted_nll": null,
+      "oracle_acc": 93.02,
+      "diff_vs_08785": 0
+    },
+    {
+      "label": "E12a_4large_static",
+      "clean_wf1": 0.87435,
+      "norm_wf1": 0.87737,
+      "vsmooth_wf1": 0.87774,
+      "norm_nll": 0.35522,
+      "grb_wf1": 0.85163,
+      "nongrb_wf1": 0.88965,
+      "shifted_wf1": 0.8715,
+      "shifted_nll": 0.37771,
+      "oracle_acc": 91.46,
+      "diff_vs_08785": 49
+    },
+    {
+      "label": "E12a_4large_grb",
+      "clean_wf1": 0.87624,
+      "norm_wf1": 0.87904,
+      "vsmooth_wf1": 0.87475,
+      "norm_nll": 0.35471,
+      "grb_wf1": 0.85353,
+      "nongrb_wf1": 0.89125,
+      "shifted_wf1": 0.87253,
+      "shifted_nll": 0.37723,
+      "oracle_acc": 91.46,
+      "diff_vs_08785": 91
+    },
+    {
+      "label": "E12a_4large_perclass",
+      "clean_wf1": 0.875,
+      "norm_wf1": 0.87784,
+      "vsmooth_wf1": 0.87664,
+      "norm_nll": 0.35325,
+      "grb_wf1": 0.8517,
+      "nongrb_wf1": 0.89035,
+      "shifted_wf1": 0.8704,
+      "shifted_nll": 0.37555,
+      "oracle_acc": 91.46,
+      "diff_vs_08785": 60
+    },
+    {
+      "label": "E12a_4large_grb_perclass",
+      "clean_wf1": 0.87569,
+      "norm_wf1": 0.87838,
+      "vsmooth_wf1": 0.87619,
+      "norm_nll": 0.35347,
+      "grb_wf1": 0.85337,
+      "nongrb_wf1": 0.8904,
+      "shifted_wf1": 0.87109,
+      "shifted_nll": 0.37573,
+      "oracle_acc": 91.46,
+      "diff_vs_08785": 57
+    },
+    {
+      "label": "E12a_8model_static",
+      "clean_wf1": 0.8754,
+      "norm_wf1": 0.8777,
+      "vsmooth_wf1": 0.87657,
+      "norm_nll": 0.3566,
+      "grb_wf1": 0.85261,
+      "nongrb_wf1": 0.88965,
+      "shifted_wf1": null,
+      "shifted_nll": null,
+      "oracle_acc": 93.19,
+      "diff_vs_08785": 47
+    },
+    {
+      "label": "E12a_8model_grb_perclass",
+      "clean_wf1": 0.87617,
+      "norm_wf1": 0.87865,
+      "vsmooth_wf1": 0.87752,
+      "norm_nll": 0.35461,
+      "grb_wf1": 0.85343,
+      "nongrb_wf1": 0.89078,
+      "shifted_wf1": null,
+      "shifted_nll": null,
+      "oracle_acc": 93.19,
+      "diff_vs_08785": 64
+    },
+    {
+      "label": "Neg_LogReg_C0.01 (Reject)",
+      "clean_wf1": 0.87317,
+      "norm_wf1": 0.87406,
+      "vsmooth_wf1": 0.87283,
+      "norm_nll": 0.36846,
+      "grb_wf1": 0.84562,
+      "nongrb_wf1": 0.88778,
+      "shifted_wf1": 0.8677,
+      "shifted_nll": 0.39065,
+      "oracle_acc": null,
+      "diff_vs_08785": null
+    },
+    {
+      "label": "Neg_SharpGated_4L (Reject)",
+      "clean_wf1": 0.87432,
+      "norm_wf1": 0.87759,
+      "vsmooth_wf1": 0.87778,
+      "norm_nll": 0.35589,
+      "grb_wf1": 0.85141,
+      "nongrb_wf1": 0.89017,
+      "shifted_wf1": 0.87208,
+      "shifted_nll": 0.37951,
+      "oracle_acc": null,
+      "diff_vs_08785": null
+    },
+    {
+      "label": "Neg_PriorShift025 (Reject)",
+      "clean_wf1": 0.87635,
+      "norm_wf1": 0.87887,
+      "vsmooth_wf1": 0.87637,
+      "norm_nll": 0.35309,
+      "grb_wf1": 0.85256,
+      "nongrb_wf1": 0.8916,
+      "shifted_wf1": 0.87156,
+      "shifted_nll": 0.37511,
+      "oracle_acc": null,
+      "diff_vs_08785": null
+    },
+    {
+      "label": "Gen4_Teacher_4L (50/50)",
+      "clean_wf1": 0.87545,
+      "norm_wf1": 0.87808,
+      "vsmooth_wf1": 0.8776,
+      "norm_nll": 0.35421,
+      "grb_wf1": 0.85158,
+      "nongrb_wf1": 0.89084,
+      "shifted_wf1": null,
+      "shifted_nll": null,
+      "oracle_acc": 91.46,
+      "diff_vs_08785": 54
+    }
+  ],
+  "exported_csvs": {
+    "E12a_4large_grb_perclass": "/content/drive/MyDrive/AN2DL - TheRegressors/06_submissions/E12a_4large_grb_perclass_cv0.8757.csv",
+    "E12a_8model_grb_perclass": "/content/drive/MyDrive/AN2DL - TheRegressors/06_submissions/E12a_8model_grb_perclass_cv0.8762.csv",
+    "E12a_4large_static": "/content/drive/MyDrive/AN2DL - TheRegressors/06_submissions/E12a_4large_static_cv0.8744.csv"
+  }
+}
