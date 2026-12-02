@@ -631,10 +631,78 @@ def build_transforms(
                 transforms.RandomErasing(p=0.10, scale=(0.02, 0.08), ratio=(0.3, 3.3), value=0.0),
             ]
         )
+    elif preset == "domain_shift_v6":
+        # E12d+ labeled-train preset: domain_shift_v5b with stronger, tighter center-galaxy multi-scale crop
+        # matching the c224/c200 dominance and center-galaxy labeling guarantee.
+        train_tfms = transforms.Compose(
+            [
+                transforms.RandomHorizontalFlip(p=0.5),
+                transforms.RandomVerticalFlip(p=0.5),
+                RandomRot90(),
+                RandomReflectAffine(degrees=180.0, translate=0.03, scale=(0.93, 1.08), p=0.80),
+                RandomMultiScaleCrop(min_crop=184, max_crop=244, p=0.45, jitter_frac=0.10),
+                transforms.RandomApply(
+                    [transforms.ColorJitter(brightness=0.18, contrast=0.20, saturation=0.24, hue=0.06)],
+                    p=0.50,
+                ),
+                transforms.RandomApply(
+                    [transforms.ColorJitter(brightness=0.10, contrast=0.12, saturation=0.32, hue=0.50)],
+                    p=0.30,
+                ),
+                RandomDownscaleBlur(scale_range=(0.35, 0.88), p=0.35),
+                transforms.RandomApply(
+                    [transforms.GaussianBlur(kernel_size=5, sigma=(0.30, 1.65))],
+                    p=0.22,
+                ),
+            ]
+            + resize_step
+            + [
+                transforms.ToTensor(),
+                RandomChannelPermutation(p=0.25, grb_bias=True),
+                RandomChannelGain(gain_range=(0.68, 1.32), p=0.45),
+                RandomSkyPedestalGamma(p=0.35, dark_prob=0.58),
+                RandomRGBNoise(std_range=(0.01, 0.045), p=0.15),
+            ]
+            + normalize_step
+            + [
+                transforms.RandomErasing(p=0.10, scale=(0.02, 0.08), ratio=(0.3, 3.3), value=0.0),
+            ]
+        )
+    elif preset == "domain_shift_pl_v6":
+        # Dedicated Noisy Student preset for real test pseudo-labels: omits RandomDownscaleBlur
+        # and RandomSkyPedestalGamma because test images already exhibit real optical defocus and dark-sky shifts.
+        train_tfms = transforms.Compose(
+            [
+                transforms.RandomHorizontalFlip(p=0.5),
+                transforms.RandomVerticalFlip(p=0.5),
+                RandomRot90(),
+                RandomReflectAffine(degrees=180.0, translate=0.03, scale=(0.93, 1.08), p=0.80),
+                RandomMultiScaleCrop(min_crop=184, max_crop=244, p=0.45, jitter_frac=0.10),
+                transforms.RandomApply(
+                    [transforms.ColorJitter(brightness=0.12, contrast=0.14, saturation=0.18, hue=0.04)],
+                    p=0.45,
+                ),
+                transforms.RandomApply(
+                    [transforms.GaussianBlur(kernel_size=3, sigma=(0.20, 0.70))],
+                    p=0.10,
+                ),
+            ]
+            + resize_step
+            + [
+                transforms.ToTensor(),
+                RandomChannelPermutation(p=0.10, grb_bias=False),
+                RandomChannelGain(gain_range=(0.82, 1.18), p=0.30),
+                RandomRGBNoise(std_range=(0.005, 0.025), p=0.12),
+            ]
+            + normalize_step
+            + [
+                transforms.RandomErasing(p=0.10, scale=(0.02, 0.08), ratio=(0.3, 3.3), value=0.0),
+            ]
+        )
     else:
         raise ValueError(
             f"Unknown augmentation preset: '{preset}'. "
-            "Expected 'd4_baseline', 'domain_shift_v1', 'domain_shift_v2', 'domain_shift_v3', 'domain_shift_v4', 'domain_shift_v5', or 'domain_shift_v5b'."
+            "Expected 'd4_baseline', 'domain_shift_v1', 'domain_shift_v2', 'domain_shift_v3', 'domain_shift_v4', 'domain_shift_v5', 'domain_shift_v5b', 'domain_shift_v6', or 'domain_shift_pl_v6'."
         )
 
     return train_tfms, val_tfms

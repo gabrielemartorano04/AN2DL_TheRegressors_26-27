@@ -1,0 +1,230 @@
+{
+  "timestamp_utc": "2026-12-02T00:15:29.871908+00:00",
+  "exp_name": "E12c_siglip2_so400m_256_student_gen4",
+  "backbone": "vit_so400m_patch16_siglip_256.v2_webli",
+  "img_size": 256,
+  "gpu_profile": {
+    "tier": "L4_24GB",
+    "gpu_name": "NVIDIA L4",
+    "vram_gb": 22.03,
+    "eff_bs": 64,
+    "batch_size": 16,
+    "grad_accum": 4,
+    "probe_bs_candidates": [
+      32,
+      16,
+      8
+    ],
+    "eval_img_chunk": 64,
+    "vram_budget_gb": 17.8,
+    "num_workers": 8
+  },
+  "resolved_runtime": {
+    "train_bs": 32,
+    "grad_accum": 2,
+    "ckpt_blocks": 0,
+    "compile": true,
+    "bf16_eval": true,
+    "eval_chunk": 64
+  },
+  "learned_ms_weights_e12c": [
+    0.4632,
+    0.2299,
+    0.3069
+  ],
+  "learned_ms_weights_e11a": [
+    0.6271,
+    0.0618,
+    0.3111
+  ],
+  "oof_wf1_clean_opt_ms12": 0.86439,
+  "oof_wf1_clean_full8": 0.86054,
+  "fold_wf1_clean_mean": 0.86442,
+  "fold_wf1_clean_std": 0.00716,
+  "fold_wf1_cleans": [
+    0.85099,
+    0.87086,
+    0.8638,
+    0.8666,
+    0.86985
+  ],
+  "oof_wf1_normal_noise": 0.87006,
+  "oof_wf1_norm_shifted_v2": 0.85787,
+  "oof_norm_nll": 0.38306,
+  "oof_nongrb_wf1": 0.88508,
+  "oof_grb_wf1": 0.83901,
+  "fixes_e11a_errors": 108,
+  "fixes_e11b_errors": 94,
+  "fixes_e11c_errors": 95,
+  "fixes_e11d_errors": 114,
+  "fixes_e12b_errors": 115,
+  "fixes_e12a_errors": 58,
+  "sharpness_5bin_norm": {
+    "[0,398)": 0.88235,
+    "[398,712)": 0.85851,
+    "[712,1342)": 0.86282,
+    "[1342,2255)": 0.87675,
+    "[2255,inf)": 0.88297
+  },
+  "per_class_clean_f1": {
+    "0": 0.5473,
+    "1": 0.91918,
+    "2": 0.94452,
+    "3": 0.93607,
+    "4": 0.84211,
+    "5": 0.81188,
+    "6": 0.7803,
+    "7": 0.78895,
+    "8": 0.93802,
+    "9": 0.95761
+  },
+  "ensemble_5large_core": {
+    "models": [
+      "E11a_opt",
+      "E11b_opt",
+      "E11c_opt",
+      "E11d_opt",
+      "E12c_opt"
+    ],
+    "mean_temps": [
+      0.9326,
+      0.9721,
+      0.9893,
+      0.9639,
+      0.9606
+    ],
+    "mean_w_static": [
+      0.2823,
+      0.3644,
+      0.2321,
+      0.1133,
+      0.0079
+    ],
+    "mean_w_grb": [
+      0.4048,
+      0.337,
+      0.096,
+      0.2044,
+      0.0
+    ],
+    "mean_w_nongrb": [
+      0.1946,
+      0.3861,
+      0.3151,
+      0.0426,
+      0.0797
+    ],
+    "static_metrics": {
+      "clean_wf1": 0.87372,
+      "norm_wf1": 0.87692,
+      "vsmooth_wf1": 0.87781,
+      "norm_nll": 0.35489,
+      "shv2_wf1": 0.8715,
+      "nongrb_wf1": 0.89008,
+      "grb_wf1": 0.84961,
+      "oracle_acc": 92.02,
+      "test_diffs_vs_E12a": 37
+    },
+    "grb_perclass_metrics": {
+      "clean_wf1": 0.87492,
+      "norm_wf1": 0.87775,
+      "vsmooth_wf1": 0.87749,
+      "norm_nll": 0.35316,
+      "shv2_wf1": 0.87106,
+      "nongrb_wf1": 0.89035,
+      "grb_wf1": 0.85162,
+      "oracle_acc": 92.02,
+      "test_diffs_vs_E12a": 24
+    }
+  },
+  "ensemble_6large_all": {
+    "models": [
+      "E11a_opt",
+      "E11b_opt",
+      "E11c_opt",
+      "E11d_opt",
+      "E12b_opt",
+      "E12c_opt"
+    ],
+    "mean_temps": [
+      0.9326,
+      0.9721,
+      0.9893,
+      0.9639,
+      1.0404,
+      0.9606
+    ],
+    "mean_w_static": [
+      0.2696,
+      0.3585,
+      0.2265,
+      0.1028,
+      0.0326,
+      0.0101
+    ],
+    "mean_w_grb": [
+      0.3524,
+      0.3166,
+      0.0733,
+      0.1674,
+      0.1344,
+      0.0
+    ],
+    "mean_w_nongrb": [
+      0.1923,
+      0.3859,
+      0.315,
+      0.0423,
+      0.0,
+      0.0824
+    ],
+    "static_metrics": {
+      "clean_wf1": 0.87374,
+      "norm_wf1": 0.87693,
+      "vsmooth_wf1": 0.87781,
+      "norm_nll": 0.35512,
+      "shv2_wf1": 0.87046,
+      "nongrb_wf1": 0.8894,
+      "grb_wf1": 0.85072,
+      "oracle_acc": 92.19,
+      "test_diffs_vs_E12a": 38
+    },
+    "grb_perclass_metrics": {
+      "clean_wf1": 0.87598,
+      "norm_wf1": 0.87875,
+      "vsmooth_wf1": 0.8764,
+      "norm_nll": 0.35311,
+      "shv2_wf1": 0.87049,
+      "nongrb_wf1": 0.89034,
+      "grb_wf1": 0.85447,
+      "oracle_acc": 92.19,
+      "test_diffs_vs_E12a": 26
+    }
+  },
+  "normnll_winners": {
+    "grb_perclass": "6large_all",
+    "static": "5large_core"
+  },
+  "gen5_teacher_norm_nll": 0.35381,
+  "exported_submissions": [
+    "E12c_siglip2_so400m_256_student_gen4_cv0.8644.csv",
+    "E12c_6large_all_grb_perclass_cv0.8760.csv",
+    "E12c_5large_core_static_cv0.8737.csv"
+  ],
+  "runtime_versions": {
+    "python": "3.13.16",
+    "torch": "2.14.1+cu130",
+    "cuda": "13.0",
+    "gpu": "NVIDIA L4",
+    "torchvision": "0.29.1+cu130",
+    "timm": "1.0.31",
+    "cv2": "4.14.0",
+    "sklearn": "1.6.1",
+    "numpy": "2.4.6",
+    "pandas": "2.2.3",
+    "PIL": "11.3.0",
+    "scipy": "1.16.3",
+    "matplotlib": "3.10.0",
+    "seaborn": "0.13.2"
+  }
+}
