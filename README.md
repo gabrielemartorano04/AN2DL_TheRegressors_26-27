@@ -89,6 +89,7 @@ Exploratory visual inspection and DINOv2 embedding forensics (`01`–`02` notebo
 | **`E12b`** | Gen-4 `ConvNeXtV2-Large FCMAE @288` (`0.8730` solo `#3`!) + 5-Large Blend | `0.8648` / `0.8762` | `0.3855` / `0.3541` | `0.8785` |
 | **`E12c`** | Gen-4 `SigLIP 2 SO400M @256` (`0.8734` solo `#3`!) + 6L/5L Blends | `0.8644` / `0.8760` | `0.3831` / `0.3531` | `0.8785` |
 | **`E12d_s4`** | **`v6` Native `@384` `ConvNeXt-L CLIP` (`0.8772` `#1` solo!) + `Swap_4L_static` (`56.7% E12d`)** | **`0.8770`** (`Norm 0.8797`) | **`0.3486`** | **`0.8793`** |
+| **`E13a`** | **Zero-Param Bayes-Optimal Weighted-F1 & `Swap_4L_grb` Micro-Lab (A/B/C LB Validation)** | **`0.8802`** (`Norm 0.8842`) | `0.3486` / `0.3495` | `ready` |
 
 ![Experiment Progression](docs/figures/experiment_progression.png)
 
@@ -143,7 +144,8 @@ Exploratory visual inspection and DINOv2 embedding forensics (`01`–`02` notebo
     ├── 17_E12a_super_ensemble_gating_and_calibration.ipynb
     ├── 18_E12b_convnextv2_large_fcmae_noisy_student.ipynb
     ├── 19_E12c_siglip2_so400m_noisy_student.ipynb
-    └── 20_E12d_convnext_large_clip_384_noisy_student.ipynb
+    ├── 20_E12d_convnext_large_clip_384_noisy_student.ipynb
+    └── 21_E13a_bayes_optimal_wf1_and_swap4_lab.ipynb
 ```
 
 ---

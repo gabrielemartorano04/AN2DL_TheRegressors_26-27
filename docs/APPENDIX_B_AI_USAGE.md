@@ -12,10 +12,10 @@
   - **Usage Scope**:
     - Designing and scaffolding forensic EDA notebooks (`01_exploratory_data_analysis.ipynb`, `02_data_forensics_outliers_and_duplicates.ipynb`) and summarizing statistical domain shifts and near-duplicate diagnostics.
     - Writing reproducible frozen CV split logic (`src/build_frozen_folds.py`, `StratifiedGroupKFold` at cosine similarity `>= 0.990`).
-    - Authoring modular PyTorch package code (`src/config.py`, `src/dataset.py`, `src/augmentations.py`, `src/explainability.py`, `src/ensembling.py`, `src/metrics.py`) and experiment notebooks (`03_E01`–`19_E12c`).
+    - Authoring modular PyTorch package code (`src/config.py`, `src/dataset.py`, `src/augmentations.py`, `src/explainability.py`, `src/ensembling.py`, `src/metrics.py`) and experiment notebooks (`03_E01`–`21_E13a`).
     - Maintaining project documentation (`README.md`, `docs/PROJECT_CONTEXT.md`, `docs/APPENDIX_B_AI_USAGE.md`, `docs/ORAL_STUDY_GUIDE.md`) and synchronizing artifacts across Google Drive, Google Sheets (`experiment_log`), and private GitHub (`AN2DL_TheRegressors_26-27`).
   - **Human Ownership & Verification** *(aligned with AN2DL Lecture 00 & Prof. Lomurno's Logbook `25/11` policy)*:
-    - All GPU training executions, Kaggle submissions, hyperparameter approvals, experimental decisions (`E01`–`E12c`), code understanding/oral defense readiness, and final PDF report authorship are performed and verified directly by **Team `TheRegressors`** (`Gabriele Martorano`, `Ludovico Odoardi`, `Luca Lorusso`, `Daria Mangia`).
+    - All GPU training executions, Kaggle submissions, hyperparameter approvals, experimental decisions (`E01`–`E13a`), code understanding/oral defense readiness, and final PDF report authorship are performed and verified directly by **Team `TheRegressors`** (`Gabriele Martorano`, `Ludovico Odoardi`, `Luca Lorusso`, `Daria Mangia`).
 
 ---
 
@@ -141,3 +141,6 @@
 - **`2026-12-02` — `E12d` (`20_E12d_convnext_large_clip_384_noisy_student.ipynb`, `done` on `NVIDIA L4` — Public LB = **`0.8772` NEW #1 SINGLE / `0.8793` `Swap_4L_static` NEW ALL-TIME RECORD** / `0.8784` `Core_5L_gp`)**:
   - *Executed & Submitted by*: `Gabriele Martorano` / `Team TheRegressors` | *AI Assistant*: `Google Antigravity` (`Auto-GPU Engine v5` `bs=16x4` `ckpt=0` `compile=True` on L4, split `domain_shift_v6` / `domain_shift_pl_v6` eliminating test-PL double corruption, native `384x384` `ConvNeXt-Large CLIP` upgrade, Pure `E12a` calibrated `T=1.00` Teacher with confidence-gated weights `pl_ratio=1.6`, 16 epochs + NLL-gated Top-3 EMA Model Soup won on `4/5` folds, `16v` Balanced MS-D4 TTA, & Cell-5 5-Pool Non-Regression Tournament + Bayes-Optimal W-F1 audit)
   - *Models / Tools Used*: `convnext_large_mlp.clip_laion2b_soup_ft_in12k_in1k_384` (`timm 1.0.31`, `199.9M`, native `@384`, `LAION-2B` OpenCLIP Model Soup `IN12k->IN1k` general-domain, zero external/space data), `PyTorch 2.14.1+cu130` (`CUDA 13.0`, `bfloat16`), `SciPy 1.16.3`, `scikit-learn 1.6.1`, `Google Colab Pro` (`NVIDIA L4`).
+- **`2026-12-02` — `E13a` (`21_E13a_bayes_optimal_wf1_and_swap4_lab.ipynb`, `ready` on Colab — Opens `E13` High-Res `v6.1` & Decision-Theory Era)**:
+  - *Prepared by*: `Gabriele Martorano` / `Team TheRegressors` | *AI Assistant*: `Google Antigravity` (zero-retraining ~15–30s CPU/GPU micro-lab isolating clean 2-regime `Swap_4L_grb` gating without `Per-Class W` and Zero-Parameter Bayes-Optimal Weighted-F1 `d=1.0` atop cached `Swap_4L` probability tensors, strictly fold-local 5/5-fold stress test, and A/B/C Kaggle submission export ahead of parallel `E13b`/`E13c`)
+  - *Models / Tools Used*: Cached `E12d` `Swap_4L` probability tensors (zero new pretrained weights), `NumPy 2.4.6`, `pandas 2.2.3`, `SciPy 1.16.3`, `scikit-learn 1.6.1`, `Matplotlib 3.10.0`.
