@@ -14,8 +14,8 @@
 > 5. **`results/auto_runs_log.csv`** *(Drive ID: `1rZHZybhNAF89aSgYKowPzaQCne_eHFjW`)* + lightweight **`results/<EXP_NAME>/{config.json, metrics.json}`** on GitHub.
 > 6. **Google Sheet `experiment_log`** *(Sheet ID: `1iuo420qgLkB0gFsDOYSCPjFGKosZVzJiOGjtTQg1jpU`, tab `experiment_log`)* — write unquoted JSON floats for Italian locale (`it_IT`).
 >
-> - **Last Updated**: `2026-12-02` (`E13` High-Resolution `v6.1` & Decision-Theory Era opened: **`E13a` READY** via 20-second CPU/GPU micro-lab [`21_E13a_bayes_optimal_wf1_and_swap4_lab.ipynb`](https://colab.research.google.com/drive/11H4vQBeNJfcD8r2YA8nlixWE1V2g2E3u), after `E12d` (`0.8772` #1 single) and **`E12d_Swap_4L_static` (`0.8793` ALL-TIME RECORD `#4 / 160`, `-0.0004` from `#3`)**)
-> - **Current Status**: **ALL-TIME TEAM BEST `0.8793` PUBLIC LB (`#4 / 160` Dec 2 midday)** via `E12d_Swap_4L_static` (`NormNLL = 0.3486`, `Clean = 0.8770`, `Norm = 0.8797`, `ShV2 = 0.8728`; `#1 BendingForks 0.8859`, `#2 Hallucinating Neural Network 0.8828`, `#3 Epoch-i ma buoni 0.8797`). **`E13a` (`READY`, Colab `11H4vQBeNJfcD8r2YA8nlixWE1V2g2E3u`)** tests our 3 clean zero-retraining A/B/C Kaggle submissions (`Swap_4L_grb argmax = 0.8786`, `Swap_4L_static BO = 0.8801`, `Swap_4L_grb BO = 0.8802` — both BO runs verified positive on **`5/5` folds** strictly fold-locally!). Right after `E13a` LB feedback, parallel **`E13b` (`EVA-02-L @336 v6.1`) + `E13c` (`DINOv2-L @336 v6.1`)** -> `E13d` (`@384`) -> `E14` (Final Meta-Blend & Overleaf) push past `0.880+`!
+> - **Last Updated**: `2026-12-02` (**NEW ALL-TIME TEAM RECORD `0.8811` PUBLIC LB (`#3` PODIUM, `+0.0018`!)** via **`E13a_Swap_4L_static_bayes_opt`** (`0.8801` Clean / `0.8831` Norm / `0.8755` `ShV2` / `0.3486` `NormNLL` / `5/5` fold-local wins), while **`E13a_grb_bo` hit `0.8807`** and `E13a_grb` `0.8787` — AND Parallel `v6.1` Tracks **`E13b` (`EVA-02-L @336`) + `E13c` (`DINOv2-L @336`)** are **READY** on Colab!)
+> - **Current Status**: **ALL-TIME TEAM BEST `0.8811` PUBLIC LB (`#3` PODIUM)** via `E13a_Swap_4L_static_bayes_opt` (`Zero-Param Bayes-Optimal Weighted-F1 d=1.0` atop pure `E12d_Swap_4L_static`, changing `88/14,736` test predictions, `Class 0: 3.52% -> 3.90%`). **`E13a` delivered double scientific proof**: (1) Zero-Param Bayes-Optimal W-F1 lifted **both** pools on Kaggle (`0.8793 -> 0.8811` and `0.8787 -> 0.8807`), and (2) Pure Static Continuous-NLL beat 2-Regime GRB gating (`0.8793 > 0.8787`, `0.8811 > 0.8807`), establishing **`100% Pure E12d_Swap_4L_static` (`T=1.00`, `NormNLL=0.3486`) as our Clean Gen-5 Teacher**. Parallel `v6.1 @336` runs **`E13b`** ([Colab `1uuIXd...`](https://colab.research.google.com/drive/1uuIXd_MsHiHp8AL8U6Vw9LZefrYKMc6R)) and **`E13c`** ([Colab `1iaXUAn...`](https://colab.research.google.com/drive/1iaXUAnpefCZtXIst2kxklaoKeb4w3LWy)) launch simultaneously right now (`18` ep, Greedy Top-4 EMA Soup, Auto-GPU v5, Sibling-Aware Cell 5 `Swap4_v6_Trio` + `BO`)!
 
 ---
 
@@ -113,7 +113,7 @@ AN2DL - TheRegressors/                          [ID: 17XQhOakoV8YDeira6fenDRN3BE
 │   └── an2dl2627.zip                           [ID: 1Onlq0ikg2yCsLYf9jNI8N4F4OaaCqmi6] (2.5 GB)
 ├── 02_splits/                                  [ID: 1UA9DBGNkUs-KS21yttNBKR-9jNWv8yKb]
 │   └── folds.csv                               [ID: 1sgHdGrcQ7c7L8NIQC-ucRqzZz3ejEa9j] (FROZEN 5-fold CV)
-├── 03_notebooks/                               [ID: 1KiTRWIhjMNuATNFq2F-k8_JKigWZEoWN] (All 22 cleaned & renamed)
+├── 03_notebooks/                               [ID: 1KiTRWIhjMNuATNFq2F-k8_JKigWZEoWN] (All 24 cleaned & renamed)
 │   ├── 01_exploratory_data_analysis.ipynb               [ID: 1UE2oS0LWqE4K85MZnLk6XwfnbnBg9-Gy]
 │   ├── 02_data_forensics_outliers_and_duplicates.ipynb  [ID: 1gMPn3bHqngA7U56nY9pXAr4Qp_ZGA2wp]
 │   ├── 03_E01_cross_validation_and_baseline_convnext.ipynb [ID: 1wgn_hrHUHkK5224Y4xLn1wiKIFaNi-_c]
@@ -136,7 +136,9 @@ AN2DL - TheRegressors/                          [ID: 17XQhOakoV8YDeira6fenDRN3BE
 │   ├── 18_E12b_convnextv2_large_fcmae_noisy_student.ipynb [ID: 1yd8KKPnnfP7_hYKUQYe-rRshHkJpVE7C]
 │   ├── 19_E12c_siglip2_so400m_noisy_student.ipynb       [ID: 1dvRVFHZ2PJ44cx_ilw5HJUJYsO8R2WVr]
 │   ├── 20_E12d_convnext_large_clip_384_noisy_student.ipynb [ID: 1Mn9P2lxqDY1Pi9ZVCqXIG21Nw6aHkWBT]
-│   └── 21_E13a_bayes_optimal_wf1_and_swap4_lab.ipynb    [ID: 11H4vQBeNJfcD8r2YA8nlixWE1V2g2E3u]
+│   ├── 21_E13a_bayes_optimal_wf1_and_swap4_lab.ipynb    [ID: 11H4vQBeNJfcD8r2YA8nlixWE1V2g2E3u]
+│   ├── 22_E13b_eva02_large_336_v6_noisy_student.ipynb   [ID: 1uuIXd_MsHiHp8AL8U6Vw9LZefrYKMc6R]
+│   └── 23_E13c_dinov2_large_336_v6_noisy_student.ipynb  [ID: 1iaXUAnpefCZtXIst2kxklaoKeb4w3LWy]
 ├── 04_eda_outputs/                             [ID: 1Y4TJkL2tmtCxlQncJam4n9xYexyvGDqj]
 │   ├── 01_class_distribution.png … 09_deep_dive_test_regimes.png
 │   ├── domain_shift_ks_table.csv, eda_summary.json, deep_dive_summary.json
@@ -228,11 +230,11 @@ AN2DL - TheRegressors/                          [ID: 17XQhOakoV8YDeira6fenDRN3BE
 │   │   ├── checkpoints/fold{0..4}_best.pt + fold{0..4}_cache.npz + fold{0..4}_history.json
 │   │   ├── config.json, metrics.json, history.json, gpu_runtime_versions.json, learning_curves.png, confusion_matrix_E12c.png
 │   │   └── oof_opt_ms_clean_probs.npy, oof_shifted_probs.npy, test_opt_ms_probs.npy, ensemble_{5large_core,6large_all}_*_probs.npy
-│   └── E12d_convnext_large_clip_384_student_v6/ [ID: 1ac8QAO72o3Zx4fT4BWeRdZMONp5OEUkm]
-│       ├── checkpoints/fold{0..4}_best.pt + fold{0..4}_cache.npz + fold{0..4}_history.json
-│       ├── config.json, metrics.json, history.json, gpu_runtime_versions.json, learning_curves.png, confusion_matrix_E12d.png
-│       └── oof_opt_ms_clean_probs.npy, oof_shifted_probs.npy, test_opt_ms_probs.npy, ensemble_{Swap_4L,Core_5L}_*_probs.npy + teacher_E12d_gen5_*_probs.npy
-│   └── E13a_bayes_optimal_wf1_and_swap4_lab/   (metrics.json, config.json, gpu_runtime_versions.json, e13a_bayes_optimal_audit.png)
+│   ├── E12d_convnext_large_clip_384_student_v6/ [ID: 1ac8QAO72o3Zx4fT4BWeRdZMONp5OEUkm]
+│   │   ├── checkpoints/fold{0..4}_best.pt + fold{0..4}_cache.npz + fold{0..4}_history.json
+│   │   ├── config.json, metrics.json, history.json, gpu_runtime_versions.json, learning_curves.png, confusion_matrix_E12d.png
+│   │   └── oof_opt_ms_clean_probs.npy, oof_shifted_probs.npy, test_opt_ms_probs.npy, ensemble_{Swap_4L,Core_5L}_*_probs.npy + teacher_E12d_gen5_*_probs.npy
+│   └── E13a_bayes_optimal_wf1_and_swap4_lab/   [ID: 1HqVBlfIlPZgla_Hn-NWBtGpU5yr0GXPR] (metrics.json, config.json, gpu_runtime_versions.json, e13a_bayes_optimal_audit.png)
 ├── 06_submissions/                             [ID: 1Rxa5RhSBcG5Ltt3813MFPkX-HycoWMhE]
 │   ├── E01_convnext_small_baseline_cv0.8377.csv         [ID: 15A4Qeg-syP5XzDeiBo_7u3x4klMF5CZQ]
 │   ├── E02a_convnext_small_clean_cv0.8441.csv           [ID: 19QLMe6vmCJVd8KN8YWIJA85Phz5rGQ1I]
@@ -278,8 +280,11 @@ AN2DL - TheRegressors/                          [ID: 17XQhOakoV8YDeira6fenDRN3BE
 │   ├── E12c_6large_all_grb_perclass_cv0.8760.csv       [ID: 10I6kQarCxgRoXv3zzLvOwBo9E5sdgVlX] (LB 0.8785)
 │   ├── E12c_5large_core_static_cv0.8737.csv            [ID: 1DTF2iRWhbsmpiux7rilwQIUw1UJX2Um1] (LB 0.8785)
 │   ├── E12d_convnext_large_clip_384_student_v6_cv0.8716.csv [ID: 14Y1dIJjKHupREUXgOVuQ9gpBmB2yVl3R] (NEW #1 SINGLE 0.8772!)
-│   ├── E12d_Swap_4L_static_cv0.8770.csv                [ID: 1cGzz26jfTcWXZwh0xUdVTZf657Ryv5pg] (NEW ALL-TIME BEST 0.8793!)
-│   └── E12d_Core_5L_grb_perclass_cv0.8779.csv          [ID: 1nfrzX4uvnz0Wr54brBCWSI2w2vcHk_Ym] (LB 0.8784)
+│   ├── E12d_Swap_4L_static_cv0.8770.csv                [ID: 1cGzz26jfTcWXZwh0xUdVTZf657Ryv5pg] (LB 0.8793)
+│   ├── E12d_Core_5L_grb_perclass_cv0.8779.csv          [ID: 1nfrzX4uvnz0Wr54brBCWSI2w2vcHk_Ym] (LB 0.8784)
+│   ├── E13a_Swap_4L_static_bayes_opt_cv0.8801.csv      [ID: 1Ff7eQyKFQx_fY6hLN0an_k34Lo4cq9Gq] (NEW ALL-TIME BEST 0.8811 PODIUM #3!)
+│   ├── E13a_Swap_4L_grb_bayes_opt_cv0.8802.csv         [ID: 1bU28689IJHLtKr-R2kjQFuXOAodZGPTh] (LB 0.8807)
+│   └── E13a_Swap_4L_grb_argmax_cv0.8786.csv            [ID: 1hsqIkYLwIZBuT1Ots0a_qbdplvQJFids] (LB 0.8787)
 ├── 07_report_and_final_zip/                    [ID: 1eFfVi5IfYhkxX4LSWyYIVYXyDTkNFXp3]
 │   ├── figures_E04/                            (5 Overleaf-ready PNG figures from E04)
 │   └── figures_overview/                       [ID: 1FYZu7vbqGnEYiRgfoZbPlLHBfUGIjk0F] (4 README/Report architecture & progression PNGs)
@@ -320,6 +325,8 @@ AN2DL - TheRegressors/                          [ID: 17XQhOakoV8YDeira6fenDRN3BE
 - **Colab Notebook 19 (`19_E12c_siglip2_so400m_noisy_student.ipynb`)**: `https://colab.research.google.com/drive/1dvRVFHZ2PJ44cx_ilw5HJUJYsO8R2WVr`
 - **Colab Notebook 20 (`20_E12d_convnext_large_clip_384_noisy_student.ipynb`)**: `https://colab.research.google.com/drive/1Mn9P2lxqDY1Pi9ZVCqXIG21Nw6aHkWBT`
 - **Colab Notebook 21 (`21_E13a_bayes_optimal_wf1_and_swap4_lab.ipynb`)**: `https://colab.research.google.com/drive/11H4vQBeNJfcD8r2YA8nlixWE1V2g2E3u`
+- **Colab Notebook 22 (`22_E13b_eva02_large_336_v6_noisy_student.ipynb`)**: `https://colab.research.google.com/drive/1uuIXd_MsHiHp8AL8U6Vw9LZefrYKMc6R`
+- **Colab Notebook 23 (`23_E13c_dinov2_large_336_v6_noisy_student.ipynb`)**: `https://colab.research.google.com/drive/1iaXUAnpefCZtXIst2kxklaoKeb4w3LWy`
 
 ```text
 AN2DL_TheRegressors_26-27/ (GitHub Private Repo)
@@ -343,7 +350,7 @@ AN2DL_TheRegressors_26-27/ (GitHub Private Repo)
 │   └── build_frozen_folds.py           # Reproducible StratifiedGroupKFold (cos>=0.990) generator
 ├── splits/
 │   └── folds.csv                       # Frozen 5-fold CV split (zero duplicate leakage)
-├── notebooks/                          # 22 cleaned, delivery-ready notebooks with human-readable filenames
+├── notebooks/                          # 24 cleaned, delivery-ready notebooks with human-readable filenames
 │   ├── 01_exploratory_data_analysis.ipynb
 │   ├── 02_data_forensics_outliers_and_duplicates.ipynb
 │   ├── 03_E01_cross_validation_and_baseline_convnext.ipynb
@@ -366,7 +373,9 @@ AN2DL_TheRegressors_26-27/ (GitHub Private Repo)
 │   ├── 18_E12b_convnextv2_large_fcmae_noisy_student.ipynb
 │   ├── 19_E12c_siglip2_so400m_noisy_student.ipynb
 │   ├── 20_E12d_convnext_large_clip_384_noisy_student.ipynb
-│   └── 21_E13a_bayes_optimal_wf1_and_swap4_lab.ipynb
+│   ├── 21_E13a_bayes_optimal_wf1_and_swap4_lab.ipynb
+│   ├── 22_E13b_eva02_large_336_v6_noisy_student.ipynb
+│   └── 23_E13c_dinov2_large_336_v6_noisy_student.ipynb
 └── results/
     ├── auto_runs_log.csv
     ├── eda/                            # Lightweight JSON/CSV EDA summaries
@@ -511,7 +520,9 @@ Every new experiment (`E02`, `E03`, ...) MUST save:
 36. **2026-12-02 (`19_E12c_siglip2_so400m_noisy_student.ipynb` -> `E12c`, `E12c_6l_gp`, `E12c_5l_st` Completed on `NVIDIA L4` — `0.8734` `#3` Single / `0.8785` Blends)**: Executed cleanly on `NVIDIA L4` via `Auto-GPU Engine v5` (`bs=32×2`, `ckpt=0`, `compile=True`, `bf16_eval=True`, `eval_chunk=64`): standalone `SigLIP 2 SO400M @256` (`WebLI-10B`) hit **`0.8644 ± 0.0072` Clean (`Full-8v=0.8605`, `Norm=0.8701`, `ShV2=0.8579`, `NormNLL=0.3831`, `Class 0=0.5473`)** and **`0.8734` Public LB (`#3` single model ever!)**, fixing `58` `E12a` mistakes, while `E12c_6large_all_grb_perclass` (`0.8760 Clean`, `0.3531 NormNLL`, `ShV2 0.8705`) and `E12c_5large_core_static` (`0.8737 Clean`, `0.3549 NormNLL`) both scored **`0.8785` Public LB** (`E12c` received only `0.79%–1.01%` static weight and `0%` GRB weight).
 37. **2026-12-02 (5-Point Forensic Autopsy + Split `v6/pl_v6` + `E12d` `ConvNeXt-L CLIP @384` Prepared — `ready`)**: Verified Dec 2 Kaggle Leaderboard (`#4/160`: `#1 BendingForks 0.8832`, `#2 Hallucinating Neural Network 0.8821`, `#3 Epoch-i ma buoni 0.8797`, `#4 TheRegressors 0.8789`) & Course Logbook (unchanged since `ADVICE 01/12`). Full 6-Large OOF autopsy proved why `E12b`/`E12c` stalled at `0.8785`: (1) **Test-PL double corruption** (`RandomDownscaleBlur 0.35x` & `RandomSkyPedestalGamma` applied to *already* blurry/dark test PLs); (2) **Teacher-cloning collapse** (`T=1.05` soft targets from `E12a` + `0.61` weight on `<0.50` teacher predictions that are only `43.1%` accurate); (3) **Under-convergence & coarse `16×16` patch grid** (`E12c` stopped at `loss=0.487` vs `E11b @280 = 0.8746`); (4) **`2`-view `c200` TTA noise** despite `31–45%` fusion weight; (5) **No EMA Model Soup + `RGB 0.8974` vs `GRB 0.831–0.846` dominated by `{0,5,6,7}` (`42.8%` of all `E12a` errors)**. Added split `domain_shift_v6` / `domain_shift_pl_v6` to `src/augmentations.py`, built/verified (`pyflakes=0` + full unit & Cell-5 tests), and uploaded [`20_E12d_convnext_large_clip_384_noisy_student.ipynb`](https://colab.research.google.com/drive/1Mn9P2lxqDY1Pi9ZVCqXIG21Nw6aHkWBT) (`convnext_large_mlp.clip_laion2b_soup_ft_in12k_in1k_384` native `@384`, Pure `E12a` `T=1.00` Teacher `0.3534 NLL`, conf-gated weights `pl_ratio=1.6`, `16` eps + Top-3 NLL EMA Soup, `16v` Balanced MS-D4 TTA, and 5-pool Non-Regression Tournament vs `E12a 0.8789`).
 38. **2026-12-02 (`20_E12d` Completed on `NVIDIA L4` -> `0.8772` NEW #1 SINGLE / `0.8793` NEW ALL-TIME RECORD `Swap_4L_static`, `#4 / 160` Midday!)**: Executed [`20_E12d_convnext_large_clip_384_noisy_student.ipynb`](https://colab.research.google.com/drive/1Mn9P2lxqDY1Pi9ZVCqXIG21Nw6aHkWBT) cleanly on `NVIDIA L4` (`bs=16×4`, `ckpt=0`, `compile=True`, `bf16_eval=True`, `eval_chunk=32`). Standalone `ConvNeXt-Large CLIP @384 v6` achieved **`0.8716 ± 0.0060` Clean (`Full-8v=0.8730`, `Norm=0.8764`, `ShV2=0.8706`, `NormNLL=0.3573`, `GRB=0.8541`, `Sharp>=2255=0.8944`, fixes `61` `E12a` / `91` `E11a` / `97` `E11b` errors)** and **`0.8772` Public LB (`+0.0020` over our previous `#1` single `E11a`)**; Top-3 NLL EMA Soup won on **`4/5` folds**, and **`E12d_Swap_4L_static`** (`56.7% E12d + 25.5% E11b + 14.4% E11c + 3.4% E11d`, `NormNLL=0.3486`, `ShV2=0.8728`) jumped to **`0.8793` Public LB (`#4/160`, `-0.0004` behind `#3 0.8797`; `#1 BendingForks 0.8859`, `#2 Hallucinating Neural Network 0.8828`)**, beating `E12d_Core_5L_grb_perclass` (`0.8784`). Also proved zero-param **Bayes-Optimal W-F1** lifts `Swap_4L_static` on `5/5` folds (`0.8770 -> 0.8801` Clean, `0.8797 -> 0.8831` Norm) and `3/5` folds peaked at `ep 16/16`.
-39. **2026-12-02 (`E13` High-Resolution `v6.1` & Decision-Theory Era Opened — `21_E13a` Zero-Retraining Micro-Lab Ready)**: Built, `pyflakes=0` verified, E2E-tested against real `Swap_4L` OOF/test tensors (`0/14,736` diff parity with `0.8793`), and uploaded native Colab [`21_E13a_bayes_optimal_wf1_and_swap4_lab.ipynb`](https://colab.research.google.com/drive/11H4vQBeNJfcD8r2YA8nlixWE1V2g2E3u) (~15–30s CPU/GPU, zero dataset unzip!). Isolates (A) unsubmitted 8-weight **`Swap_4L_grb` argmax** (`0.8786` Clean / `0.8817` Norm / `63` test diffs vs `0.8793`) without 50-param `Per-Class W`, (B) **Zero-Param Bayes-Optimal Weighted-F1** (`d=1.0`) directly atop **`Swap_4L_static`** (`0.8801` Clean / `0.8831` Norm, **`5/5` folds positive**, `88` test diffs, `Class 0: 3.52% -> 3.90%`), and (C) **`Swap_4L_grb` + Bayes-Optimal W-F1** (`0.8802` Clean / `0.8842` Norm, **`5/5` folds positive**, `98` test diffs). Immediately after `E13a` LB results, parallel **`E13b` (`EVA-02-L @336 v6.1`) + `E13c` (`DINOv2-L @336 v6.1`)** launch to upgrade the remaining pillars past `0.880+`.
+39. **2026-12-02 (`E13a` Completed -> **`0.8811` NEW ALL-TIME RECORD `#3` PODIUM** + `E13b` & `E13c` Parallel `v6.1 @336` Notebooks Built & Uploaded — `ready`)**:
+    - Executed [`21_E13a_bayes_optimal_wf1_and_swap4_lab.ipynb`](https://colab.research.google.com/drive/11H4vQBeNJfcD8r2YA8nlixWE1V2g2E3u) in `~20s` on CPU and submitted all 3 clean A/B/C Kaggle tests: **`E13a_Swap_4L_static_bayes_opt_cv0.8801.csv` surged to `0.8811` Public LB (`+0.0018` over `0.8793`, PODIUM `#3`, `Clean=0.8801`, `Norm=0.8831`, `ShV2=0.8755`, `5/5` fold wins `12:1`, `88` test flips, `Class 0: 3.52% -> 3.90%`)**, **`E13a_Swap_4L_grb_bayes_opt_cv0.8802.csv` hit `0.8807` LB (`+0.0020` over `0.8787`, `5/5` fold wins)**, and **`E13a_Swap_4L_grb_argmax_cv0.8786.csv` scored `0.8787` LB** (`-0.0006` vs `Swap_4L_static 0.8793`, providing the 11th consecutive confirmation that `NormNLL` `0.3486 < 0.3495` & `ShV2` `0.8747 > 0.8727` predict LB rank).
+    - Proves cleanly that (1) Zero-Parameter Bayes-Optimal Weighted-F1 works strongly on Kaggle without overfitting, and (2) Pure `Swap_4L_static` out-generalizes `GRB`-gated variants -> selected **`100% Pure E12d_Swap_4L_static` (`T=1.00`, `NormNLL=0.3486`) as our Clean Gen-5 Teacher** for **TWO parallel `v6.1 @336` notebooks** (preventing teacher-cloning between siblings while halving wall-clock time): [`22_E13b_eva02_large_336_v6_noisy_student.ipynb`](https://colab.research.google.com/drive/1uuIXd_MsHiHp8AL8U6Vw9LZefrYKMc6R) (`EVA-02-Large @336`) and [`23_E13c_dinov2_large_336_v6_noisy_student.ipynb`](https://colab.research.google.com/drive/1iaXUAnpefCZtXIst2kxklaoKeb4w3LWy) (`DINOv2-Large reg4 @336`), both verified (`pyflakes=0`, `18` Stage-2 eps, `Greedy Top-4 NLL EMA Soup`, `Auto-GPU Engine v5` `T4..H100`, `16v` TTA, Sibling-Aware Cell 5 `Swap4_v6_Trio` + `BO d=1.0`).
 
 ### Experiment Results Summary
 | Exp ID | Variant / Key Changes | Offline Clean W-F1 (mean ± std) | Global Clean OOF W-F1 | Clean Unique OOF | Public LB | Status |
@@ -563,9 +574,17 @@ Every new experiment (`E02`, `E03`, ...) MUST save:
 | **`E12d`** | **`convnext_large_mlp.clip_laion2b_soup_ft_in12k_in1k_384` (`199.9M`, `@384`) `v6` Student (Split `v6/pl_v6`, Top-3 Soup, `16v` TTA)** | `0.8714 ± 0.0060` | `0.8716` (`Full-8v 0.8730`) | `—` | **`0.8772`** | **done (`#1` SINGLE EVER! `NormNLL=0.3573`, `GRB=0.8541`)** |
 | **`E12d_s4`** | **Pure `Swap_4L_static` (`56.7% E12d + 25.5% E11b + 14.4% E11c + 3.4% E11d`, `NormNLL=0.3486`, `ShV2=0.8728`)** | `—` | **`0.8770`** (`Norm 0.8797`) | `—` | **`0.8793`** | **done (NEW ALL-TIME TEAM RECORD `#4/160`, `-0.0004` from `#3`!)** |
 | **`E12d_5l_gp`** | **5-Large `Core_5L` (`E11a..d + E12d`) `GRB/Non-GRB` Gating + Per-Class `W` (`NormNLL=0.3472`, `ShV2=0.8717`)** | `—` | **`0.8779`** (`Norm 0.8812`) | `—` | `0.8784` | done (`E11a` weight collapsed to `0.0002`, Gen-5 Teacher=`0.3478` NLL) |
-| **`E13a`** | **Zero-Param Bayes-Optimal W-F1 & `Swap_4L_grb` Micro-Lab (A/B/C Kaggle Test, `5/5` fold-local wins)** | `—` | **`0.8802`** (`Norm 0.8842`) | `—` | `ready` | **READY** ([`21_E13a` Colab](https://colab.research.google.com/drive/11H4vQBeNJfcD8r2YA8nlixWE1V2g2E3u)) |
+| **`E13a_s4_bo`** | **Zero-Param Bayes-Optimal Weighted-F1 (`d=1.0`, `5/5` folds) on `Swap_4L_static` (`88` test flips, `C0 3.52%->3.90%`)** | `—` | **`0.8801`** (`Norm 0.8831`) | `—` | **`0.8811`** | **done (NEW ALL-TIME TEAM RECORD `#3` PODIUM, `+0.0018`!)** |
+| **`E13a_grb_bo`** | **Zero-Param Bayes-Optimal Weighted-F1 (`d=1.0`, `5/5` folds) on `Swap_4L_grb` (`98` test flips vs `0.8793`)** | `—` | **`0.8802`** (`Norm 0.8842`) | `—` | **`0.8807`** | done (`+0.0020` over `E13a_grb` argmax) |
+| **`E13a_grb`** | **Pure `Swap_4L_grb` Argmax (8-weight 2-Regime GRB/Non-GRB gating without `Per-Class W`)** | `—` | `0.8786` (`Norm 0.8817`) | `—` | `0.8787` | done (`NormNLL 0.3495 > 0.3486` Static) |
+| **`E13b`** | **`eva02_large_patch14_448.mim_m38m...` (`304.2M`, native `@336`) `v6.1` Parallel Student (`18` ep, Greedy Top-4 Soup)** | `—` | `—` | `—` | `—` | **ready** ([`22_E13b` Colab](https://colab.research.google.com/drive/1uuIXd_MsHiHp8AL8U6Vw9LZefrYKMc6R)) |
+| **`E13c`** | **`vit_large_patch14_reg4_dinov2.lvd142m` (`304.4M`, native `@336`) `v6.1` Parallel Student (`18` ep, Greedy Top-4 Soup)** | `—` | `—` | `—` | `—` | **ready** ([`23_E13c` Colab](https://colab.research.google.com/drive/1iaXUAnpefCZtXIst2kxklaoKeb4w3LWy)) |
 
-#### `E12d` Breakthrough Forensics (`0.8772` `#1` Single / `0.8793` Team Record) & `0.880+` `E13` Roadmap (`E13a`–`E13d`)
+#### `E13a` Decision-Theory Breakthrough (`0.8811` `#3` Podium!) & Parallel `E13b` + `E13c` (`v6.1 @336`) Design
+- **`E13a` Kaggle A/B/C Verdict (`+0.0018` Jump in 20 Seconds, Zero Retraining)**:
+  - `E13a_Swap_4L_static_bayes_opt` (`0.8801` Clean / `0.8831` Norm / `0.8755` `ShV2`, `5/5` folds `12:1`) surged from `0.8793` to **`0.8811`** (changing only `88/14,736` predictions, recovering `Class 0: 519 -> 575`, `3.52% -> 3.90%`).
+  - `E13a_Swap_4L_grb_bayes_opt` jumped `+0.0020` over `E13a_Swap_4L_grb_argmax` (`0.8787 -> 0.8807`), confirming Zero-Param Bayes-Optimal W-F1 works across both pools, while `Swap_4L_static` decisively beat `Swap_4L_grb` both with `argmax` (`0.8793 > 0.8787`) and `BO` (`0.8811 > 0.8807`), guided 100% by `NormNLL` (`0.3486 < 0.3495`).
+- **Why Parallel `E13b` + `E13c` from Clean Gen-5 (`100% Pure Swap_4L_static`)**: Training both independently from `Swap_4L_static` avoids teacher-cloning collapse between `EVA-02-L @336` and `DINOv2-L @336`, halves wall-clock time, and lets Cell 5 auto-detect when the sibling completes on Drive to build **`Swap4_v6_Trio` (`E12d@384 + E13b@336 + E13c@336 + E11d@256`) + `BO d=1.0`**.
 - **Complete Validation of `v6` Recipe**: `E12d` beat its `256px` `v5` predecessor `E11a` by `+0.0095` Clean OOF, `+0.0188` `NormNLL` (`0.3761 -> 0.3573`), `+0.0149` `ShV2`, and **`+0.0020` Public LB (`0.8752 -> 0.8772`)**, absorbing **`56.7%`** of ensemble weight (`E11a` dropped to `0.02%`) and pushing solo `GRB=0.8541` higher than the entire `E12a` quartet (`0.8534`).
 - **4 Quantitative Signals Guiding `E13a`–`E13d` (`v6.1` + Decision Theory)**:
   1. **Top-3 NLL EMA Soup Worked (`4/5` Folds Adopted)**: Averaging the Top-3 BFGS/NLL checkpoints improved `JointNLL` on Folds `0, 2, 3, 4` (`0.3381 -> 0.3343` on Fold 4!), while Fold 1's strict validation gate cleanly kept Top-1.
@@ -703,12 +722,12 @@ Every new experiment (`E02`, `E03`, ...) MUST save:
 11d. **`E12d` — Native `@384` `ConvNeXt-Large CLIP` (`v6` Breakthrough) — `DONE` (`0.8772` `#1` Single / **`0.8793` NEW ALL-TIME BEST `Swap_4L_static`**)**:
     - Executed cleanly on `NVIDIA L4` (`bs=16×4`, `ckpt=0`, `compile=True`) via [`20_E12d_convnext_large_clip_384_noisy_student.ipynb`](https://colab.research.google.com/drive/1Mn9P2lxqDY1Pi9ZVCqXIG21Nw6aHkWBT): shattered single-model record (`0.8772`, `NormNLL=0.3573`, `GRB=0.8541`) and pushed `Swap_4L_static` (`NormNLL=0.3486`, `ShV2=0.8728`) to **`0.8793` (`#4/160`)**, generating **Gen-5 Teacher (`0.3478` NLL)**!
 ### Phase 4 — High-Resolution `v6.1` & Decision-Theory Era (`E13`, `Dec 2 – Dec 5`)
-12. **`E13a` — Zero-Parameter Bayes-Optimal Weighted-F1 & `Swap_4L_grb` Micro-Lab — `READY`**:
-    - Built, `pyflakes=0` verified, E2E-tested (`0/14,736` diffs vs `0.8793`), and uploaded as native Colab [`21_E13a_bayes_optimal_wf1_and_swap4_lab.ipynb`](https://colab.research.google.com/drive/11H4vQBeNJfcD8r2YA8nlixWE1V2g2E3u) (~15–30s CPU/GPU): exports 3 isolated Kaggle tests (`Swap_4L_grb_argmax 0.8786`, `Swap_4L_static_BO 0.8801` `5/5` folds, `Swap_4L_grb_BO 0.8802` `5/5` folds).
-13. **`E13b` (Parallel Track 1 Post-`E13a`) — `EVA-02-Large MIM-38M @ 336×336` (`v6.1` Recipe) — `planned`**:
-    - Upgrades our #1 OOF/Class-0/Non-GRB pillar (`E11b @280 = 0.8746` from Gen-2 `0.3717`, and legacy `E09`) onto `@336` (`24×24 = 576` tokens), `18–20` epochs, Gen-5 Teacher (`0.3478` NLL), `pl_ratio=2.0`, split `v6/pl_v6`, and Greedy Top-4 EMA Soup.
-14. **`E13c` (Parallel Track 2 Post-`E13a`) — `DINOv2-Large reg4 @ 336×336` (`v6.1` Recipe) — `planned`**:
-    - Upgrades `E11c` (`@252`, `324` tokens) onto `@336` (`576` tokens, `+78%` patch resolution!) with Gen-5 Teacher (`0.3478`) to run in parallel alongside `E13b`.
+12. **`E13a` — Zero-Parameter Bayes-Optimal Weighted-F1 & `Swap_4L_grb` Micro-Lab — `DONE` (`0.8811` NEW ALL-TIME RECORD `#3` PODIUM! / `0.8807` / `0.8787`)**:
+    - Executed [`21_E13a_bayes_optimal_wf1_and_swap4_lab.ipynb`](https://colab.research.google.com/drive/11H4vQBeNJfcD8r2YA8nlixWE1V2g2E3u) in `~20s` CPU: `E13a_Swap_4L_static_bayes_opt` hit **`0.8811` Public LB (`+0.0018`, `5/5` folds)**, `E13a_Swap_4L_grb_bayes_opt` hit `0.8807`, `E13a_Swap_4L_grb_argmax` `0.8787`. Established `100% Pure Swap_4L_static` as Clean Gen-5 Teacher.
+13. **`E13b` (Parallel Track 1 — Launch NOW) — `EVA-02-Large MIM-38M @ 336×336` (`v6.1` Recipe) — `READY`**:
+    - Native Colab [`22_E13b_eva02_large_336_v6_noisy_student.ipynb`](https://colab.research.google.com/drive/1uuIXd_MsHiHp8AL8U6Vw9LZefrYKMc6R): upgrades `E11b @280` onto `@336` (`576` tokens), `18` eps, Clean Gen-5 Teacher (`Swap_4L_static`, `T=1.00`), Greedy Top-4 EMA Soup, `Auto-GPU Engine v5` (`T4..H100`), `16v` TTA, & Sibling-Aware Cell 5.
+14. **`E13c` (Parallel Track 2 — Launch NOW) — `DINOv2-Large reg4 @ 336×336` (`v6.1` Recipe) — `READY`**:
+    - Native Colab [`23_E13c_dinov2_large_336_v6_noisy_student.ipynb`](https://colab.research.google.com/drive/1iaXUAnpefCZtXIst2kxklaoKeb4w3LWy): upgrades `E11c @252` (`324 -> 576` tokens, `+78%`) in parallel with `E13b`, zero teacher cloning, Auto-GPU v5, Greedy Top-4 EMA Soup, & Sibling-Aware Cell 5 `Swap4_v6_Trio` + `BO`.
 15. **`E13d` (4th `@384` Pillar) — `SwinV2-Large @384` / `SigLIP SO400M patch14 @384` / `CAFormer-B36 @384` (`v6.1`) — `planned`**:
     - Upgrades the legacy `@256` `SwinV2-L`/`SigLIP` slot onto `384×384` (`729` tokens) before final meta-calibration (`E14`).
 16. **`E14` — Final Grand Meta-Blend, Blank-Frame Audit & Explainability (`D4` Augmented Grad-CAM) — `planned`**:

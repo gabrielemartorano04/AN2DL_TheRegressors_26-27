@@ -1,0 +1,15 @@
+{
+  "exp_name": "E13a_bayes_optimal_wf1_and_swap4_lab",
+  "era": "E13_HighRes_v6.1_and_DecisionTheory",
+  "base_ensemble": "Swap_4L (E12d @384 + E11b @280 + E11c @252 + E11d @256)",
+  "source_metrics_file": "/content/drive/MyDrive/AN2DL - TheRegressors/05_experiments/E12d_convnext_large_clip_384_student_v6/metrics.json",
+  "reference_submission": "/content/drive/MyDrive/AN2DL - TheRegressors/06_submissions/E12d_Swap_4L_static_cv0.8770.csv",
+  "bayes_optimal_n_iter": 20,
+  "damping_grid": [
+    0.0,
+    0.5,
+    1.0
+  ],
+  "zero_dataset_unzip": true,
+  "zero_label_tuning": true
+}

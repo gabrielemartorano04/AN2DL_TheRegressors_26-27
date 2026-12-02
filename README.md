@@ -1,12 +1,12 @@
 # 🌌 Galaxy Morphology Classification — AN2DL Challenge (A.Y. 2026-2027)
 
-Deep learning pipeline for multi-class astronomical image classification (**10 galaxy morphology classes**, `256 × 256` RGB PNGs) built for the **AN2DL [2026-2027] Kaggle Challenge**. Starting from forensic data cleaning and domain-shift modeling up to **6-family semi-supervised `Large` backbones** and **Nested-CV NLL-calibrated ensembling**, our solution reached **`0.8793` Public LB (`#4 / 160` teams)**.
+Deep learning pipeline for multi-class astronomical image classification (**10 galaxy morphology classes**, `256 × 256` RGB PNGs) built for the **AN2DL [2026-2027] Kaggle Challenge**. Starting from forensic data cleaning and domain-shift modeling up to **6-family semi-supervised `Large` backbones**, **Nested-CV NLL-calibrated ensembling**, and **Zero-Parameter Bayes-Optimal Weighted-F1**, our solution reached **`0.8811` Public LB (`#3` PODIUM)**.
 
 - **University:** Politecnico di Milano — Department of Electronics, Information and Bioengineering (DEIB)
 - **Course:** Artificial Neural Networks and Deep Learning (AN2DL)
 - **Professors:** Prof. Giacomo Boracchi, Prof. Matteo Matteucci, Eugenio Lomurno, Alberto Archetti
 - **Team (`TheRegressors`):** [Gabriele Martorano](https://github.com/gabrielemartorano04), Ludovico Odoardi, Luca Lorusso, Daria Mangia
-- **Competition Standing:** `#4 / 160` teams — **`0.8793` Public LB** (`0.8770` Nested Clean OOF, `0.8797` Normal-Noise, `0.3486` NormNLL)
+- **Competition Standing:** **`#3` PODIUM — `0.8811` Public LB** (`0.8801` Nested Clean OOF, `0.8831` Normal-Noise, `0.8755` `ShV2`, `0.3486` NormNLL)
 - **Main Technologies:** PyTorch, `timm`, `torchvision`, OpenCV, scikit-learn, SciPy, Google Colab Pro (`NVIDIA L4` / `A100`)
 
 ---
@@ -89,7 +89,8 @@ Exploratory visual inspection and DINOv2 embedding forensics (`01`–`02` notebo
 | **`E12b`** | Gen-4 `ConvNeXtV2-Large FCMAE @288` (`0.8730` solo `#3`!) + 5-Large Blend | `0.8648` / `0.8762` | `0.3855` / `0.3541` | `0.8785` |
 | **`E12c`** | Gen-4 `SigLIP 2 SO400M @256` (`0.8734` solo `#3`!) + 6L/5L Blends | `0.8644` / `0.8760` | `0.3831` / `0.3531` | `0.8785` |
 | **`E12d_s4`** | **`v6` Native `@384` `ConvNeXt-L CLIP` (`0.8772` `#1` solo!) + `Swap_4L_static` (`56.7% E12d`)** | **`0.8770`** (`Norm 0.8797`) | **`0.3486`** | **`0.8793`** |
-| **`E13a`** | **Zero-Param Bayes-Optimal Weighted-F1 & `Swap_4L_grb` Micro-Lab (A/B/C LB Validation)** | **`0.8802`** (`Norm 0.8842`) | `0.3486` / `0.3495` | `ready` |
+| **`E13a_s4_bo`** | **Zero-Param Bayes-Optimal Weighted-F1 (`d=1.0`, `5/5` folds) on `Swap_4L_static` (`88` test flips)** | **`0.8801`** (`Norm 0.8831`) | **`0.3486`** | **`0.8811`** |
+| **`E13b` / `E13c`** | **Parallel `v6.1 @336` (`EVA-02-L MIM-38M` & `DINOv2-L reg4`, Gen-5 Teacher, `18` ep, Greedy Soup)** | `ready` | `—` | `ready` |
 
 ![Experiment Progression](docs/figures/experiment_progression.png)
 
@@ -145,7 +146,9 @@ Exploratory visual inspection and DINOv2 embedding forensics (`01`–`02` notebo
     ├── 18_E12b_convnextv2_large_fcmae_noisy_student.ipynb
     ├── 19_E12c_siglip2_so400m_noisy_student.ipynb
     ├── 20_E12d_convnext_large_clip_384_noisy_student.ipynb
-    └── 21_E13a_bayes_optimal_wf1_and_swap4_lab.ipynb
+    ├── 21_E13a_bayes_optimal_wf1_and_swap4_lab.ipynb
+    ├── 22_E13b_eva02_large_336_v6_noisy_student.ipynb
+    └── 23_E13c_dinov2_large_336_v6_noisy_student.ipynb
 ```
 
 ---

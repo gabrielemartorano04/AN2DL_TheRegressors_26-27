@@ -1,0 +1,13 @@
+{
+  "timestamp_utc": "2026-12-02T12:20:26.965384+00:00",
+  "python": "3.13.18",
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "numpy": "2.4.6",
+  "pandas": "2.2.3",
+  "scipy": "1.16.3",
+  "sklearn": "1.6.1",
+  "matplotlib": "3.10.0",
+  "python_executable": "/usr/bin/python3",
+  "torch": "2.14.1+cpu",
+  "device": "CPU"
+}
