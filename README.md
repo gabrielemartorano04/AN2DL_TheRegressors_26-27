@@ -1,12 +1,12 @@
 # 🌌 Galaxy Morphology Classification — AN2DL Challenge (A.Y. 2026-2027)
 
-Deep learning pipeline for multi-class astronomical image classification (**10 galaxy morphology classes**, `256 × 256` RGB PNGs) built for the **AN2DL [2026-2027] Kaggle Challenge**. Starting from forensic data cleaning and domain-shift modeling up to **6-family semi-supervised `Large` backbones**, **Nested-CV NLL-calibrated ensembling**, and **Zero-Parameter Bayes-Optimal Weighted-F1**, our solution reached **`0.8811` Public LB (`#3` PODIUM)**.
+Deep learning pipeline for multi-class astronomical image classification (**10 galaxy morphology classes**, `256 × 256` RGB PNGs) built for the **AN2DL [2026-2027] Kaggle Challenge**. Starting from forensic data cleaning and domain-shift modeling up to **`v6/v6.1` high-res (`336–384 px`) semi-supervised `Large` backbones**, **Nested-CV NLL-calibrated ensembling**, and **Zero-Parameter Bayes-Optimal Weighted-F1**, our solution reached **`0.8826` Public LB** (`0.8815` & `0.8811` solo single models).
 
 - **University:** Politecnico di Milano — Department of Electronics, Information and Bioengineering (DEIB)
 - **Course:** Artificial Neural Networks and Deep Learning (AN2DL)
 - **Professors:** Prof. Giacomo Boracchi, Prof. Matteo Matteucci, Eugenio Lomurno, Alberto Archetti
 - **Team (`TheRegressors`):** [Gabriele Martorano](https://github.com/gabrielemartorano04), Ludovico Odoardi, Luca Lorusso, Daria Mangia
-- **Competition Standing:** **`#3` PODIUM — `0.8811` Public LB** (`0.8801` Nested Clean OOF, `0.8831` Normal-Noise, `0.8755` `ShV2`, `0.3486` NormNLL)
+- **Competition Standing:** **`0.8826` Public LB (All-Time Best)** via `E13b_Add5_E13b_static_bayes_opt` (`0.8810` BO Clean / `0.8851` BO Norm / `0.3451` NormNLL), with **`0.8815` (`E13b EVA-02-L @336`) & `0.8811` (`E13c DINOv2-L @336`)** `#1` & `#2` single models!
 - **Main Technologies:** PyTorch, `timm`, `torchvision`, OpenCV, scikit-learn, SciPy, Google Colab Pro (`NVIDIA L4` / `A100`)
 
 ---
@@ -62,7 +62,10 @@ Exploratory visual inspection and DINOv2 embedding forensics (`01`–`02` notebo
 | **`E11d`** | `swinv2_large_window12to16_192to256.ms_in22k_ft_in1k` | Hierarchical ViT (`Large`) | Scaled-Cosine `cpb_mlp` (`IN22k → 1k`) | `256` | `196.7M` | `4` stages `[2, 2, 18, 2]` (`24` blocks) | `0.8621` | `0.8689` |
 | **`E12b`** | `convnextv2_large.fcmae_ft_in22k_in1k_384` | Pure CNN + `GRN` (`Large`) | Self-Sup `FCMAE` (`IN22k → IN1k`) | `288` | `198.0M` | `4` stages `[3, 3, 27, 3]` (`36` blocks) | `0.8648` | **`0.8730`** |
 | **`E12c`** | `vit_so400m_patch16_siglip_256.v2_webli` | SigLIP 2 ViT + `MAP` Pool | Sigmoid Contrastive (`WebLI-10B`) | `256` | `412.9M` | `27` global blocks (`embed=1152`) + `attn_pool` | `0.8644` | **`0.8734`** |
-| **`E12d`** | `convnext_large_mlp.clip_laion2b_soup_ft_in12k_in1k_384` | Pure CNN (`Large` Native `384`) | `LAION-2B` CLIP Soup (`IN12k → IN1k`) | `384` | `199.9M` | `4` stages `[3, 3, 27, 3]` (`36` blocks) | `0.8716` | **`0.8772`** |
+| **`E12d`** | `convnext_large_mlp.clip_laion2b_soup_ft_in12k_in1k_384` | Pure CNN (`Large` Native `384`) | `LAION-2B` CLIP Soup (`IN12k → IN1k`) | `384` | `199.9M` | `4` stages `[3, 3, 27, 3]` (`36` blocks) | `0.8716` | `0.8772` |
+| **`E13b`** | `eva02_large_patch14_448.mim_m38m_ft_in22k_in1k` (`v6.1`) | Global ViT (`RoPE+SwiGLU`) | `MIM-38M` + CLIP (`IN22k → 1k`) | `336` | `304.2M` | `24` global blocks (`24×24=576` tokens) | **`0.8765`** | **`0.8815`** |
+| **`E13c`** | `vit_large_patch14_reg4_dinov2.lvd142m` (`v6.1`) | Register ViT (`SSL`) | Pure Self-Sup (`Meta LVD-142M`) | `336` | `304.4M` | `24` global blocks (`24×24=576` tokens) | `0.8754` | **`0.8811`** |
+| **`E13d`** | `vit_so400m_patch16_siglip_384.v2_webli` + `DenseHead` | SigLIP 2 ViT + `Dense+MAP` | Sigmoid Contrastive (`WebLI-10B`) | `384` | `413.0M` | `27` blocks + `4`-blk DenseConcat (`5×1152`) | `ready` | `ready` |
 
 ![Model Comparison](docs/figures/architectures_comparison.png)
 
@@ -89,8 +92,10 @@ Exploratory visual inspection and DINOv2 embedding forensics (`01`–`02` notebo
 | **`E12b`** | Gen-4 `ConvNeXtV2-Large FCMAE @288` (`0.8730` solo `#3`!) + 5-Large Blend | `0.8648` / `0.8762` | `0.3855` / `0.3541` | `0.8785` |
 | **`E12c`** | Gen-4 `SigLIP 2 SO400M @256` (`0.8734` solo `#3`!) + 6L/5L Blends | `0.8644` / `0.8760` | `0.3831` / `0.3531` | `0.8785` |
 | **`E12d_s4`** | **`v6` Native `@384` `ConvNeXt-L CLIP` (`0.8772` `#1` solo!) + `Swap_4L_static` (`56.7% E12d`)** | **`0.8770`** (`Norm 0.8797`) | **`0.3486`** | **`0.8793`** |
-| **`E13a_s4_bo`** | **Zero-Param Bayes-Optimal Weighted-F1 (`d=1.0`, `5/5` folds) on `Swap_4L_static` (`88` test flips)** | **`0.8801`** (`Norm 0.8831`) | **`0.3486`** | **`0.8811`** |
-| **`E13b` / `E13c`** | **Parallel `v6.1 @336` (`EVA-02-L MIM-38M` & `DINOv2-L reg4`, Gen-5 Teacher, `18` ep, Greedy Soup)** | `ready` | `—` | `ready` |
+| **`E13a_s4_bo`** | **Zero-Param Bayes-Optimal Weighted-F1 (`d=1.0`, `5/5` folds) on `Swap_4L_static` (`88` test flips)** | `0.8801` (`Norm 0.8831`) | `0.3486` | `0.8811` |
+| **`E13c`** | **`v6.1` `DINOv2-Large @336` (`0.8811` `#2` solo!) + `Swap4_E13c` (`0.8791` argmax / `0.8813` BO)** | `0.8754` / `0.8827` | `0.3668` / `0.3488` | **`0.8813`** |
+| **`E13b`** | **`v6.1` `EVA-02-Large @336` (`0.8815` `#1` solo!) + `Add5_E13b` (`0.8804` argmax / `0.8826` BO)** | **`0.8795` / `0.8810`** | **`0.3451`** | **`0.8826`** |
+| **`E13d`** | **`SigLIP 2 SO400M @384` + `MultiLayerDenseHead` + `WSD Patience-5 Cooldown` + `ADVICE 02/12`** | `ready` | `—` | `ready` |
 
 ![Experiment Progression](docs/figures/experiment_progression.png)
 
@@ -148,7 +153,8 @@ Exploratory visual inspection and DINOv2 embedding forensics (`01`–`02` notebo
     ├── 20_E12d_convnext_large_clip_384_noisy_student.ipynb
     ├── 21_E13a_bayes_optimal_wf1_and_swap4_lab.ipynb
     ├── 22_E13b_eva02_large_336_v6_noisy_student.ipynb
-    └── 23_E13c_dinov2_large_336_v6_noisy_student.ipynb
+    ├── 23_E13c_dinov2_large_336_v6_noisy_student.ipynb
+    └── 24_E13d_siglip2_so400m_384_dense_wsd_student.ipynb
 ```
 
 ---
