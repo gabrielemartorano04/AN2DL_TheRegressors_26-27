@@ -14,8 +14,8 @@
 > 5. **`results/auto_runs_log.csv`** *(Drive ID: `1rZHZybhNAF89aSgYKowPzaQCne_eHFjW`)* + lightweight **`results/<EXP_NAME>/{config.json, metrics.json}`** on GitHub.
 > 6. **Google Sheet `experiment_log`** *(Sheet ID: `1iuo420qgLkB0gFsDOYSCPjFGKosZVzJiOGjtTQg1jpU`, tab `experiment_log`)* — write unquoted JSON floats for Italian locale (`it_IT`).
 >
-> - **Last Updated**: `2026-12-02` (**NEW ALL-TIME TEAM RECORD `0.8826` PUBLIC LB (`+0.0015`!)** via **`E13b_Add5_E13b_static_bayes_opt`**, alongside **`0.8804` Argmax Record**, **`E13b EVA-02-L @336 = 0.8815` #1 SINGLE EVER**, **`E13c DINOv2-L @336 = 0.8811` #2 SINGLE EVER**, **`E13c_Swap4_bo = 0.8813`** — AND **`E13d` (`SigLIP 2 SO400M @384 + MultiLayerDenseHead + Dynamic WSD Cooldown + ADVICE 02/12`)** is **READY** on Colab!)
-> - **Current Status**: **ALL-TIME TEAM BEST `0.8826` PUBLIC LB** via `E13b_Add5_E13b_static_bayes_opt` (`w=[45.9% E12d, 39.2% E13b, 12.0% OLD E11c@252, 2.5% E11d, 0.4% E11b]`, `NormNLL=0.34508`, `ShV2=0.87714`). **Massive upside unlocked**: `Add5_E13b` hit `0.8826` *without* `E13c (0.8811)` because `E13c` peaked all `5/5` folds at final Ep `18/18` (`NormNLL 0.3668`). Integrated Prof. Lomurno's **Dec 2 Course Logbook (`ADVICE 02/12 — Learning with Noisy Labels`)** and launched [`24_E13d_siglip2_so400m_384_dense_wsd_student.ipynb`](https://colab.research.google.com/drive/1tmBTcoGk5gN2nF79KtHJ0uBZvsxi_Cey) (`SigLIP 2 SO400M @384`, `MultiLayerDenseViT` fusing blocks `20,22,24,26` + `MAP`, `WSD Patience-5 -> 3-ep Cooldown` up to `26` eps, `ls=0.04` + `pl_eps=0.03` + 3-family JS disagreement gating from `50/50` Gen-6 Super-Teacher, and `Quartet_v6_Pure` / `static_reg` Cell-5 Tournament)!
+> - **Last Updated**: `2026-12-03` (**NEW ALL-TIME TEAM RECORD `0.8840` PUBLIC LB (`#2 / 167`, `+0.0014`!)** via **`E13d_Quartet_v6_Pure_static_reg_bayes_opt`**, alongside **`0.8812` Argmax Record**, and **`E13d SigLIP 2 SO400M @384 + DenseHead = 0.8818` #1 SINGLE MODEL EVER!**)
+> - **Current Status**: **#2 / 167 ON KAGGLE PUBLIC LB (`0.8840`)** via `E13d_Quartet_v6_Pure_static_reg_bayes_opt` (`w_reg=[33.5% E12d, 27.0% E13b, 11.6% E13c, 27.9% E13d]`, `NormNLL=0.34395`, `ShV2=0.87904` / `BO 0.88089`; behind only `#1 BendingForks 0.8900`, ahead of `#3 Hallucinating Neural Network 0.8834`). **`E13d`** ([Colab `1tmBT...`](https://colab.research.google.com/drive/1tmBTcoGk5gN2nF79KtHJ0uBZvsxi_Cey)) validated BOTH `MultiLayerDenseHead` (`0.8734 -> 0.8818` solo LB, `Class 0=0.5714`, `27.9%` blend share) AND `WSD Patience-5 Cooldown` (`3/5` folds peaked during cooldown `ep 23–25`, `4/5` Greedy Soup). **Quartet Autopsy unlocked concrete `0.890+` path**: (1) **`Full-8v (0.8810) > Opt-MS16 (0.8790)`** (`c200` clips `39%` outer area & `C0` tidal tails); (2) `79.9%` (`361/452`) of Quartet errors lie in `{0, 5, 6, 7}`; (3) **New `timm 1.0.31` frontier wave** (`DINOv3 LVD-1689M`: `convnext_large.dinov3_lvd1689m`, `vit_large/huge_plus_patch16_dinov3.lvd1689m`, `eva02_large @448`, `convnext_xxlarge CLIP`, `AIMv2`/`PE-Core`) + **`E14a` Zero-Retraining Stacker/Saerens-EM/Full-8v Lab**!
 
 ---
 
@@ -290,8 +290,11 @@ AN2DL - TheRegressors/                          [ID: 17XQhOakoV8YDeira6fenDRN3BE
 │   ├── E13c_Swap4_E13c_static_argmax_cv0.8790.csv      [ID: 1Z9QxlgwoGutK2d5Z5y0bYCK2HeLp2Yz7] (LB 0.8791)
 │   ├── E13c_Swap4_E13c_static_bayes_opt_cv0.8827.csv   [ID: 1XS8AUGHdH9jdom9kq4qqjL8opab21pMw] (LB 0.8813)
 │   ├── E13b_eva02_large_336_student_v6_cv0.8765.csv    [ID: 1qBcbOaV7w-RxvY_OzDoiHatvbhhFMI-N] (#1 SINGLE 0.8815!)
-│   ├── E13b_Add5_E13b_static_argmax_cv0.8795.csv       [ID: 1SckbYQkfVSrZwSAFIh0Xh56vhnctmwMA] (Argmax Best 0.8804!)
-│   └── E13b_Add5_E13b_static_bayes_opt_cv0.8810.csv    [ID: 1XKAJUThx1hP_d-HqbRrhZRffGDcrbCt2] (NEW ALL-TIME BEST 0.8826!)
+│   ├── E13b_Add5_E13b_static_argmax_cv0.8795.csv       [ID: 1SckbYQkfVSrZwSAFIh0Xh56vhnctmwMA] (Argmax Best 0.8804)
+│   ├── E13b_Add5_E13b_static_bayes_opt_cv0.8810.csv    [ID: 1XKAJUThx1hP_d-HqbRrhZRffGDcrbCt2] (LB 0.8826)
+│   ├── E13d_siglip2_so400m_384_dense_wsd_cv0.8790.csv  [ID: 1pN92DLWwGhhCpeWYipC3ZIKslU9YpQ5T] (#1 SINGLE 0.8818!)
+│   ├── E13d_Quartet_v6_Pure_static_reg_argmax_cv0.8834.csv [ID: 1SVE8fgK4woCIoW0SlOaQTRTgNxWlqVgC] (Argmax Best 0.8812!)
+│   └── E13d_Quartet_v6_Pure_static_reg_bayes_opt_cv0.8841.csv [ID: 1GMiBEjDtEofY9Fk4oe2gCkZRsAjkQf7w] (NEW ALL-TIME BEST 0.8840 #2/167!)
 ├── 07_report_and_final_zip/                    [ID: 1eFfVi5IfYhkxX4LSWyYIVYXyDTkNFXp3]
 │   ├── figures_E04/                            (5 Overleaf-ready PNG figures from E04)
 │   └── figures_overview/                       [ID: 1FYZu7vbqGnEYiRgfoZbPlLHBfUGIjk0F] (4 README/Report architecture & progression PNGs)
@@ -410,7 +413,8 @@ AN2DL_TheRegressors_26-27/ (GitHub Private Repo)
     ├── E12d_convnext_large_clip_384_student_v6/ # config.json, metrics.json, history.json & runtime log
     ├── E13a_bayes_optimal_wf1_and_swap4_lab/    # config.json, metrics.json & runtime log
     ├── E13b_eva02_large_336_student_v6/         # config.json, metrics.json, history.json & runtime log
-    └── E13c_dinov2_large_336_student_v6/        # config.json, metrics.json, history.json & runtime log
+    ├── E13c_dinov2_large_336_student_v6/        # config.json, metrics.json, history.json & runtime log
+    └── E13d_siglip2_so400m_384_dense_wsd_student/ # config.json, metrics.json, history.json & runtime log
 ```
 
 ### Experiment Artifact Standard (`05_experiments/<EXP_NAME>/`)
@@ -540,6 +544,12 @@ Every new experiment (`E02`, `E03`, ...) MUST save:
       - **`E13c` (`DINOv2-L reg4 @336`)**: **`0.8811` Public LB** (**#2 SINGLE MODEL EVER**, `+0.0091` over `E11c`, `Clean=0.8754`, `Norm=0.8777`, `ShV2=0.8691`, `NormNLL=0.3668`, `Sharp[0,398)=0.9020`, fixes `88` `E12d` errors); **`E13c_Swap4_argmax = 0.8791`** (`NormNLL=0.3488`) and **`E13c_Swap4_bayes_opt = 0.8813`** (`BO Clean=0.8827`).
       - **Two Critical Audit Findings**: (a) **`Add5_E13b (0.8826)` did NOT even use `E13c (0.8811)`** (`w=[45.9% E12d, 39.2% E13b, 12.0% OLD E11c@252, 2.5% E11d, 0.4% E11b]`), because `Swap4_v6_Trio` downweighted `E13c` to `7.65%` due to higher `NormNLL 0.3668`; (b) **ALL `5/5` `E13c` folds peaked at final Ep `18/18`** (`loss=0.374–0.382`, `soup=False` `5/5`), motivating Dynamic WSD Epochs (`14..26` eps) in **`E13d`**!
     - Checked Prof. Lomurno's updated **Dec 2 Course Logbook**: new **`ADVICE 02/12 — Learning with Noisy Labels`** (*"crumb of doubt on every plate... avoid letting noisy targets be memorized late in training; inspect inter-model disagreement"*) + **`ADVICE 03/12`** teaser (*Random Seeds*). Built, unit-tested, and uploaded [`24_E13d_siglip2_so400m_384_dense_wsd_student.ipynb`](https://colab.research.google.com/drive/1tmBTcoGk5gN2nF79KtHJ0uBZvsxi_Cey) (`vit_so400m_patch16_siglip_384.v2_webli`, `MultiLayerDenseViT`, `WSDPatienceCooldownScheduler`, `ADVICE 02/12`, `50/50` Gen-6 Super-Teacher, and `Quartet_v6_Pure` / `static_reg` Cell-5 Tournament).
+41. **2026-12-03 (`E13d` Completed Overnight on `NVIDIA A100-SXM4-80GB` via `papermill` -> `0.8840` NEW ALL-TIME RECORD `#2 / 167` + `0.8818` NEW #1 SINGLE + Quartet `0.890+` Attack Autopsy)**:
+    - Executed [`24_E13d_siglip2_so400m_384_dense_wsd_student.ipynb`](https://colab.research.google.com/drive/1tmBTcoGk5gN2nF79KtHJ0uBZvsxi_Cey) cleanly overnight (`bs=64×1`, `ckpt=0`, `compile=True`, `bf16_eval=True`, `eval_chunk=128`):
+      - **`E13d` (`SigLIP 2 SO400M @384 + DenseHead`)**: **`0.8818` Public LB** (**NEW #1 SINGLE MODEL EVER**, `+0.0084` over `E12c @256`!), `Opt-MS16 Clean = 0.8790` (**`Full-8v = 0.8810`!**), `Norm = 0.8839`, `ShV2 = 0.8769`, `NormNLL = 0.3591`, `Class 0 = 0.5714` (best single ever), `NonGRB = 0.8956`, fixes `59` `Add5_E13b` errors.
+      - **`E13d_Quartet_v6_Pure_static_reg_argmax`** (`33.5% E12d + 27.0% E13b + 11.6% E13c + 27.9% E13d`, `L2=0.015`): **`0.8812` Public LB** (new pure argmax record, `Clean=0.8834`, `Norm=0.8856`, `ShV2=0.8790`, **`NormNLL=0.34395`**, Gen-7 Super-Teacher).
+      - **`E13d_Quartet_v6_Pure_static_reg_bayes_opt`** (`d=1.0`): **`0.8840` Public LB (`#2 / 167`, `-0.0060` behind `#1 BendingForks 0.8900`, ahead of `#3 Hallucinating Neural Network 0.8834`!)**, `BO Clean=0.8841`, `BO Norm=0.8873`, `BO ShV2=0.8809`.
+    - **Four Forensic Discoveries From Quartet Autopsy**: (1) `Full-8v (0.8810) > Opt-MS16 (0.8790)` on `E13d` (and `0.8730 > 0.8716` on `E12d`) because `c200` clips `39%` outer area & Class 0 tidal tails; (2) `79.9%` (`361/452`) of Quartet errors concentrate in `{0, 5, 6, 7}` (`C6<->C5: 91`, `C0<->C7: 65`, `C6<->C7: 55`), while `113/452` errors already have >=1/4 model right; (3) `158` clean train samples show `4/4` unanimous disagreement at `conf >= 0.85` (quantifying `ADVICE 02/12` label noise!); (4) `E13d` `T_opt=0.9152` indicates mild under-confidence from stacked smoothing (`ls=0.04 + pl_eps=0.03`). Verified Dec 3 Kaggle discussion (zero new host posts since Nov 30) and un-gated `timm 1.0.31` `DINOv3 LVD-1689M` + `@448` wave for `0.890+` push.
 
 ### Experiment Results Summary
 | Exp ID | Variant / Key Changes | Offline Clean W-F1 (mean ± std) | Global Clean OOF W-F1 | Clean Unique OOF | Public LB | Status |
@@ -599,8 +609,10 @@ Every new experiment (`E02`, `E03`, ...) MUST save:
 | **`E13c_s4_bo`** | **`Swap4_E13c_static + Bayes-Optimal W-F1` (`d=1.0`, `4/5` fold wins)** | `—` | **`0.8827`** (`Norm 0.8851`) | `—` | **`0.8813`** | done (`+0.0022` over argmax) |
 | **`E13b`** | **`eva02_large_patch14_448.mim_m38m...` (`304.2M`, `@336`) `v6.1` Student (`A100-80GB`, Greedy Soup `3/5` folds)** | **`0.8765 ± 0.0062`** | `0.8765` (`Norm 0.8796`) | `—` | **`0.8815`** | **done (NEW #1 SINGLE EVER! `NormNLL=0.3565`, `GRB=0.8570`)** |
 | **`E13b_a5`** | **`Add5_E13b_static` Argmax (`45.9% E12d + 39.2% E13b + 12.0% E11c + 2.5% E11d`, `NormNLL=0.3451`)** | `—` | `0.8795` (`Norm 0.8827`) | `—` | **`0.8804`** | **done (NEW ARGMAX RECORD! `ShV2 0.8771`, excludes `E13c`)** |
-| **`E13b_a5_bo`** | **`Add5_E13b_static + Bayes-Optimal W-F1` (`d=1.0`, `180` test diffs vs `0.8793`)** | `—` | `0.8810` (`Norm 0.8851`) | `—` | **`0.8826`** | **done (NEW ALL-TIME TEAM RECORD `+0.0015` vs `E13a`!)** |
-| **`E13d`** | **`SigLIP 2 SO400M @384` + `MultiLayerDenseHead` + `WSD Patience-5 Cooldown` + `ADVICE 02/12`** | `—` | `—` | `—` | `—` | **ready** ([`24_E13d` Colab](https://colab.research.google.com/drive/1tmBTcoGk5gN2nF79KtHJ0uBZvsxi_Cey)) |
+| **`E13b_a5_bo`** | **`Add5_E13b_static + Bayes-Optimal W-F1` (`d=1.0`, `180` test diffs vs `0.8793`)** | `—` | `0.8810` (`Norm 0.8851`) | `—` | `0.8826` | done (`+0.0015` vs `E13a`) |
+| **`E13d`** | **`vit_so400m_patch16_siglip_384.v2_webli` + `MultiLayerDenseHead` + `WSD Cooldown` + `ADVICE 02/12`** | `0.8790 ± 0.0074` | `0.8790` (**`Full-8v 0.8810`**) | `—` | **`0.8818`** | **done (NEW #1 SINGLE EVER! `C0=0.5714`, `NonGRB=0.8956`)** |
+| **`E13d_q4_reg`** | **`Quartet_v6_Pure Static-Reg` (`33.5% E12d + 27.0% E13b + 11.6% E13c + 27.9% E13d`, `NormNLL=0.3440`)** | `—` | `0.8834` (`Norm 0.8856`) | `—` | **`0.8812`** | **done (NEW ARGMAX RECORD! `ShV2=0.8790`, Gen-7 Teacher)** |
+| **`E13d_q4_bo`** | **`Quartet_v6_Pure Static-Reg + Bayes-Optimal W-F1` (`d=1.0`, `137` test diffs vs `0.8826`)** | `—` | **`0.8841`** (`Norm 0.8873`) | `—` | **`0.8840`** | **done (NEW ALL-TIME RECORD `#2 / 167`! `ShV2_BO=0.8809`)** |
 
 #### `E13a` Decision-Theory Breakthrough (`0.8811` `#3` Podium!) & Parallel `E13b` + `E13c` (`v6.1 @336`) Design
 - **`E13a` Kaggle A/B/C Verdict (`+0.0018` Jump in 20 Seconds, Zero Retraining)**:
@@ -748,10 +760,12 @@ Every new experiment (`E02`, `E03`, ...) MUST save:
     - Executed [`21_E13a_bayes_optimal_wf1_and_swap4_lab.ipynb`](https://colab.research.google.com/drive/11H4vQBeNJfcD8r2YA8nlixWE1V2g2E3u) in `~20s` CPU: `E13a_Swap_4L_static_bayes_opt` hit **`0.8811` Public LB (`+0.0018`, `5/5` folds)**, `E13a_Swap_4L_grb_bayes_opt` hit `0.8807`, `E13a_Swap_4L_grb_argmax` `0.8787`. Established `100% Pure Swap_4L_static` as Clean Gen-5 Teacher.
 13. **`E13b` & `E13c` (Parallel `v6.1 @336`) — `DONE` on `A100 80GB` (**`0.8826` NEW ALL-TIME RECORD** / **`0.8815` & `0.8811` #1/#2 Single Models!**)**:
     - Executed [`22_E13b_eva02_large_336_v6_noisy_student.ipynb`](https://colab.research.google.com/drive/1uuIXd_MsHiHp8AL8U6Vw9LZefrYKMc6R) (`EVA-02-L @336 = 0.8815` solo, `Add5_argmax = 0.8804`, **`Add5_bo = 0.8826`**) and [`23_E13c_dinov2_large_336_v6_noisy_student.ipynb`](https://colab.research.google.com/drive/1iaXUAnpefCZtXIst2kxklaoKeb4w3LWy) (`DINOv2-L @336 = 0.8811` solo, `Swap4_bo = 0.8813`). Discovered `Add5 0.8826` does not even use `E13c 0.8811` and `E13c` peaked `5/5` at `ep 18/18` (`NormNLL 0.3668`).
-14. **`E13d` (4th Orthogonal `@384` Pillar — Launch Overnight on `A100 80GB`) — `SigLIP 2 SO400M @384` + `MultiLayerDenseHead` + `WSD Cooldown` + `ADVICE 02/12` — `READY`**:
-    - Native Colab [`24_E13d_siglip2_so400m_384_dense_wsd_student.ipynb`](https://colab.research.google.com/drive/1tmBTcoGk5gN2nF79KtHJ0uBZvsxi_Cey): `MultiLayerDenseViT` (blocks `20,22,24,26` + `MAP` -> FP32 `5760->10`), `WSDPatienceCooldownScheduler` (`min 14 / patience 5 / 3-ep cooldown / max 26`), `50/50` Gen-6 Super-Teacher (`Add5 + Swap4_v6_Trio`), `ls=0.04` + `pl_eps=0.03` + 3-family JS disagreement gating (`ADVICE 02/12`), and Cell-5 `Quartet_v6_Pure` + `static_reg` Tournament vs `0.8826`.
-15. **`E14` — Final Grand Meta-Blend (`E12d + E13b + E13c + E13d`), `ADVICE 03/12` Multi-Seed Stability / Blank-Frame Audit & Overleaf `D4` Grad-CAM — `planned`**:
-    - Final joint `NormNLL` meta-calibration uniting all `4` upgraded `v6/v6.1` pillars (`+` calibrated `E11d`), plus multi-seed / regularization checks (`ADVICE 03/12`), blank-frame audit (`test_13385`, `test_13646`), and Overleaf figures (`07_report_and_final_zip/`).
+14. **`E13d` (4th Orthogonal `@384` Pillar) — `DONE` on `A100 80GB` (**`0.8840` `#2 / 167`** / **`0.8818` #1 SINGLE!**)**:
+    - Executed [`24_E13d_siglip2_so400m_384_dense_wsd_student.ipynb`](https://colab.research.google.com/drive/1tmBTcoGk5gN2nF79KtHJ0uBZvsxi_Cey): `MultiLayerDenseHead` + `@384` + `ADVICE 02/12` jumped `+0.0084` over `E12c` (`0.8818` solo); `WSD Cooldown` stopped folds at `[23, 25, 26, 26, 26]` (`3/5` peaked in cooldown, `4/5` Greedy Soup); **`Quartet_v6_Pure_static_reg_bayes_opt` hit `0.8840` (`#2 / 167`, `NormNLL=0.34395`)**.
+15. **`E14a` — Zero-Retraining Full-8v + Saerens EM + Meta-Stacker + Confident-Noise `v2` Lab — `planned` (NEXT)**:
+    - Exploit `Full-8v` vs `Opt-MS16` across all models, Saerens EM prior alignment + `BO`, forensic Meta-Stacker / Transductive Manifold k-NN on `{0,5,6,7}`, and export `train_sample_weights_v2.csv` + `Gen-7 Super-Teacher`.
+16. **`E14b/c/d` (`DINOv3 LVD-1689M` & Native `@448` `v7.1` Frontier Wave) + `E15` Final Meta-Blend & `D4` Grad-CAM — `planned`**:
+    - Upgrade CNN & ViT pillars using un-gated `timm 1.0.31` **`convnext_large.dinov3_lvd1689m` (`@384`)**, **`vit_huge_plus/large_patch16_dinov3.lvd1689m` (`@384`)**, **`eva02_large @448` (`1,024` tokens)**, and/or **`convnext_xxlarge.clip_laion2b_soup_ft_in1k`**, with `Tidal-Tail-Safe TTA` (dropping `c200`), `pl_uniform_eps=0.015`, `train_sample_weights_v2`, and Multi-Seed stability (`ADVICE 03/12`).
 
 ### Phase 5 — Competition Closure, Rules Verification & Final Delivery (`Dec 6 – Dec 8, 23:59 CET`)
 - **Team & Individual Rule Check**: Verify **all 4 members** (`Gabriele`, `Ludovico`, `Luca`, `Daria`) appear in Kaggle team `TheRegressors` (only 3 avatars appeared on `26/11`!) and each makes **>= 1 Kaggle submission**.
