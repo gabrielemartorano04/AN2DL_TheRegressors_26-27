@@ -139,7 +139,8 @@ AN2DL - TheRegressors/                          [ID: 17XQhOakoV8YDeira6fenDRN3BE
 │   ├── 21_E13a_bayes_optimal_wf1_and_swap4_lab.ipynb    [ID: 11H4vQBeNJfcD8r2YA8nlixWE1V2g2E3u]
 │   ├── 22_E13b_eva02_large_336_v6_noisy_student.ipynb   [ID: 1uuIXd_MsHiHp8AL8U6Vw9LZefrYKMc6R]
 │   ├── 23_E13c_dinov2_large_336_v6_noisy_student.ipynb  [ID: 1iaXUAnpefCZtXIst2kxklaoKeb4w3LWy]
-│   └── 24_E13d_siglip2_so400m_384_dense_wsd_student.ipynb [ID: 1tmBTcoGk5gN2nF79KtHJ0uBZvsxi_Cey]
+│   ├── 24_E13d_siglip2_so400m_384_dense_wsd_student.ipynb [ID: 1tmBTcoGk5gN2nF79KtHJ0uBZvsxi_Cey]
+│   └── 25_E14a_full8_saerens_stacker_noise_lab.ipynb    [ID: 1LimpQySKWYIZb0owwYya8Fut1eIT3NhV]
 ├── 04_eda_outputs/                             [ID: 1Y4TJkL2tmtCxlQncJam4n9xYexyvGDqj]
 │   ├── 01_class_distribution.png … 09_deep_dive_test_regimes.png
 │   ├── domain_shift_ks_table.csv, eda_summary.json, deep_dive_summary.json
@@ -338,6 +339,7 @@ AN2DL - TheRegressors/                          [ID: 17XQhOakoV8YDeira6fenDRN3BE
 - **Colab Notebook 22 (`22_E13b_eva02_large_336_v6_noisy_student.ipynb`)**: `https://colab.research.google.com/drive/1uuIXd_MsHiHp8AL8U6Vw9LZefrYKMc6R`
 - **Colab Notebook 23 (`23_E13c_dinov2_large_336_v6_noisy_student.ipynb`)**: `https://colab.research.google.com/drive/1iaXUAnpefCZtXIst2kxklaoKeb4w3LWy`
 - **Colab Notebook 24 (`24_E13d_siglip2_so400m_384_dense_wsd_student.ipynb`)**: `https://colab.research.google.com/drive/1tmBTcoGk5gN2nF79KtHJ0uBZvsxi_Cey`
+- **Colab Notebook 25 (`25_E14a_full8_saerens_stacker_noise_lab.ipynb`)**: `https://colab.research.google.com/drive/1LimpQySKWYIZb0owwYya8Fut1eIT3NhV`
 
 ```text
 AN2DL_TheRegressors_26-27/ (GitHub Private Repo)
@@ -361,7 +363,7 @@ AN2DL_TheRegressors_26-27/ (GitHub Private Repo)
 │   └── build_frozen_folds.py           # Reproducible StratifiedGroupKFold (cos>=0.990) generator
 ├── splits/
 │   └── folds.csv                       # Frozen 5-fold CV split (zero duplicate leakage)
-├── notebooks/                          # 25 cleaned, delivery-ready notebooks with human-readable filenames
+├── notebooks/                          # 26 cleaned, delivery-ready notebooks with human-readable filenames
 │   ├── 01_exploratory_data_analysis.ipynb
 │   ├── 02_data_forensics_outliers_and_duplicates.ipynb
 │   ├── 03_E01_cross_validation_and_baseline_convnext.ipynb
@@ -387,7 +389,8 @@ AN2DL_TheRegressors_26-27/ (GitHub Private Repo)
 │   ├── 21_E13a_bayes_optimal_wf1_and_swap4_lab.ipynb
 │   ├── 22_E13b_eva02_large_336_v6_noisy_student.ipynb
 │   ├── 23_E13c_dinov2_large_336_v6_noisy_student.ipynb
-│   └── 24_E13d_siglip2_so400m_384_dense_wsd_student.ipynb
+│   ├── 24_E13d_siglip2_so400m_384_dense_wsd_student.ipynb
+│   └── 25_E14a_full8_saerens_stacker_noise_lab.ipynb
 └── results/
     ├── auto_runs_log.csv
     ├── eda/                            # Lightweight JSON/CSV EDA summaries
@@ -762,8 +765,8 @@ Every new experiment (`E02`, `E03`, ...) MUST save:
     - Executed [`22_E13b_eva02_large_336_v6_noisy_student.ipynb`](https://colab.research.google.com/drive/1uuIXd_MsHiHp8AL8U6Vw9LZefrYKMc6R) (`EVA-02-L @336 = 0.8815` solo, `Add5_argmax = 0.8804`, **`Add5_bo = 0.8826`**) and [`23_E13c_dinov2_large_336_v6_noisy_student.ipynb`](https://colab.research.google.com/drive/1iaXUAnpefCZtXIst2kxklaoKeb4w3LWy) (`DINOv2-L @336 = 0.8811` solo, `Swap4_bo = 0.8813`). Discovered `Add5 0.8826` does not even use `E13c 0.8811` and `E13c` peaked `5/5` at `ep 18/18` (`NormNLL 0.3668`).
 14. **`E13d` (4th Orthogonal `@384` Pillar) — `DONE` on `A100 80GB` (**`0.8840` `#2 / 167`** / **`0.8818` #1 SINGLE!**)**:
     - Executed [`24_E13d_siglip2_so400m_384_dense_wsd_student.ipynb`](https://colab.research.google.com/drive/1tmBTcoGk5gN2nF79KtHJ0uBZvsxi_Cey): `MultiLayerDenseHead` + `@384` + `ADVICE 02/12` jumped `+0.0084` over `E12c` (`0.8818` solo); `WSD Cooldown` stopped folds at `[23, 25, 26, 26, 26]` (`3/5` peaked in cooldown, `4/5` Greedy Soup); **`Quartet_v6_Pure_static_reg_bayes_opt` hit `0.8840` (`#2 / 167`, `NormNLL=0.34395`)**.
-15. **`E14a` — Zero-Retraining Full-8v + Saerens EM + Meta-Stacker + Confident-Noise `v2` Lab — `planned` (NEXT)**:
-    - Exploit `Full-8v` vs `Opt-MS16` across all models, Saerens EM prior alignment + `BO`, forensic Meta-Stacker / Transductive Manifold k-NN on `{0,5,6,7}`, and export `train_sample_weights_v2.csv` + `Gen-7 Super-Teacher`.
+15. **`E14a` — Zero-Retraining Full-8v + Linear Prob-BMA + Saerens EM + Meta-Stacker + Confident-Noise `v2` Lab — `READY` (Run NOW, ~60–90s)**:
+    - Native Colab [`25_E14a_full8_saerens_stacker_noise_lab.ipynb`](https://colab.research.google.com/drive/1LimpQySKWYIZb0owwYya8Fut1eIT3NhV): tests `TidalSafe [full, c224]`, `Full-8v`, `Joint-8/12-Stream`, **Linear `Prob-BMA` + Post-Temp (`0.3417` NLL vs `0.3439`, `BO 4/5` fold wins)**, Regularized Forensic Meta-Stacker (`C in {0.02, 0.05}`), `Saerens EM` prior alignment, and exports **`teacher_E14a_gen7`** + **`train_sample_weights_v2.csv`** (`ADVICE 02/12`) + 3 verified CSVs.
 16. **`E14b/c/d` (`DINOv3 LVD-1689M` & Native `@448` `v7.1` Frontier Wave) + `E15` Final Meta-Blend & `D4` Grad-CAM — `planned`**:
     - Upgrade CNN & ViT pillars using un-gated `timm 1.0.31` **`convnext_large.dinov3_lvd1689m` (`@384`)**, **`vit_huge_plus/large_patch16_dinov3.lvd1689m` (`@384`)**, **`eva02_large @448` (`1,024` tokens)**, and/or **`convnext_xxlarge.clip_laion2b_soup_ft_in1k`**, with `Tidal-Tail-Safe TTA` (dropping `c200`), `pl_uniform_eps=0.015`, `train_sample_weights_v2`, and Multi-Seed stability (`ADVICE 03/12`).
 

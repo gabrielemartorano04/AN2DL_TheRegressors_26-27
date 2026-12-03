@@ -154,7 +154,8 @@ Exploratory visual inspection and DINOv2 embedding forensics (`01`–`02` notebo
     ├── 21_E13a_bayes_optimal_wf1_and_swap4_lab.ipynb
     ├── 22_E13b_eva02_large_336_v6_noisy_student.ipynb
     ├── 23_E13c_dinov2_large_336_v6_noisy_student.ipynb
-    └── 24_E13d_siglip2_so400m_384_dense_wsd_student.ipynb
+    ├── 24_E13d_siglip2_so400m_384_dense_wsd_student.ipynb
+    └── 25_E14a_full8_saerens_stacker_noise_lab.ipynb
 ```
 
 ---
