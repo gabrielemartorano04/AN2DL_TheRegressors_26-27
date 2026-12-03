@@ -1,12 +1,12 @@
 # 🌌 Galaxy Morphology Classification — AN2DL Challenge (A.Y. 2026-2027)
 
-Deep learning pipeline for multi-class astronomical image classification (**10 galaxy morphology classes**, `256 × 256` RGB PNGs) built for the **AN2DL [2026-2027] Kaggle Challenge**. Starting from forensic data cleaning and domain-shift modeling up to **`v6/v6.1` high-res (`336–384 px`) semi-supervised `Large` backbones** (`MultiLayerDenseHead` + `WSD Dynamic Cooldown`), **Nested-CV NLL-calibrated ensembling**, and **Zero-Parameter Bayes-Optimal Weighted-F1**, our solution reached **`0.8840` Public LB (`#2 / 167`)** (`0.8818` `#1` solo single model).
+Deep learning pipeline for multi-class astronomical image classification (**10 galaxy morphology classes**, `256 × 256` RGB PNGs) built for the **AN2DL [2026-2027] Kaggle Challenge**. Starting from forensic data cleaning and domain-shift modeling up to **`v6.1/v7.1` high-res (`336–384 px`) semi-supervised `Large` & `DINOv3` backbones** (`MultiLayerDenseHead` + `WSD Dynamic Cooldown`), **Nested-CV Linear `Prob-BMA` + Forensic Meta-Stacking**, and **Zero-Parameter Bayes-Optimal Weighted-F1**, our solution reached **`0.8865` Public LB (`#2 / 167`, `-0.0035` from `#1`)** (`0.8845` pure zero-extra-param `ProbBMA`, `0.8826` argmax, `0.8818` `#1` solo single model).
 
 - **University:** Politecnico di Milano — Department of Electronics, Information and Bioengineering (DEIB)
 - **Course:** Artificial Neural Networks and Deep Learning (AN2DL)
 - **Professors:** Prof. Giacomo Boracchi, Prof. Matteo Matteucci, Eugenio Lomurno, Alberto Archetti
 - **Team (`TheRegressors`):** [Gabriele Martorano](https://github.com/gabrielemartorano04), Ludovico Odoardi, Luca Lorusso, Daria Mangia
-- **Competition Standing:** **`#2 / 167` — `0.8840` Public LB (All-Time Best)** via `E13d_Quartet_v6_Pure_static_reg_bayes_opt` (`0.8841` BO Clean / `0.8873` BO Norm / `0.8809` BO `ShV2` / `0.3440` NormNLL), with **`0.8818` (`E13d SigLIP 2 @384 + DenseHead`)** `#1` solo single model!
+- **Competition Standing:** **`#2 / 167` — `0.8865` Public LB (All-Time Best)** via `E14a_Stacker_C002_bayes_opt` (`0.8830` BO Clean / `0.8864` BO Norm / `0.8807` BO `ShV2` / **`0.34055` All-Time Lowest NormNLL**), **`0.8845`** Pure `Q4_OptMS_ProbBMA_NoSW_BO` (`0.8826` argmax), and **`0.8818` (`E13d SigLIP 2 @384 + DenseHead`)** `#1` solo single model!
 - **Main Technologies:** PyTorch, `timm`, `torchvision`, OpenCV, scikit-learn, SciPy, Google Colab Pro (`NVIDIA L4` / `A100`)
 
 ---
@@ -96,6 +96,8 @@ Exploratory visual inspection and DINOv2 embedding forensics (`01`–`02` notebo
 | **`E13c`** | **`v6.1` `DINOv2-Large @336` (`0.8811` `#2` solo!) + `Swap4_E13c` (`0.8791` argmax / `0.8813` BO)** | `0.8754` / `0.8827` | `0.3668` / `0.3488` | **`0.8813`** |
 | **`E13b`** | **`v6.1` `EVA-02-Large @336` (`0.8815` `#2` solo!) + `Add5_E13b` (`0.8804` argmax / `0.8826` BO)** | `0.8795` / `0.8810` | `0.3451` | `0.8826` |
 | **`E13d`** | **`SigLIP 2 SO400M @384 + DenseHead` (`0.8818` `#1` solo!) + `Quartet_v6_Pure_reg` (`0.8812` argmax / `0.8840` BO `#2/167`!)** | **`0.8834` / `0.8841`** | **`0.3440`** | **`0.8840`** |
+| **`E14a_bma`** | **Zero-Retraining `Linear Prob-BMA_NoSW + Post-T=0.9635` (`0.8826` Argmax Record / `0.8845` Pure BO Record)** | `0.8821` / `0.8841` | `0.3418` | **`0.8845`** |
+| **`E14a_stack`** | **Forensic Meta-Stacker (`70% ProbBMA_NoSW + 30% L2-LogReg C=0.02`, `Full-8v + TidalSafe`) + BO `#2/167`!** | **`0.8814` / `0.8830`** | **`0.3406`** | **`0.8865`** |
 
 ![Experiment Progression](docs/figures/experiment_progression.png)
 
@@ -155,7 +157,9 @@ Exploratory visual inspection and DINOv2 embedding forensics (`01`–`02` notebo
     ├── 22_E13b_eva02_large_336_v6_noisy_student.ipynb
     ├── 23_E13c_dinov2_large_336_v6_noisy_student.ipynb
     ├── 24_E13d_siglip2_so400m_384_dense_wsd_student.ipynb
-    └── 25_E14a_full8_saerens_stacker_noise_lab.ipynb
+    ├── 25_E14a_full8_saerens_stacker_noise_lab.ipynb
+    ├── 26_E14b_convnext_large_dinov3_384_dense_wsd_student.ipynb
+    └── 27_E14c_vit_large_dinov3_384_dense_wsd_student.ipynb
 ```
 
 ---

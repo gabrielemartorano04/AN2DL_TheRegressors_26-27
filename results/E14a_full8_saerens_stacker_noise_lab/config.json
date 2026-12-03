@@ -1,0 +1,21 @@
+{
+  "exp_id": "E14a",
+  "exp_name": "E14a_full8_saerens_stacker_noise_lab",
+  "seed": 2041,
+  "lam_div": 0.015,
+  "lam_div_multistream": 0.01,
+  "smooth_threshold": 712.0,
+  "smooth_weight": 2.5,
+  "bo_damping": 1.0,
+  "stacker_Cs": [
+    0.02,
+    0.05
+  ],
+  "stacker_alpha": 0.3,
+  "saerens_alphas": [
+    0.25,
+    0.5,
+    1.0
+  ],
+  "shv2_gate_tol": 0.0005
+}
