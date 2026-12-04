@@ -67,6 +67,7 @@ Exploratory visual inspection and DINOv2 embedding forensics (`01`–`02` notebo
 | **`E13c`** | `vit_large_patch14_reg4_dinov2.lvd142m` (`v6.1`) | Register ViT (`SSL`) | Pure Self-Sup (`Meta LVD-142M`) | `336` | `304.4M` | `24` global blocks (`24×24=576` tokens) | `0.8754` | `0.8811` |
 | **`E13d`** | `vit_so400m_patch16_siglip_384.v2_webli` + `DenseHead` | SigLIP 2 ViT + `Dense+MAP` | Sigmoid Contrastive (`WebLI-10B`) | `384` | `413.0M` | `27` blocks + `4`-blk DenseConcat (`5×1152`) | `0.8790` (`Full-8v 0.8810`) | `0.8818` |
 | **`E14b`** | `convnext_large.dinov3_lvd1689m` + `DenseHead` | Pure CNN (`7×7` DW) | Self-Sup `DINOv3 ViT-7B` Distill (`LVD-1689M`) | `384` | `198M+` | `4` stages `[3, 3, 27, 3]` + Multi-Stage `2688-d` | **`0.8806`** (`[0,398) 0.9608`) | **`0.8843`** |
+| **`E14c`** | `vit_large_patch16_dinov3.lvd1689m` + `DenseHead` | RoPE+Reg ViT (`SSL`) | Self-Sup `DINOv3` (`LVD-1689M`) | `384` | `303M+` | `24` RoPE + `4` Reg + `4`-blk Dense (`5120-d`) | `0.8775` (`NormNLL 0.3570`) | `0.8809` |
 
 ![Model Comparison](docs/figures/architectures_comparison.png)
 
@@ -101,7 +102,10 @@ Exploratory visual inspection and DINOv2 embedding forensics (`01`–`02` notebo
 | **`E14a_stack`** | **Forensic Meta-Stacker (`70% ProbBMA_NoSW + 30% L2-LogReg C=0.02`, `Full-8v + TidalSafe`) + BO `#2/167`!** | `0.8814` / `0.8830` | `0.3406` | **`0.8865`** |
 | **`E14b`** | **`v7.1` `ConvNeXt-Large DINOv3 @384 + DenseHead + WSD` (`[0,398)=0.9608`, `C4=0.9044`)** | `0.8806` (`Norm 0.8830`) | `0.3602` | **`0.8843` (`#1` Solo!)** |
 | **`E14b_bma_bo`** | **5-Model `Add5_PlusE14b` Pure `ProbBMA_NoSW + BO` (Zero Extra Params, `Oracle=91.97%`)** | `0.8850` (`Norm 0.8881`) | `0.3414` | **`0.8853` (`#1` Pure!)** |
-| **`E14b_stack_bo`** | **5-Model `Add5_PlusE14b_Stacker_C002 + BO` (`NormNLL=0.3386`; `bg_r_med` OOD trap diagnosed)** | **`0.8858`** (`Norm 0.8885`) | **`0.3386`** | `0.8859` |
+| **`E14b_stack_bo`** | **5-Model `Add5_PlusE14b_Stacker_C002 + BO` (`NormNLL=0.3386`; covariate OOD audit)** | **`0.8858`** (`Norm 0.8885`) | `0.3386` | `0.8859` |
+| **`E14c`** | **`v7.1` `ViT-Large DINOv3 @384 + DenseHead + WSD` (`#1` Solo `NormNLL 0.3570`, `C6=0.8128`)** | `0.8775` (`Norm 0.8801`) | `0.3570` | `0.8809` |
+| **`E14c_bma_bo`** | **5-Model `Core5_NoE13c` Pure `ProbBMA_NoSW + BO` (`ShV2_BO=0.8837`, `5/5` fold wins)** | `0.8843` (`Norm 0.8876`) | `0.3403` | `0.8842` |
+| **`E14c_stack_bo`** | **5-Model `Core5_NoE13c_Stacker_C002 + BO` (`NormNLL=0.3374`, `ShV2=0.8821`)** | `0.8845` (`Norm 0.8879`) | **`0.3374`** | `0.8857` |
 
 ![Experiment Progression](docs/figures/experiment_progression.png)
 
@@ -163,7 +167,8 @@ Exploratory visual inspection and DINOv2 embedding forensics (`01`–`02` notebo
     ├── 24_E13d_siglip2_so400m_384_dense_wsd_student.ipynb
     ├── 25_E14a_full8_saerens_stacker_noise_lab.ipynb
     ├── 26_E14b_convnext_large_dinov3_384_dense_wsd_student.ipynb
-    └── 27_E14c_vit_large_dinov3_384_dense_wsd_student.ipynb
+    ├── 27_E14c_vit_large_dinov3_384_dense_wsd_student.ipynb
+    └── 28_E14d_eva02_large_448_dense_wsd_student.ipynb
 ```
 
 ---
