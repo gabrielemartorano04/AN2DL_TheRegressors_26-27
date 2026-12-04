@@ -352,6 +352,8 @@ AN2DL - TheRegressors/                          [ID: 17XQhOakoV8YDeira6fenDRN3BE
 - **Colab Notebook 26 (`26_E14b_convnext_large_dinov3_384_dense_wsd_student.ipynb`)**: `https://colab.research.google.com/drive/1XQqnOvooOriNOQOFCCb8B1_SdrL5KOHm`
 - **Colab Notebook 27 (`27_E14c_vit_large_dinov3_384_dense_wsd_student.ipynb`)**: `https://colab.research.google.com/drive/1-ye2sdmxJxTvLMCa4ZKK05WfZMtIkhHY`
 - **Colab Notebook 28 (`28_E14d_eva02_large_448_dense_wsd_student.ipynb`)**: `https://colab.research.google.com/drive/1Pq3nTu99KoZNHL9GUVIscYUsBlelBrgh`
+- **Colab Notebook 29 (`29_E14e_pe_core_large_336_dense_wsd_student.ipynb`)**: `https://colab.research.google.com/drive/1e6aMQZrIeuoI-GYfzIuoQf8fn1Sk6rhK`
+- **Colab Notebook 30 (`30_E15a_d8_diagonal_tta_and_embedding_graph_lab.ipynb`)**: `https://colab.research.google.com/drive/1bcCB9O_vDDsB33Pw3nsn0udw7OM76gMM`
 
 ```text
 AN2DL_TheRegressors_26-27/ (GitHub Private Repo)
@@ -405,7 +407,9 @@ AN2DL_TheRegressors_26-27/ (GitHub Private Repo)
 │   ├── 25_E14a_full8_saerens_stacker_noise_lab.ipynb
 │   ├── 26_E14b_convnext_large_dinov3_384_dense_wsd_student.ipynb
 │   ├── 27_E14c_vit_large_dinov3_384_dense_wsd_student.ipynb
-│   └── 28_E14d_eva02_large_448_dense_wsd_student.ipynb
+│   ├── 28_E14d_eva02_large_448_dense_wsd_student.ipynb
+│   ├── 29_E14e_pe_core_large_336_dense_wsd_student.ipynb
+│   └── 30_E15a_d8_diagonal_tta_and_embedding_graph_lab.ipynb
 └── results/
     ├── auto_runs_log.csv
     ├── eda/                            # Lightweight JSON/CSV EDA summaries
@@ -825,9 +829,9 @@ Every new experiment (`E02`, `E03`, ...) MUST save:
     - **`E14c` (`vit_large_patch16_dinov3.lvd1689m @384`) — `DONE` (`0.8809` Solo `#1 NormNLL 0.3570` / `0.8842` BMA / `0.8857` Stacker)**: [`27_E14c_vit_large_dinov3_384_dense_wsd_student.ipynb`](https://colab.research.google.com/drive/1-ye2sdmxJxTvLMCa4ZKK05WfZMtIkhHY) (`MultiLayerDenseViT` `5120-d`, `24` RoPE + `4` register blocks, `Tesla T4`).
 17. **`E14d` (`EVA-02-Large Native @448` `v7.2` + Meta-Engine v2) — `DONE` (`0.8866` ALL-TIME RECORD!) & `E15a` / `E14e` Final Push (`Dec 4 – Dec 6`)**:
     - **`E14d` (`eva02_large_patch14_448.mim_m38m_ft_in22k_in1k` Native `@448`, `DONE` on `A100-40GB` [`28_E14d...`](https://colab.research.google.com/drive/1Pq3nTu99KoZNHL9GUVIscYUsBlelBrgh))**: `#1` CV single (`0.8823` Clean / `0.8867` Norm / `0.8022` `Hard4`), pushed **`Grand7_AllHiRes_StackerV2 + BO`** to **`0.8866` Public LB (NEW RECORD!)** and **`0.33624` All-Time Lowest `NormNLL` (`JointNLL=0.34242`)**.
-    - **Next High-ROI Candidates (`Dec 4 – Dec 6`, before Dec 7–8 Freeze)**:
-      - **`E15a` (Zero-Retraining `~30–45 min` GPU — Highest ROI)**: Extract **`D_8` Continuous Diagonal Views (`45°/135°/225°/315°` + flip, breaking patch-grid aliasing)** + **L2-normalized penultimate Embeddings** from the top 4–5 saved fold checkpoint sets to test **Embedding Meta-Stacking (`Ridge/LogReg`)** and **Transductive k-NN / Graph Label Propagation** across all `18,731` train+test galaxies in strict Nested CV.
-      - **`E14e` (Optional Anti-Echo-Chamber `v7.3`, if A100/L4 available)**: Missing orthogonal family (`SwinV2-Large @384` or `CAFormer-B36 @384`) or scale jump (`DINOv3 ViT-Huge+ @384`) trained with **anti-cloning** (`pl_ratio=0.8–1.0` or pure supervised, `pl_conf_gamma=0.5` so `C0/C6/C7` are not starved), and/or a **2nd random seed (`ADVICE 03/12`) / 100%-train** anchor, followed by final **`E15` CPU audit**.
+    - **Both Final Push Notebooks BUILT, VERIFIED (`pyflakes=0`, End-to-End Smoke Tested) & UPLOADED (`READY`, `Dec 4 – Dec 6`)**:
+      - **`E15a` — Zero-Retrain `D_8` Diagonal TTA + Multi-Model Embedding Stacker + Zero-Leakage Transductive Graph (`READY` [`30_E15a...`](https://colab.research.google.com/drive/1bcCB9O_vDDsB33Pw3nsn0udw7OM76gMM))**: Extracts `4` balanced diagonal views (`45°/135°+hflip/225°/315°+hflip` with `BORDER_REFLECT_101`, breaking patch-grid aliasing) + L2 penultimate embeddings (including true `ShiftedVal_v2` embeddings!) from saved checkpoints (`E14b, E14d, E13d, E14c, E12d` + auto-includes `E14e`), runs 4-stage Nested-CV (`D4+D8`, `EmbMeta` gated on `NormNLL+JointNLL`, Cosine k-NN `Manifold Diffusion` across all `18,731` galaxies, `BO`), resumable per-model/fold.
+      - **`E14e` — `Meta PE-Core-Large @336` `v7.3` Anti-Echo-Chamber Student (`READY` [`29_E14e...`](https://colab.research.google.com/drive/1e6aMQZrIeuoI-GYfzIuoQf8fn1Sk6rhK))**: Orthogonal `vit_pe_core_large_patch14_336.fb` (`~316M`, RoPE + 8-head `attn_pool`) + `MultiLayerDenseViT` + `Dynamic WSD`, distilling from `Clean Gen-9` `E14d_Grand7_ProbBMA` with `pl_ratio=1.0`, `pl_eps=0.025`, `pl_conf_gamma=0.50`, **Class-Balanced PL Multipliers (`[0.85, 1.30]`, `C0 1.000x`!)**, `6-Fam JS`, and `Grand8` Cell 5 -> followed by a ~5-min `E15a` delta refresh & final Dec 7–8 Freeze + 3-page Overleaf report!
 
 ### Phase 5 — Competition Closure, Rules Verification & Final Delivery (`Dec 6 – Dec 8, 23:59 CET`)
 - **Team & Individual Rule Check**: Verify **all 4 members** (`Gabriele`, `Ludovico`, `Luca`, `Daria`) appear in Kaggle team `TheRegressors` (only 3 avatars appeared on `26/11`!) and each makes **>= 1 Kaggle submission**.
