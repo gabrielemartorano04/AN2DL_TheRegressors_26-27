@@ -1,0 +1,35 @@
+{
+  "exp_id": "E15a",
+  "exp_name": "E15a_d8_diagonal_tta_and_embedding_graph_lab",
+  "models_to_extract": [
+    "E14b",
+    "E14d",
+    "E13d",
+    "E14c",
+    "E12d"
+  ],
+  "auto_include_e14e": true,
+  "extract_all_models": false,
+  "resume_cache": true,
+  "stacker_C": 0.02,
+  "stacker_alpha": 0.3,
+  "d8_views": 4,
+  "num_workers": 4,
+  "active_pool": [
+    "E12d",
+    "E13b",
+    "E13c",
+    "E13d",
+    "E14b",
+    "E14c",
+    "E14d"
+  ],
+  "models_to_extract_resolved": [
+    "E14b",
+    "E14d",
+    "E13d",
+    "E14c",
+    "E12d"
+  ],
+  "e14e_detected": false
+}
