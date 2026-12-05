@@ -174,7 +174,8 @@ Exploratory visual inspection and DINOv2 embedding forensics (`01`–`02` notebo
     ├── 27_E14c_vit_large_dinov3_384_dense_wsd_student.ipynb
     ├── 28_E14d_eva02_large_448_dense_wsd_student.ipynb
     ├── 29_E14e_pe_core_large_336_dense_wsd_student.ipynb
-    └── 30_E15a_d8_diagonal_tta_and_embedding_graph_lab.ipynb
+    ├── 30_E15a_d8_diagonal_tta_and_embedding_graph_lab.ipynb
+    └── 31_E15b_full_d8_core6_grand8_meta_lab.ipynb
 ```
 
 ---
