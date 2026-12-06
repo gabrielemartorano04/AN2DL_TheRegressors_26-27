@@ -38,7 +38,6 @@ CLASS_NAMES = {
 IMAGENET_MEAN = (0.485, 0.456, 0.406)
 IMAGENET_STD = (0.229, 0.224, 0.225)
 
-# Default Google Drive workspace root and fast local Colab SSD dataset path
 PROJECT_DRIVE_DIR = Path("/content/drive/MyDrive/AN2DL - TheRegressors")
 LOCAL_DATA_DIR = Path("/content/an2dl_data")
 DEFAULT_GITHUB_SLUG = "gabrielemartorano04/AN2DL_TheRegressors_26-27"
@@ -52,7 +51,6 @@ def seed_everything(seed: int = 42) -> None:
     # Seed CPU and all CUDA devices
     torch.manual_seed(seed)
     torch.cuda.manual_seed_all(seed)
-    # Enable cuDNN autotuner for fixed 256x256 inputs while keeping fast kernels
     torch.backends.cudnn.deterministic = False
     torch.backends.cudnn.benchmark = True
 
@@ -60,8 +58,6 @@ def seed_everything(seed: int = 42) -> None:
 def get_device_and_amp():
     """Detect compute device, preferred AMP dtype, and whether GradScaler is needed."""
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    # Require Compute Capability >= 8.0 (Ampere/Ada L4/A100) for hardware bfloat16;
-    # older Turing GPUs like Tesla T4 (CC 7.5) emulate bf16 slowly and perform best with float16 + GradScaler.
     if device.type == "cuda":
         cc_major, _ = torch.cuda.get_device_capability(0)
         if cc_major >= 8 and torch.cuda.is_bf16_supported():
@@ -75,12 +71,10 @@ def ensure_local_dataset(
     local_data_dir: Path = LOCAL_DATA_DIR,
 ) -> Path:
     """Copy and extract the competition .zip archive from Drive to fast local Colab SSD."""
-    # Return early if already unpacked in the current Colab runtime
     if (local_data_dir / "train.csv").exists():
         print(f"Dataset already unpacked on local SSD: {local_data_dir}")
         return local_data_dir
 
-    # Locate competition zip file on Google Drive
     zip_files = sorted(Path(data_drive_dir).glob("*.zip"))
     if not zip_files:
         raise FileNotFoundError(
@@ -93,12 +87,10 @@ def ensure_local_dataset(
     local_data_dir.mkdir(parents=True, exist_ok=True)
     local_zip = local_data_dir.parent / zip_path.name
 
-    # Copy archive to local SSD first to avoid slow Google Drive FUSE random reads
     if not local_zip.exists():
         print(f"Copying {zip_path.name} ({zip_path.stat().st_size / 1e9:.2f} GB) to local SSD...")
         shutil.copy(zip_path, local_zip)
 
-    # Extract all PNGs and CSVs onto local SSD
     print(f"Extracting {local_zip.name} to {local_data_dir}...")
     with zipfile.ZipFile(local_zip, "r") as zf:
         zf.extractall(local_data_dir)
@@ -123,7 +115,6 @@ def sync_github_repo(
     """Clone or pull the GitHub repository in Colab using GITHUB_TOKEN if configured."""
     repo_path = Path(repo_dir)
 
-    # Read PAT from Google Colab Secrets (fallback to environment variable if set)
     token = os.environ.get("GITHUB_TOKEN")
     if not token:
         try:

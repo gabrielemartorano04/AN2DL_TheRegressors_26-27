@@ -141,12 +141,10 @@ class RandomSkyPedestalGamma:
         if random.random() >= self.p:
             return tensor
         if random.random() < self.dark_prob:
-            # Dark-sky regime: subtract sky pedestal (~8..23 uint8) + mild contrast gamma stretch
             pedestal = random.uniform(0.03, 0.09)
             gamma = random.uniform(1.08, 1.38)
             out = torch.clamp((tensor - pedestal) / max(1.0 - pedestal, 0.5), 0.0, 1.0)
             return torch.clamp(out.pow(gamma), 0.0, 1.0)
-        # Bright-sky regime: mild background lift (~5..18 uint8) + gentle gamma compression
         lift = random.uniform(0.02, 0.07)
         gamma = random.uniform(0.86, 0.98)
         out = torch.clamp(tensor.pow(gamma) + lift, 0.0, 1.0)
@@ -257,7 +255,6 @@ class DeterministicShiftedTransform:
             raise ValueError(f"Unsupported DeterministicShiftedTransform version '{self.version}'. Expected 'v1' or 'v2'.")
 
     def _call_v1(self, img: Image.Image, idx: int) -> torch.Tensor:
-        # Derive deterministic per-sample RNGs so evaluation is identical across runs and num_workers
         rng = random.Random(self.seed + int(idx))
         torch_gen = torch.Generator().manual_seed(self.seed + int(idx) * 1009)
 
@@ -302,7 +299,6 @@ class DeterministicShiftedTransform:
         return TF.normalize(tensor, mean=self.mean, std=self.std)
 
     def _call_v2(self, img: Image.Image, idx: int) -> torch.Tensor:
-        # Derive deterministic per-sample RNGs so evaluation is identical across runs and num_workers
         rng = random.Random(self.seed + int(idx))
         torch_gen = torch.Generator().manual_seed(self.seed + int(idx) * 1009)
 
@@ -437,7 +433,6 @@ def build_transforms(
         # E03+ production preset tailored to forensic EDA shifts without hurting normal-color features:
         # 1) Exact D4 symmetries + reflect-padded continuous affine rotation/scale/shift (zero black corners)
         # 2) Mild photometric jitter (p=0.55) + full-wheel hue=0.50 color shift (p=0.40) for magenta/green/cyan test regime
-        # 3) Gaussian blur (p=0.25, sigma=0.4..1.8) for the ~7-10% smooth/blurred test images
         # 4) Per-channel RGB gain (0.70..1.30, p=0.45) + uniform RGB noise across all classes (breaks {2,3,5,6} shortcut)
         # 5) RandomErasing cutout (p=0.20) for occlusion/crop invariance
         train_tfms = transforms.Compose(
@@ -474,7 +469,6 @@ def build_transforms(
         # E06+ forensic-calibrated preset refined from test_forensic_stats & E05 insights:
         # 1) D4 symmetries + reflect-padded affine warp (zero artificial corner borders)
         # 2) Mild photometric jitter (p=0.50) + full-wheel hue=0.50 (p=0.30) + exact RandomChannelPermutation(p=0.15)
-        #    covering ~40.5% strong color/channel shifts (8x RBG/BRG prevalence in test) while keeping ~59.5% natural colors
         # 3) Higher Gaussian smoothing rate (p=0.40, sigma=0.30..1.65) matching globally 2.3x smoother test laplacian_var
         # 4) Moderated uniform RGB noise (p=0.25, std=0.01..0.06) to break {2,3,5,6} shortcut without blurring faint c0/c7 arms
         # 5) Mild RandomErasing (p=0.18) for occlusion robustness
@@ -514,7 +508,6 @@ def build_transforms(
         # 1) D4 symmetries + reflect-padded continuous affine warp
         # 2) Mild photometric jitter (p=0.50) + full-wheel hue=0.50 (p=0.30) + RandomChannelPermutation (p=0.15)
         # 3) Physical RandomDownscaleBlur (0.55..0.88x -> 256, p=0.30) + GaussianBlur (p=0.30, sigma=0.30..1.65)
-        #    covering ~51% smooth/defocused training views matching test's 50% laplacian_var < 712
         # 4) Gentle uniform RGB noise (p=0.20, std=0.01..0.05) + mild RandomErasing (p=0.15)
         train_tfms = transforms.Compose(
             [
@@ -551,7 +544,6 @@ def build_transforms(
     elif preset == "domain_shift_v5":
         # E11+ forensic-complete Noisy Student preset closing ALL 4 deficits discovered in E09b/E10:
         # 1) D4 symmetries + reflect-padded affine + RandomMultiScaleCrop (200..244px, p=0.35, ADVICE 29/11)
-        # 2) Extended physical RandomDownscaleBlur (0.35..0.88x = ~90..225px, p=0.35) covering the ~92.7px FFT cutoff
         #    on Test Ultra-Blurry (lap < 200, 9.4% of test) + mild GaussianBlur (p=0.25)
         # 3) GRB/GBR/BGR-biased RandomChannelPermutation (p=0.22) + hue=0.50 (p=0.30) + wider ChannelGain (0.68..1.32)
         #    directly targeting the -4.70% GRB/GBR/BGR performance gap (40.6% of test)

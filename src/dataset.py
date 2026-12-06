@@ -58,7 +58,6 @@ class GalaxyDataset(Dataset):
         return len(self.paths)
 
     def __getitem__(self, idx: int):
-        # Read from RAM cache when available, otherwise decode PNG from local SSD
         if self.images_array is not None:
             img = Image.fromarray(self.images_array[idx])
         else:
@@ -94,7 +93,6 @@ def load_frozen_folds(
     cross_fold_dups = int((folds_df.groupby("dup_group_id")["fold"].nunique() > 1).sum())
     assert cross_fold_dups == 0, f"Duplicate leakage detected across {cross_fold_dups} groups!"
 
-    # Attach fast local SSD image file paths
     train_dir = Path(local_data_dir) / "train"
     folds_df["path"] = folds_df["id"].apply(lambda img_id: str(train_dir / f"{img_id}.png"))
     return folds_df
@@ -106,7 +104,6 @@ def load_test_df(local_data_dir: Path = LOCAL_DATA_DIR) -> pd.DataFrame:
     sub_df = pd.read_csv(local_data_dir / "sample_submission.csv")
     assert len(sub_df) == NUM_TEST, f"Expected {NUM_TEST} test rows, got {len(sub_df)}"
 
-    # Attach fast local SSD test image paths
     test_dir = local_data_dir / "test"
     sub_df["path"] = sub_df["id"].apply(lambda img_id: str(test_dir / f"{img_id}.png"))
     return sub_df
