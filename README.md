@@ -206,6 +206,7 @@ python3 -m py_compile src/*.py
 <summary>Details on shared workflow & final delivery guidelines</summary>
 
 - Full technical decisions, Drive resource IDs, and competition compliance logs are tracked in [`docs/PROJECT_CONTEXT.md`](docs/PROJECT_CONTEXT.md) and [`docs/APPENDIX_B_AI_USAGE.md`](docs/APPENDIX_B_AI_USAGE.md).
-- For final competition delivery, package only **executed `.ipynb` notebooks** (with all cell outputs visible) and exclude `docs/ORAL_STUDY_GUIDE.md`.
+- **Overleaf Report Freeze (`Dec 6`):** All `E01–E15b` experiments, negative ablations, and figures are frozen and ready to draft now; the upcoming pure-CPU `E16` check (~2 min, run `Dec 6 evening / Dec 7 morning` once `ADVICE 06/12` full text drops — never left until `Dec 8`) only adds 1 final table row and 2–3 sentences locking our 2 Private-LB submissions.
+- For final competition delivery, package only **executed `.ipynb` notebooks** (with all cell outputs visible) and exclude `docs/ORAL_STUDY_GUIDE.md` and `docs/L4_GPU_OPTIMIZATION_GUIDE.md`.
 
 </details>
