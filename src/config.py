@@ -15,9 +15,7 @@ from typing import Any, Dict, List, Optional
 import numpy as np
 import torch
 
-# ==============================================================================
 # Competition Constants & Canonical Paths
-# ==============================================================================
 NUM_CLASSES = 10
 NUM_TRAIN = 4328
 NUM_TEST = 14736
@@ -122,7 +120,7 @@ def sync_github_repo(
     repo_slug: str = DEFAULT_GITHUB_SLUG,
     branch: str = "main",
 ) -> Path:
-    """Clone or pull the private GitHub repository in Colab using GITHUB_TOKEN from Colab Secrets."""
+    """Clone or pull the GitHub repository in Colab using GITHUB_TOKEN if configured."""
     repo_path = Path(repo_dir)
 
     # Read PAT from Google Colab Secrets (fallback to environment variable if set)

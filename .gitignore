@@ -1,7 +1,4 @@
-# ==============================================================================
-# Heavy Data, Model Checkpoints, Probabilities & Sensitive Credentials
-# (Stored on Google Drive only — NEVER commit to GitHub!)
-# ==============================================================================
+# Heavy data archives, dataset images, checkpoints & credentials
 *.zip
 *.tar
 *.tar.gz
@@ -13,6 +10,7 @@
 *.png
 !docs/figures/*.png
 *.jpg
+!docs/figures/*.jpg
 *.jpeg
 *.webp
 
