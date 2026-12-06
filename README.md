@@ -1,12 +1,12 @@
 # 🌌 Galaxy Morphology Classification — AN2DL Challenge (A.Y. 2026-2027)
 
-Deep learning pipeline for multi-class astronomical image classification (**10 galaxy morphology classes**, `256 × 256` RGB PNGs) built for the **AN2DL [2026-2027] Kaggle Challenge**. Starting from forensic data cleaning and domain-shift modeling up to **`v6.1/v7.2` high-res (`336–448 px`) semi-supervised `Large` & `DINOv3` backbones** (`MultiStage/Layer DenseHead` + `WSD Dynamic Cooldown`), **Nested-CV Linear `Prob-BMA` + Forensic Meta-Stacker v2**, and **Zero-Parameter Bayes-Optimal Weighted-F1**, our solution reached **`0.8866` Public LB (New All-Time Best, `0.33624` All-Time Lowest `NormNLL`)** (`0.8853` pure zero-extra-param `ProbBMA`, `0.8826` argmax, **`0.8843` (`E14b`) `#1` LB solo** & **`0.8823 / 0.8867 Norm` (`E14d @448`) `#1` CV solo**).
+Deep learning pipeline for multi-class astronomical image classification (**10 galaxy morphology classes**, `256 × 256` RGB PNGs) built for the **AN2DL [2026-2027] Kaggle Challenge**. Starting from forensic data cleaning and domain-shift modeling up to **`v6.1/v7.3` high-res (`336–448 px`) semi-supervised `Large`, `DINOv3`, and `PE-Core` backbones** (`MultiStage/Layer DenseHead` + `WSD Dynamic Cooldown`), **Full 8-View $D_8$ Diagonal TTA (`24v`)**, **Nested-CV Linear `Prob-BMA` + Forensic Meta-Stacker v2**, and **Zero-Parameter Bayes-Optimal Weighted-F1**, our solution reached **`0.8887` Public LB (New All-Time Best via `E15b_Core6_Top_MultiC123_a35_FullD8_StackerV2_BO`)**, **`0.8868`** Pure Zero-Extra-Param `ProbBMA_NoSW_BO` (`E15b_Pure5_V7_Elite_FullD8`), and **`0.8877` (`E14e PE-Core-L @336`) `#1` Single Model Ever (`NormNLL 0.35061 -> 0.34856` w/ $D_8$)**!
 
 - **University:** Politecnico di Milano — Department of Electronics, Information and Bioengineering (DEIB)
 - **Course:** Artificial Neural Networks and Deep Learning (AN2DL)
 - **Professors:** Prof. Giacomo Boracchi, Prof. Matteo Matteucci, Eugenio Lomurno, Alberto Archetti
 - **Team (`TheRegressors`):** [Gabriele Martorano](https://github.com/gabrielemartorano04), Ludovico Odoardi, Luca Lorusso, Daria Mangia
-- **Competition Standing:** **`0.8866` Public LB (New All-Time Best!)** via `E14d_Grand7_AllHiRes_LR_C002_WinLap_StackerV2_BO` (`0.8856` BO Clean / `0.8883` BO Norm / `0.8840` BO `ShV2` / **`0.33624` All-Time Lowest `NormNLL`**), **`0.8853`** Pure Zero-Extra-Param `Add5_PlusE14b_ProbBMA_NoSW_BO` (`0.8851` `Grand7`), **`0.8843` (`E14b`) `#1` LB solo**, and **`0.8823` Clean / `0.8867` Norm (`E14d @448`) `#1` CV solo**!
+- **Competition Standing:** **`0.8887` Public LB (New All-Time Best!)** via `E15b_Core6_Top_MultiC123_a35_FullD8_StackerV2_BO` (`NormNLL=0.33418`, `JointNLL=0.33944`, `BO_Norm=0.88672`, `BO_ShV2=0.88467`, `4/5` fold wins), **`0.8881`** `E14e_Core6_Top D4` (`NormNLL=0.33373`), **`0.8879`** `E15b_Grand8_AllHiRes FullD8`, **`0.8868`** Pure Zero-Extra-Param `E15b_Pure5_V7_Elite_FullD8_ProbBMA_NoSW_BO` (`BO_Clean=0.88368`, `Oracle=91.79%`), and **`0.8877` (`E14e`) `#1` Single Model Ever** (beating 7-model `E15a 0.8876` solo)!
 - **Main Technologies:** PyTorch, `timm`, `torchvision`, OpenCV, scikit-learn, SciPy, Google Colab Pro (`NVIDIA L4` / `A100`)
 
 ---
@@ -69,6 +69,7 @@ Exploratory visual inspection and DINOv2 embedding forensics (`01`–`02` notebo
 | **`E14b`** | `convnext_large.dinov3_lvd1689m` + `DenseHead` | Pure CNN (`7×7` DW) | Self-Sup `DINOv3 ViT-7B` Distill (`LVD-1689M`) | `384` | `198M+` | `4` stages `[3, 3, 27, 3]` + Multi-Stage `2688-d` | **`0.8806`** (`[0,398) 0.9608`) | **`0.8843`** |
 | **`E14c`** | `vit_large_patch16_dinov3.lvd1689m` + `DenseHead` | RoPE+Reg ViT (`SSL`) | Self-Sup `DINOv3` (`LVD-1689M`) | `384` | `303M+` | `24` RoPE + `4` Reg + `4`-blk Dense (`5120-d`) | `0.8775` (`NormNLL 0.3570`) | `0.8809` |
 | **`E14d`** | `eva02_large_patch14_448.mim_m38m_ft_in22k_in1k` + `DenseHead` | Global ViT (`RoPE+SwiGLU`, Native `448`) | `MIM-38M` + CLIP (`IN22k → 1k`) | `448` | `304M+` | `24` global blocks (`1,024` tokens) + `4`-blk Dense (`5120-d`) | **`0.8823`** (`Norm 0.8867` / `Hard4 0.8022`) | `0.8820` |
+| **`E14e`** | `vit_pe_core_large_patch14_336.fb` + `DenseHead` | Contrastive VLM (`Meta PE-Core`, Native `336`) | Contrastive VLM (`Meta Perception Encoder`) | `336` | `316.16M` | `24` RoPE blocks + `8`-head `attn_pool` + `4`-blk Dense (`5120-d`) | `0.8798` (**`NormNLL 0.35061`** -> `0.34856` w/ $D_8$) | **`0.8877` (`#1` Solo!)** |
 
 ![Model Comparison](docs/figures/architectures_comparison.png)
 
@@ -110,6 +111,13 @@ Exploratory visual inspection and DINOv2 embedding forensics (`01`–`02` notebo
 | **`E14d`** | **`v7.2` `EVA-02-Large @ Native 448 + DenseHead + WSD` (`#1` CV Solo, `Hard4=0.8022`, `Soup 4/5`)** | **`0.8823`** (`Norm 0.8867`) | `0.3585` | `0.8820` |
 | **`E14d_bma_bo`** | **7-Model `Grand7_AllHiRes` Pure `ProbBMA_NoSW + BO` (`Oracle=92.57%`, `ShV2_BO=0.8837`)** | `0.8832` (`Norm 0.8867`) | `0.3404` | `0.8851` |
 | **`E14d_stack_bo`** | **7-Model `Grand7_AllHiRes` `StackerV2 (WinLap, No-bg_r) + BO` (`ShV2_BO=0.8840`)** | **`0.8856`** (`Norm 0.8883`) | **`0.3362`** | **`0.8866`** |
+| **`E15a_d4d8_stk`** | **Zero-Retrain `Grand7 D4+D8` 4-view Diagonal TTA (`5/5` hit `a=0.35`) `StackerV2 + BO`** | `0.8842` (`Norm 0.8876`) | **`0.3362`** (`JointNLL 0.3418`) | **`0.8876`** |
+| **`E14e`** | **`v7.3` `Meta PE-Core-Large @336 + DenseHead + WSD` (`NonGRB=0.8992`, broke echo chamber!)** | `0.8798` (`Norm 0.8820`) | **`0.3506`** (`#1` solo NLL) | **`0.8877` (`#1` Solo!)** |
+| **`E14e_bma_bo`** | **`Core6_Top` Pure `ProbBMA_NoSW + BO` (`E14e=25.2%`, `ShV2_BO=0.88462`, `D4`-only)** | `0.8833` (`Norm 0.8864`) | `0.3384` | **`0.8865`** |
+| **`E14e_stack_bo`** | **`Core6_Top` `LR_C003_WinLap_StackerV2 + BO` (`JointNLL=0.33966`, `D4`-only)** | `0.8829` (`Norm 0.8867`) | **`0.3337`** | **`0.8881`** |
+| **`E15b_bma_bo`** | **`Pure5_V7_Elite` Full 8-View $D_8$ (`24v`) Pure `ProbBMA_NoSW + BO` (`Oracle=91.79%`)** | `0.8837` (`Norm 0.8860`) | `0.3388` (`JointNLL 0.3436`) | **`0.8868` (`#1` Pure!)** |
+| **`E15b_grand8_stk`** | **`Grand8_AllHiRes` Full 8-View $D_8$ `LR_C003_a30 StackerV2 + BO` (`Oracle=92.54%`)** | `0.8828` (`Norm 0.8858`) | `0.3342` (`JointNLL 0.3395`) | `0.8879` |
+| **`E15b_core6_stk`** | **`Core6_Top` Full 8-View $D_8$ (`24v`) `MultiC123_a35 StackerV2 + BO` (`BO_ShV2=0.88467`)** | `0.8827` (**`Norm 0.8867`**) | **`0.3342`** (`JointNLL 0.3394`) | **`0.8887`** |
 
 ![Experiment Progression](docs/figures/experiment_progression.png)
 
