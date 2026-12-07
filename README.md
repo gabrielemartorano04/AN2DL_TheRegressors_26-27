@@ -49,9 +49,9 @@ Exploratory visual analysis and DINOv2 embedding forensics (`01`–`02` notebook
 
 | ID | Backbone (`timm`) | Res. | Params | Pretraining | Clean OOF | NormNLL ($D_4 \to D_8$) | Solo LB |
 | :--- | :--- | :---: | :---: | :--- | :---: | :---: | :---: |
-| **`E12d`** | `convnext_large_mlp.clip_laion2b...` | `384` | `200M` | `LAION-2B CLIP` | `0.8716` | `0.3573 → 0.3549` | `0.8772` |
-| **`E13d`** | `vit_so400m_patch16_siglip_384.v2_webli` | `384` | `413M` | `WebLI-10B` | `0.8790` | `0.3591 → 0.3596` | `0.8818` |
-| **`E14b`** | `convnext_large.dinov3_lvd1689m` | `384` | `198M` | `LVD-1689M (7B)` | `0.8806` | `0.3602 → 0.3575` | `0.8843` |
+| **`E12d`** | `convnext_large_mlp.clip_laion2b...` | `384` | `199M` | `LAION-2B CLIP` | `0.8716` | `0.3573 → 0.3549` | `0.8772` |
+| **`E13d`** | `vit_so400m_patch16_siglip_384.v2_webli` | `384` | `428M` | `WebLI-10B` | `0.8790` | `0.3591 → 0.3596` | `0.8818` |
+| **`E14b`** | `convnext_large.dinov3_lvd1689m` | `384` | `196M` | `LVD-1689M (7B)` | `0.8806` | `0.3602 → 0.3575` | `0.8843` |
 | **`E14c`** | `vit_large_patch16_dinov3.lvd1689m` | `384` | `303M` | `LVD-1689M SSL` | `0.8775` | `0.3570 → 0.3547` | `0.8809` |
 | **`E14d`** | `eva02_large_patch14_448.mim_m38m...` | `448` | `304M` | `MIM-38M + CLIP` | **`0.8823`** | `0.3585 → 0.3576` | `0.8820` |
 | **`E14e`** | `vit_pe_core_large_patch14_336.fb` | `336` | `316M` | `Meta PE-Core` | `0.8798` | **`0.3506 → 0.3492`** | **`0.8877`** |
@@ -90,6 +90,19 @@ Exploratory visual analysis and DINOv2 embedding forensics (`01`–`02` notebook
 Out-of-fold error analysis of `E16 Slot 1` (`Core6 LR WinLap`) on the `3,995`-image clean validation pool (`0.8813` Weighted F1, `0.8643` Macro F1) shows **463 total errors (11.59%)**, of which **426 (92.01%)** involve the ambiguous Hard-4 spiral subgroup `{C0, C5, C6, C7}` (`C6 → C5`: 57, `C0 → C7`: 41, `C5 → C6`: 37, `C6 → C7`: 35). All six remaining morphology classes achieve at least `0.875` F1 (`0.934`–`0.957` across C1, C2, C3, C8, and C9).
 
 ![Confusion Matrix and Per-Class F1](docs/figures/fig_confusion_perclass_e16.png)
+
+---
+
+## How to Read This Codebase
+
+- **Shared Python Package (`src/`):** Contains all reusable logic imported by the notebooks: [`config.py`](src/config.py) (seeding, AMP/`bfloat16` & GPU tier detection, local SSD dataset unpacking), [`dataset.py`](src/dataset.py) (RAM image preloading & `folds.csv` leakage validation), [`augmentations.py`](src/augmentations.py) (domain-shift transforms, `ShiftedVal_v2`, and $D_4$ TTA), [`explainability.py`](src/explainability.py) (Augmented $D_4$ Grad-CAM & Nested-CV temperature scaling), [`ensembling.py`](src/ensembling.py) (BFGS NLL optimization & gating/blending helpers), [`metrics.py`](src/metrics.py) (Weighted F1, OOF diagnostics & confusion matrices), and [`build_frozen_folds.py`](src/build_frozen_folds.py) (generates [`splits/folds.csv`](splits/folds.csv)).
+- **Chronological Notebook Roadmap (`notebooks/01..33`, 35 fully executed notebooks):**
+  1. **EDA & Forensics (`01`–`02`):** Exploratory visual/statistical domain-shift analysis and DINOv2 embedding forensics (`332` outlier exclusion, duplicate clustering at $\cos \ge 0.990$).
+  2. **Baselines, Domain Shift & Base Quartet (`03_E01`–`12_E10`):** Unfiltered/cleaned ConvNeXt-Small (`E01`–`E03`), Grad-CAM audit (`E04`), base-scale diverse backbones (`E05`–`E09b`), and multiscale teacher pseudo-label generation (`E10`).
+  3. **Large Noisy Students, WSD & Stacking (`13_E11a`–`25_E14a`):** Iterative self-training across Large backbones (`E11`–`E12`), Bayes-optimal Weighted-F1 inference (`E13a`), `MultiLayerDenseHead` + WSD training (`E13d`), and calibrated logistic stacking (`E14a`).
+  4. **Final `Core6` & `AIMv2` Pillar Training (`20_E12d`, `24_E13d`, `26_E14b`–`29_E14e`, `32_E15c`):** Training notebooks for the seven high-resolution student models feeding the final ensemble.
+  5. **Diagonal $D_8$ Fusion & Final Two-Slot Selection (`30_E15a`, `31_E15b`, `33_E16`):** 24-view $D_4+D_8$ inference, meta-stacking (`StackerV2`), and final Private-LB two-slot hedging (`E16`).
+- **Reproducibility & Artifact Loading:** All 35 notebooks retain full cell execution outputs (training curves, OOF Weighted-F1/NLL tables, and diagnostic plots). Saved per-fold checkpoints and `.npy` probability caches live on Google Drive (`05_experiments/`), while every training and inference script needed to reproduce them from scratch is included in `notebooks/` and `src/`.
 
 ---
 
