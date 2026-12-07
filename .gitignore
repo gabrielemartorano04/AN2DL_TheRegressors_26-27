@@ -8,9 +8,9 @@
 
 # Dataset images & generated diagnostic grids (large binaries)
 *.png
-!docs/figures/*.png
+!results/figures/*.png
 *.jpg
-!docs/figures/*.jpg
+!results/figures/*.jpg
 *.jpeg
 *.webp
 
@@ -31,7 +31,7 @@ kaggle.json
 
 # Local scratch mirrors & temporary helper scripts
 eda_outputs/
-experiments/
+/experiments/
 data/
 submissions/
 _build_*.py
