@@ -2,10 +2,10 @@
 
 [![PyTorch](https://img.shields.io/badge/PyTorch-2.14.1%2Bcu130-ee4c2c?logo=pytorch&logoColor=white)](https://pytorch.org/)
 [![timm](https://img.shields.io/badge/timm-1.0.31-blue)](https://github.com/huggingface/pytorch-image-models)
-[![Public LB](https://img.shields.io/badge/Kaggle%20Public%20LB-0.8887-1f4e79)](report/AN2DL_TheRegressors_Report.pdf)
+[![Public LB](https://img.shields.io/badge/Kaggle%20Public%20LB-0.8888-1f4e79)](report/AN2DL_TheRegressors_Report.pdf)
 [![Report](https://img.shields.io/badge/Technical%20Report-PDF-166534)](report/AN2DL_TheRegressors_Report.pdf)
 
-End-to-end deep learning pipeline for 10-class galaxy morphology classification (`256×256` RGB images) developed for the **Artificial Neural Networks and Deep Learning (AN2DL) 2026–2027 Challenge** at Politecnico di Milano (DEIB). Combining forensic data cleaning, domain-shift augmentation, **Warmup–Stable–Decay (WSD)** multi-layer fine-tuning, iterative **Noisy Student** self-training across six diverse vision and vision-language backbones (**Core6**: `ConvNeXt-Large CLIP`, `SigLIP 2`, `DINOv3 ConvNeXt-L & ViT-L`, `EVA-02-Large @448`, `PE-Core-Large @336`), **24-view $D_4+D_8$ Test-Time Augmentation**, calibrated stacking (**StackerV2**), and **zero-parameter Bayes-optimal Weighted-F1 decision inference**, our solution reached **0.8887 Public LB** (`0.8827` Clean OOF Weighted F1, `0.3394` JointNLL) and **0.8877 solo LB** with `PE-Core-Large`.
+End-to-end deep learning pipeline for 10-class galaxy morphology classification (`256×256` RGB images) developed for the **Artificial Neural Networks and Deep Learning (AN2DL) 2026–2027 Challenge** at Politecnico di Milano (DEIB). Combining forensic data cleaning, domain-shift augmentation, **Warmup–Stable–Decay (WSD)** multi-layer fine-tuning, iterative **Noisy Student** self-training across seven diverse vision and vision-language paradigms (`ConvNeXt-Large CLIP`, `SigLIP 2`, `DINOv3 ConvNeXt-L & ViT-L`, `EVA-02-Large @448`, `PE-Core-Large @336`, and Apple `AIMv2-Large @336`), Pareto-constrained **24-view $D_4+D_8$ Test-Time Augmentation**, calibrated stacking (**StackerV2**), and **zero-parameter Bayes-optimal Weighted-F1 decision inference**, our final two-slot **E16** selection reached **0.8888 Public LB** (`JointNLL = 0.33929`, `ECE = 0.0158`) alongside a **0.8888 Public LB** zero-forensic orthogonal hedge.
 
 - **Institution:** Politecnico di Milano — Department of Electronics, Information and Bioengineering (DEIB)
 - **Course:** Artificial Neural Networks and Deep Learning (A.Y. 2026–2027)
@@ -41,24 +41,25 @@ Exploratory visual analysis and DINOv2 embedding forensics (`01`–`02` notebook
 - **Domain-Shift Training (`E03+`):** Reflect-padded affine transforms, center-preserving multiscale crops, physical bilinear/bicubic downscale blur, channel permutations, full-wheel hue shifts, sky-pedestal gamma jitter, additive noise, label smoothing, and exponential moving average (`EMA`) weights.
 - **Architectural & Pretraining Diversity:** Combined CNNs, hierarchical Transformers, masked-image-modeling ViTs, and general-purpose contrastive VLMs using strictly general-domain `timm` pretraining (zero external astronomy datasets or space-specific weights).
 - **WSD Schedule & Noisy-Label Defenses (`E13d–E14e`):** `MultiLayerDenseHead` fusing intermediate blocks with final features, Warmup–Stable–Decay (`WSD`) learning rate schedule with `JointNLL`-triggered 3-epoch cosine cooldown (`23–26` epochs), top-4 greedy EMA weight soups, confident-learning sample down-weighting, and smoothed soft pseudo-labels (`14,731` unlabeled test images, excluding five blank/extreme frames).
-- **24-View $D_4+D_8$ TTA & Calibrated Stacking (`E15a–E15b`):** Combines 16 multiscale dihedral ($D_4$) views with 8 full diagonal ($D_8$) views via linear probability-space fusion, temperature scaling, Winsorized (`5th–95th` percentile) $\log(1+\mathrm{lap})$ covariates in `StackerV2` (dropping OOD `bg_r_med`), and zero-parameter Bayes-optimal Weighted-F1 inference.
+- **24-View $D_4+D_8$ TTA, Pareto Fusion & Two-Slot Selection (`E15a–E16`):** Combines 16 multiscale dihedral ($D_4$) views with 8 full diagonal ($D_8$) views under fold-wise Pareto `JointNLL` gating (`7/7` backbones adopted), temperature scaling, Winsorized (`5th–95th` percentile) $\log(1+\mathrm{lap})$ covariates in `StackerV2` (dropping OOD `bg_r_med`), zero-parameter Bayes-optimal Weighted-F1 inference (`d = 1.00`), and a 44-candidate 4-family meta-tournament selecting complementary primary (`WinLap`) and zero-forensic hedge (`NoFor`) Private-LB slots.
 
 ---
 
-## Core6 Model Architectures (`E15b`)
+## Core7 High-Resolution Backbones (`E15b–E16`)
 
 | ID | Backbone (`timm`) | Res. | Params | Pretraining | Clean OOF | NormNLL ($D_4 \to D_8$) | Solo LB |
 | :--- | :--- | :---: | :---: | :--- | :---: | :---: | :---: |
-| **`E12d`** | `convnext_large_mlp.clip_laion2b...` | `384` | `200M` | `LAION-2B CLIP` | `0.8716` | `0.3573 → 0.3555` | `0.8772` |
-| **`E13d`** | `vit_so400m_patch16_siglip_384.v2_webli` | `384` | `413M` | `WebLI-10B` | `0.8790` | `0.3591 → 0.3588` | `0.8818` |
-| **`E14b`** | `convnext_large.dinov3_lvd1689m` | `384` | `198M` | `LVD-1689M (7B)` | `0.8806` | `0.3602 → 0.3576` | `0.8843` |
-| **`E14c`** | `vit_large_patch16_dinov3.lvd1689m` | `384` | `303M` | `LVD-1689M SSL` | `0.8775` | `0.3570 → 0.3546` | `0.8809` |
-| **`E14d`** | `eva02_large_patch14_448.mim_m38m...` | `448` | `304M` | `MIM-38M + CLIP` | **`0.8823`** | `0.3585 → 0.3572` | `0.8820` |
-| **`E14e`** | `vit_pe_core_large_patch14_336.fb` | `336` | `316M` | `Meta PE-Core` | `0.8798` | **`0.3506 → 0.3493`** | **`0.8877`** |
+| **`E12d`** | `convnext_large_mlp.clip_laion2b...` | `384` | `200M` | `LAION-2B CLIP` | `0.8716` | `0.3573 → 0.3549` | `0.8772` |
+| **`E13d`** | `vit_so400m_patch16_siglip_384.v2_webli` | `384` | `413M` | `WebLI-10B` | `0.8790` | `0.3591 → 0.3596` | `0.8818` |
+| **`E14b`** | `convnext_large.dinov3_lvd1689m` | `384` | `198M` | `LVD-1689M (7B)` | `0.8806` | `0.3602 → 0.3575` | `0.8843` |
+| **`E14c`** | `vit_large_patch16_dinov3.lvd1689m` | `384` | `303M` | `LVD-1689M SSL` | `0.8775` | `0.3570 → 0.3547` | `0.8809` |
+| **`E14d`** | `eva02_large_patch14_448.mim_m38m...` | `448` | `304M` | `MIM-38M + CLIP` | **`0.8823`** | `0.3585 → 0.3576` | `0.8820` |
+| **`E14e`** | `vit_pe_core_large_patch14_336.fb` | `336` | `316M` | `Meta PE-Core` | `0.8798` | **`0.3506 → 0.3492`** | **`0.8877`** |
+| **`E15c`** | `aimv2_large_patch14_336.apple_pt_dist` | `336` | `310M` | `Autoreg. AIMv2` | `0.8731` | `0.3668 → 0.3667` | `0.8818` |
 
 ---
 
-## Key Experimental Milestones (`E01 → E15b`)
+## Key Experimental Milestones (`E01 → E16`)
 
 | Milestone | Description | Offline Clean W-F1 | Public LB |
 | :--- | :--- | :---: | :---: |
@@ -75,18 +76,20 @@ Exploratory visual analysis and DINOv2 embedding forensics (`01`–`02` notebook
 | **`E14a / E14d`** | Linear Prob-BMA + calibrated logistic `StackerV2` (7 models) | `0.8830 → 0.8856` | `0.8865 → 0.8866` |
 | **`E15a`** | Zero-retrain 4-view diagonal $D_8$ TTA on 5 backbones | `0.8842` | `0.8876` |
 | **`E14e`** | `PE-Core-Large @336` + `Core6` $D_4$ `StackerV2` | `0.8829` (`0.8798` solo) | `0.8881` (`0.8877` solo) |
-| **`E15b Pure5`** | Five-model zero-extra-param `ProbBMA` (`24v D4+D8`) | `0.8837` | `0.8868` |
-| **`E15b Core6`** | **`Core6` `24v D4+D8` Linear Blend + `StackerV2` + Bayes-Opt W-F1** | `0.8827` | **`0.8887`** |
+| **`E15b Core6`** | `Core6` `24v D4+D8` Linear Blend + `StackerV2` + Bayes-Opt W-F1 | `0.8827` | `0.8887` |
+| **`E15c Core7`** | `AIMv2-Large @336` Gen-10 student (`Core7` `24v` `StackerV2`) | `0.8826` (`0.8731` solo) | `0.8887` (`0.8818` solo) |
+| **`E16 Slot 1`** | **`Core6` Pareto-`24v` `LR WinLap` ($C=0.03, a=0.30$) + BO ($d=1.00$)** | `0.8813` | **`0.8888`** |
+| **`E16 Slot 2`** | **`Core6` Pareto-`24v` Zero-Forensic `LR NoFor` Hedge + BO ($d=1.00$)** | `0.8816` | **`0.8888`** |
 
-![Validation and Leaderboard Progression](docs/figures/fig_progression_e01_e15b.png)
+![Validation and Leaderboard Progression](docs/figures/fig_progression_e01_e16.png)
 
 ---
 
 ## Error Analysis
 
-Out-of-fold error analysis of `E15b Core6` on the `3,995`-image clean validation pool (`0.8827` Weighted F1, `0.8665` Macro F1) shows **458 total errors (11.46%)**, of which **423 (92.36%)** involve the ambiguous Hard-4 spiral subgroup `{C0, C5, C6, C7}` (`C6 → C5`: 57, `C0 → C7`: 40, `C5 → C6`: 37, `C7 → C0`: 28). All six remaining morphology classes exceed `0.883` F1 (reaching `0.955`–`0.961` on Classes 2 and 9).
+Out-of-fold error analysis of `E16 Slot 1` (`Core6 LR WinLap`) on the `3,995`-image clean validation pool (`0.8813` Weighted F1, `0.8643` Macro F1) shows **463 total errors (11.59%)**, of which **426 (92.01%)** involve the ambiguous Hard-4 spiral subgroup `{C0, C5, C6, C7}` (`C6 → C5`: 57, `C0 → C7`: 41, `C5 → C6`: 37, `C6 → C7`: 35). All six remaining morphology classes achieve at least `0.875` F1 (`0.934`–`0.957` across C1, C2, C3, C8, and C9).
 
-![Confusion Matrix and Per-Class F1](docs/figures/fig_confusion_perclass_e15b.png)
+![Confusion Matrix and Per-Class F1](docs/figures/fig_confusion_perclass_e16.png)
 
 ---
 
@@ -111,10 +114,10 @@ Out-of-fold error analysis of `E15b Core6` on the `3,995`-image clean validation
 ├── splits/
 │   └── folds.csv                                         # Leakage-free 5-fold CV split
 ├── results/
-│   ├── auto_runs_log.csv                                 # Chronological E01..E15b experiment ledger
+│   ├── auto_runs_log.csv                                 # Chronological E01..E16 experiment ledger
 │   ├── eda/                                              # KS drift tables & forensic JSON summaries
 │   └── E*/                                               # Per-experiment config.json & metrics.json
-└── notebooks/                                            # 33 executed Colab/Jupyter notebooks (01..31)
+└── notebooks/                                            # 35 executed Colab/Jupyter notebooks (01..33)
 ```
 
 ---
@@ -128,4 +131,4 @@ Out-of-fold error analysis of `E15b Core6` on the `3,995`-image clean validation
    pip install -r requirements.txt
    python3 -m py_compile src/*.py
    ```
-2. **Executed Notebooks (`notebooks/01..31`):** All 33 notebooks preserve full cell execution outputs (training curves, OOF Weighted-F1/NLL tables, Grad-CAM maps, and confusion matrices) and can be re-run end-to-end on Google Colab (`L4` / `A100`) with the competition archive placed in `01_data/`.
+2. **Executed Notebooks (`notebooks/01..33`):** All 35 notebooks preserve full cell execution outputs (training curves, OOF Weighted-F1/NLL tables, Grad-CAM maps, confusion matrices, and the pure-CPU `E16` two-slot selection tournament) and can be re-run end-to-end on Google Colab (`L4` / `A100` for training, standard `CPU` for `33_E16`) with the competition archive placed in `01_data/`.
