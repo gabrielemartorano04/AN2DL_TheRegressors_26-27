@@ -7,7 +7,7 @@ By pairing DINOv2 embedding forensics and domain-shift augmentation with **Warmu
 * **University:** Politecnico di Milano — Department of Electronics, Information and Bioengineering (DEIB)
 * **Course:** Artificial Neural Networks and Deep Learning (AN2DL)
 * **Team:** TheRegressors
-* **Authors:** [Luca Lorusso](https://github.com/Luc4Lo), Daria Mangia, [Gabriele Martorano](https://github.com/gabrielemartorano04), and Ludovico Odoardi
+* **Authors:** [Luca Lorusso](https://github.com/Luc4Lo), [Daria Mangia](https://github.com/dariamangia), [Gabriele Martorano](https://github.com/gabrielemartorano04), and [Ludovico Odoardi](https://github.com/LudovicoOdo)
 * **Technical Report:** [`AN2DL_TheRegressors_Report.pdf`](AN2DL_TheRegressors_Report.pdf)
 * **Best Result:** **0.8888** Kaggle Public LB (`#2 / 174 teams`, `JointNLL = 0.33929`, `ECE = 0.0158`)
 
