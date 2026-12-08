@@ -6,6 +6,7 @@ By pairing DINOv2 embedding forensics and domain-shift augmentation with **Warmu
 
 * **University:** Politecnico di Milano — Department of Electronics, Information and Bioengineering (DEIB)
 * **Course:** Artificial Neural Networks and Deep Learning (AN2DL)
+* **Professors:** Prof. Matteo Matteucci, Prof. Giacomo Boracchi, Dr. Eugenio Lomurno, Dr. Alberto Archetti
 * **Team:** TheRegressors
 * **Authors:** [Luca Lorusso](https://github.com/Luc4Lo), [Daria Mangia](https://github.com/dariamangia), [Gabriele Martorano](https://github.com/gabrielemartorano04), and [Ludovico Odoardi](https://github.com/LudovicoOdo)
 * **Technical Report:** [`AN2DL_TheRegressors_Report.pdf`](AN2DL_TheRegressors_Report.pdf)
@@ -72,7 +73,6 @@ Exploratory analysis and DINOv2 embedding clustering (`notebooks/01_eda_and_fore
 │   ├── 04_dense_wsd_students/                           # 24–29: E13d–E14e WSD + MultiLayerDenseHead Core6 pillars
 │   └── 05_d8_tta_aimv2_and_final_selection/             # 30–33: E15a–E15c diagonal D8 / AIMv2 & E16 final two-slot tournament
 └── results/
-    ├── auto_runs_log.csv                                # Chronological E01–E16 experiment ledger (85 logged runs)
     ├── eda/                                             # KS domain-shift table & forensic JSON summaries
     ├── experiments/                                     # Per-experiment config.json, metrics.json & runtime logs (E01–E16)
     └── figures/                                         # Report figures (Grad-CAM, pipeline, progression & confusion matrix)
