@@ -2,7 +2,7 @@
 
 This repository contains the official technical report [`AN2DL_TheRegressors_Report.pdf`](AN2DL_TheRegressors_Report.pdf), modular PyTorch codebase, and 35 executed notebooks developed by **Team TheRegressors** for the **Artificial Neural Networks and Deep Learning (AN2DL) 2026–2027 Image Classification Challenge** at Politecnico di Milano. The task classifies `256×256` RGB telescope captures into **10 galaxy morphology classes** from 4,328 labeled training images and 14,736 unlabeled test images evaluated by **Support-Weighted F1**.
 
-By pairing DINOv2 embedding forensics and domain-shift augmentation with **Warmup–Stable–Decay (WSD)** multi-layer fine-tuning, iterative **Noisy Student** self-training across seven distinct vision and vision-language paradigms (`ConvNeXt-Large CLIP`, `SigLIP 2`, `DINOv3 ConvNeXt-L & ViT-L`, `EVA-02-Large @448`, `PE-Core-Large @336`, and Apple `AIMv2-Large @336`), Pareto-constrained **24-view $D_4+D_8$ Test-Time Augmentation**, calibrated stacking (`StackerV2`), and zero-parameter **Bayes-optimal Weighted-F1 inference**, our final dual-slot **E16** selection achieved **0.8888 Public LB** (#2 / 174 teams).
+By pairing DINOv2 embedding forensics and domain-shift augmentation with **Warmup–Stable–Decay (WSD)** multi-layer fine-tuning, iterative **Noisy Student** self-training across seven distinct vision and vision-language paradigms (`ConvNeXt-Large CLIP`, `SigLIP 2`, `DINOv3 ConvNeXt-L & ViT-L`, `EVA-02-Large @448`, `PE-Core-Large @336`, and Apple `AIMv2-Large @336`), Pareto-constrained **24-view $D_4+D_8$ Test-Time Augmentation**, calibrated stacking (`StackerV2`), and zero-parameter **Bayes-optimal Weighted-F1 inference**, our final dual-slot **E16** selection achieved **0.8895 Private LB** (**#2 / 176 teams**, `0.8888` Public LB, zero rank shakeup).
 
 * **University:** Politecnico di Milano — Department of Electronics, Information and Bioengineering (DEIB)
 * **Course:** Artificial Neural Networks and Deep Learning (AN2DL)
@@ -10,7 +10,7 @@ By pairing DINOv2 embedding forensics and domain-shift augmentation with **Warmu
 * **Team:** TheRegressors
 * **Authors:** [Luca Lorusso](https://github.com/Luc4Lo), [Daria Mangia](https://github.com/dariamangia), [Gabriele Martorano](https://github.com/gabrielemartorano04), and [Ludovico Odoardi](https://github.com/LudovicoOdo)
 * **Technical Report:** [`AN2DL_TheRegressors_Report.pdf`](AN2DL_TheRegressors_Report.pdf)
-* **Best Result:** **0.8888** Kaggle Public LB (`#2 / 174 teams`, `JointNLL = 0.33929`, `ECE = 0.0158`)
+* **Best Result:** **0.8895** Kaggle Private LB (**#2 / 176 teams**, `0.8888` Public LB, `+0.0007` generalization lift, `JointNLL = 0.33929`, `ECE = 0.0158`)
 
 ---
 
@@ -101,7 +101,7 @@ Exploratory analysis and DINOv2 embedding clustering (`notebooks/01_eda_and_fore
 
 ### Core7 High-Resolution Backbones (E12d–E15c)
 
-| ID | Backbone (`timm`) | Res. | Params | Pretraining | Clean OOF | NormNLL ($D_4 \to D_8$) | Solo LB |
+| ID | Backbone (`timm`) | Res. | Params | Pretraining | Clean OOF | NormNLL ($D_4 \to D_8$) | Solo Public LB |
 | :--- | :--- | :---: | :---: | :--- | :---: | :---: | :---: |
 | **`E12d`** | `convnext_large_mlp.clip_laion2b...` | `384` | `199M` | `LAION-2B CLIP` | `0.8716` | `0.3573 → 0.3549` | `0.8772` |
 | **`E13d`** | `vit_so400m_patch16_siglip_384.v2_webli` | `384` | `428M` | `WebLI-10B` | `0.8790` | `0.3591 → 0.3596` | `0.8818` |
@@ -113,25 +113,27 @@ Exploratory analysis and DINOv2 embedding clustering (`notebooks/01_eda_and_fore
 
 ### Experimental Progression (E01 → E16)
 
-| Milestone | Description | Offline Clean W-F1 | Public LB |
-| :--- | :--- | :---: | :---: |
-| **`E01`** | Baseline `ConvNeXt-Small @256` on unfiltered training folds | `0.8376 ± 0.0115` | `0.8289` |
-| **`E02a`** | Cleaned training folds (`3,989` images, uniform weights) | `0.8436 ± 0.0132` | `0.8301` |
-| **`E02b`** | Inverse duplicate-group weighting *(rejected ablation)* | `0.8391 ± 0.0094` | `0.8274` |
-| **`E03`** | Domain-shift recipe + EMA + 8-view $D_4$ TTA | `0.8549 ± 0.0088` | `0.8619` |
-| **`E05 / E09`** | `EVA-02-Base @336` (MixUp removed in `E09`) | `0.8434 → 0.8528` | `0.8533 → 0.8619` |
-| **`E09 ens4`** | Four-architecture base quartet (`E06 + E07 + E08 + E09`) | `0.8658 ± 0.0117` | `0.8713` |
-| **`E10`** | Multiscale teacher exporting `14,731` soft pseudo-labels | `0.8634` | `0.8721` |
-| **`E12a / E12d`** | Four-Large Noisy Student quartet (`384 px` CLIP upgrade) | `0.8757 → 0.8770` | `0.8789 → 0.8793` |
-| **`E13a`** | Zero-parameter Bayes-optimal Weighted-F1 decision rule | `0.8801` | `0.8811` |
-| **`E13d`** | Regularized quartet (`SigLIP 2 @384`, DenseHead, WSD) | `0.8841` | `0.8840` |
-| **`E14a / E14d`** | Linear Prob-BMA + calibrated logistic `StackerV2` (7 models) | `0.8830 → 0.8856` | `0.8865 → 0.8866` |
-| **`E15a`** | Zero-retrain 4-view diagonal $D_8$ TTA on 5 backbones | `0.8842` | `0.8876` |
-| **`E14e`** | `PE-Core-Large @336` (`0.8877` solo) + `Core6` $D_4$ `StackerV2` | `0.8829` | `0.8881` |
-| **`E15b Core6`** | `Core6` `24v D4+D8` linear blend + `StackerV2` + Bayes-Opt W-F1 | `0.8827` | `0.8887` |
-| **`E15c Core7`** | `AIMv2-Large @336` Gen-10 student (`Core7` `24v` `StackerV2`) | `0.8826` | `0.8887` |
-| **`E16 Slot 1`** | **`Core6` Pareto-`24v` `LR WinLap` ($C=0.03, a=0.30$) + BO ($d=1.00$)** | `0.8813` | **`0.8888`** |
-| **`E16 Slot 2`** | **`Core6` Pareto-`24v` Zero-Forensic `LR NoFor` Hedge + BO ($d=1.00$)** | `0.8816` | **`0.8888`** |
+| Milestone | Description | Offline Clean W-F1 | Public LB | Private LB |
+| :--- | :--- | :---: | :---: | :---: |
+| **`E01`** | Baseline `ConvNeXt-Small @256` on unfiltered training folds | `0.8376 ± 0.0115` | `0.8289` | `0.8340` |
+| **`E02a`** | Cleaned training folds (`3,989` images, uniform weights) | `0.8436 ± 0.0132` | `0.8301` | `0.8270` |
+| **`E02b`** | Inverse duplicate-group weighting *(rejected ablation)* | `0.8391 ± 0.0094` | `0.8274` | `0.8267` |
+| **`E03`** | Domain-shift recipe + EMA + 8-view $D_4$ TTA | `0.8549 ± 0.0088` | `0.8619` | `0.8645` |
+| **`E05 / E09`** | `EVA-02-Base @336` (MixUp removed in `E09`) | `0.8434 → 0.8528` | `0.8533 → 0.8619` | `0.8563 → 0.8654` |
+| **`E09 ens4`** | Four-architecture base quartet (`E06 + E07 + E08 + E09`) | `0.8658 ± 0.0117` | `0.8713` | `0.8715` |
+| **`E10`** | Multiscale teacher exporting `14,731` soft pseudo-labels | `0.8634` | `0.8721` | `0.8716` |
+| **`E12a / E12d`** | Four-Large Noisy Student quartet (`384 px` CLIP upgrade) | `0.8757 → 0.8770` | `0.8789 → 0.8793` | `0.8801 → 0.8829` |
+| **`E13a`** | Zero-parameter Bayes-optimal Weighted-F1 decision rule | `0.8801` | `0.8811` | `0.8835` |
+| **`E13d`** | Regularized quartet (`SigLIP 2 @384`, DenseHead, WSD) | `0.8841` | `0.8840` | `0.8861` |
+| **`E14a / E14d`** | Linear Prob-BMA + calibrated logistic `StackerV2` (7 models) | `0.8830 → 0.8856` | `0.8865 → 0.8866` | `0.8867 → 0.8876` |
+| **`E15a`** | Zero-retrain 4-view diagonal $D_8$ TTA on 5 backbones | `0.8842` | `0.8876` | `0.8883` |
+| **`E14e`** | `PE-Core-Large @336` (`0.8877` solo) + `Core6` $D_4$ `StackerV2` | `0.8829` | `0.8881` | `0.8883` |
+| **`E15b Core6`** | `Core6` `24v D4+D8` linear blend + `StackerV2` + Bayes-Opt W-F1 | `0.8827` | `0.8887` | `0.8896` |
+| **`E15c Core7`** | `AIMv2-Large @336` Gen-10 student (`Core7` `24v` `StackerV2`) | `0.8826` | `0.8887` | `0.8890` |
+| **`E16 Slot 1`** | **`Core6` Pareto-`24v` `LR WinLap` ($C=0.03, a=0.30$) + BO ($d=1.00$)** | `0.8813` | **`0.8888`** | **`0.8895`** |
+| **`E16 Slot 2`** | **`Core6` Pareto-`24v` Zero-Forensic `LR NoFor` Hedge + BO ($d=1.00$)** | `0.8816` | **`0.8888`** | **`0.8895`** |
+
+> **Final Private Leaderboard Outcome (`60%` held-out test split):** Team **TheRegressors** finished **#2 / 176 teams** with **`0.8895` Private LB** (unchanged rank vs Public LB, `+0.0007` over `0.8888` Public LB on **both** `E16 Slot 1` and `E16 Slot 2`, leading `#3` `0.8877` by `+0.0018` and trailing `#1` `0.8903` by `-0.0008`). *(An unselected tournament variant, `E16 Slot 3 LR WinLap MultiC123`, scored `0.8899` Private / `0.8884` Public, still `#2` overall.)*
 
 ![Validation and Leaderboard Progression](results/figures/fig_progression_e01_e16.png)
 
