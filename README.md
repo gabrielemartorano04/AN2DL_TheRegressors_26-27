@@ -1,5 +1,13 @@
 # 🌌 Galaxy Morphology Classification — AN2DL Challenge (A.Y. 2026-2027)
 
+
+[![Portfolio](https://img.shields.io/badge/Portfolio-gabrielemartorano04.github.io-d95d16?style=flat-square)](https://gabrielemartorano04.github.io/)
+[![Rank](https://img.shields.io/badge/Rank-2nd_%2F_176_Teams-111318?style=flat-square)](#)
+[![Weighted F1](https://img.shields.io/badge/Weighted_F1-0.8895-262a34?style=flat-square)](#)
+[![Stack](https://img.shields.io/badge/Stack-PyTorch_%7C_timm-3f4654?style=flat-square)](#)
+
+> **Course:** Artificial Neural Networks and Deep Learning (AN2DL, A.Y. 2026–2027) · **Institution:** Politecnico di Milano (DEIB) · **Team:** TheRegressors · **Result:** **#2 / 176 teams** (`0.8895` Private LB Weighted F1)
+
 This repository contains the official technical report [`AN2DL_TheRegressors_Report.pdf`](AN2DL_TheRegressors_Report.pdf), modular PyTorch codebase, and 35 executed notebooks developed by **Team TheRegressors** for the **Artificial Neural Networks and Deep Learning (AN2DL) 2026–2027 Image Classification Challenge** at Politecnico di Milano. The task classifies `256×256` RGB telescope captures into **10 galaxy morphology classes** from 4,328 labeled training images and 14,736 unlabeled test images evaluated by **Support-Weighted F1**.
 
 By pairing DINOv2 embedding forensics and domain-shift augmentation with **Warmup–Stable–Decay (WSD)** multi-layer fine-tuning, iterative **Noisy Student** self-training across seven distinct vision and vision-language paradigms (`ConvNeXt-Large CLIP`, `SigLIP 2`, `DINOv3 ConvNeXt-L & ViT-L`, `EVA-02-Large @448`, `PE-Core-Large @336`, and Apple `AIMv2-Large @336`), Pareto-constrained **24-view $D_4+D_8$ Test-Time Augmentation**, calibrated stacking (`StackerV2`), and zero-parameter **Bayes-optimal Weighted-F1 inference**, our final dual-slot **E16** selection achieved **0.8895 Private LB** (**#2 / 176 teams**, `0.8888` Public LB, zero rank shakeup).
@@ -203,3 +211,12 @@ python3 -m py_compile src/*.py
 * Fini et al. (2025), *Multimodal Autoregressive Pre-training (`AIMv2`)*, CVPR
 * Xie et al. (2020), *Self-Training with Noisy Student Improves ImageNet Classification*, CVPR
 * Wortsman et al. (2022), *Model Soups*, ICML · Hu et al. (2024), *MiniCPM (WSD Schedule)* · Guo et al. (2017), *Calibration* · Selvaraju et al. (2017), *Grad-CAM*
+
+
+---
+
+<p align="center">
+  Featured in <a href="https://gabrielemartorano04.github.io/"><strong>Gabriele Martorano's Engineering Portfolio</strong></a> ·
+  <a href="https://www.linkedin.com/in/gabrielemartorano/">LinkedIn</a> ·
+  <a href="https://github.com/gabrielemartorano04">GitHub</a>
+</p>
